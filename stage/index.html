@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="assets/img/logo-mark-96.png">
 <link rel="apple-touch-icon" href="assets/img/logo-touch-192.png">
 <link rel="preload" as="image" href="assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="assets/css/app.css?v=1964800">
-<script src="assets/js/config.js?v=1964800" defer></script>
-<script src="assets/js/environment.js?v=1964800" defer></script>
-<script src="assets/js/api-client.js?v=1964800" defer></script>
-<script src="assets/js/bootstrap.js?v=1964800" defer></script>
-<script src="assets/js/app.js?v=1964800" defer></script>
-<script src="assets/js/session.js?v=1964800" defer></script>
+<link rel="stylesheet" href="assets/css/app.css?v=0e4d870">
+<script src="assets/js/config.js?v=0e4d870" defer></script>
+<script src="assets/js/environment.js?v=0e4d870" defer></script>
+<script src="assets/js/api-client.js?v=0e4d870" defer></script>
+<script src="assets/js/bootstrap.js?v=0e4d870" defer></script>
+<script src="assets/js/app.js?v=0e4d870" defer></script>
+<script src="assets/js/session.js?v=0e4d870" defer></script>
 </head>
 <body>
 <!-- ═══ HEADER ═══ -->
@@ -191,7 +191,7 @@
  <p class="reg-step-desc">Scegli uno o più tavoli in ordine di preferenza: proveremo ad assegnarti il primo disponibile. Se non ci sono posti, entrerai in lista d'attesa con le preferenze indicate.</p>
 
  <div id="reg-sess-wrap" class="hidden" style="margin-bottom:20px">
- <div style="font-family:var(--font-m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);margin-bottom:10px">🧭 Seleziona l'area</div>
+ <div style="font-family:var(--font-m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);margin-bottom:10px" data-titolo-area>🧭 Seleziona l'area</div>
  <div id="reg-sess-pills" style="display:flex;gap:8px;flex-wrap:wrap"></div>
  </div>
 
@@ -263,7 +263,7 @@
  <p class="reg-step-desc" id="reg-s3-desc">Inserisci i dati del prenotante, poi prosegui alla scelta dei tavoli.</p>
 
  <div id="reg-gdt-sess-wrap" class="hidden" style="margin-bottom:16px">
- <div style="font-family:var(--font-m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);margin-bottom:10px">🧭 Seleziona l'area</div>
+ <div style="font-family:var(--font-m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);margin-bottom:10px" data-titolo-area>🧭 Seleziona l'area</div>
  <div id="reg-gdt-sess-pills" style="display:flex;gap:8px;flex-wrap:wrap"></div>
  </div>
 
@@ -310,8 +310,8 @@
  </div>
  </div>
  <div class="field">
- <label class="lbl">Cellulare <span class="lbl-note">facoltativo</span></label>
- <input type="tel" id="r-cell" placeholder="+39 333 1234567">
+ <label class="lbl">Cellulare <span class="lbl-note">obbligatorio</span></label>
+ <input type="tel" id="r-cell" placeholder="+39 333 1234567" required oninput="regAggiornaBloccoEmail()">
  <p class="hint">Utile solo per comunicazioni urgenti.</p>
  </div>
  <div class="row2" style="margin-top:4px">
@@ -335,10 +335,10 @@
 <div id="reg-esperienza-wrap" class="field first hidden">
 <label class="lbl">La mia esperienza di gioco <span class="lbl-note" style="color:var(--err)">*</span></label>
 <div id="reg-esperienza-opts" style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" name="r-esperienza" value="Poca/nessuna"> <span>Poca/nessuna</span></label>
-<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" name="r-esperienza" value="Principiante"> <span>Principiante</span></label>
-<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" name="r-esperienza" value="Media"> <span>Media</span></label>
-<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" name="r-esperienza" value="Elevata"> <span>Elevata</span></label>
+<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" onchange="regAggiornaBloccoEmail()" name="r-esperienza"value="Poca/nessuna"> <span>Poca/nessuna</span></label>
+<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" onchange="regAggiornaBloccoEmail()" name="r-esperienza"value="Principiante"> <span>Principiante</span></label>
+<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" onchange="regAggiornaBloccoEmail()" name="r-esperienza"value="Media"> <span>Media</span></label>
+<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" onchange="regAggiornaBloccoEmail()" name="r-esperienza"value="Elevata"> <span>Elevata</span></label>
 </div>
 </div>
 <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px;color:var(--ink2);margin-top:12px"><input type="checkbox" id="r-newsletter" style="margin-top:3px"><span>Iscrivimi alla mailing list per novità e prossimi eventi. Facoltativo, revocabile in ogni momento.</span></label>
@@ -1312,6 +1312,15 @@
 
  <!-- OVERLAY DETTAGLIO TAVOLO (registrazione) -->
  <div id="tavolo-detail-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiDettaglioTavolo()">
+ <div class="dialog user-detail-dialog" onclick="event.stopPropagation()">
+ <div class="card-head user-detail-head">
+ <div class="card-head-icon">🧩</div>
+ <h2 id="tavolo-detail-title">Dettaglio tavolo</h2>
+ <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiDettaglioTavolo()" aria-label="Chiudi">✕</button>
+ </div>
+ <div id="tavolo-detail-content" class="user-detail-content"></div>
+ </div>
+ </div>
  <div class="dialog user-detail-dialog" onclick="event.stopPropagation()">
  <div class="card-head user-detail-head">
  <div class="card-head-icon">🧩</div>

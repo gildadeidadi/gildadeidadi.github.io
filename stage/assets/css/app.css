@@ -7062,6 +7062,36 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
 /* ═══════════════════════════════════════════
  UTILITIES
 ═══════════════════════════════════════════ */
+/* Presenza in prenotazione (staff): badge, sezione in Attività recenti e pannello */
+.presenza-badge-testa{cursor:pointer;color:#8b4513}
+.presenza-badge-testa:hover{text-decoration:underline}
+.presenza-badge-riga{padding:2px 0;border-top:1px solid #f0e4cc;font-size:12px}
+.presenza-meta{font-size:12px;color:var(--ash)}
+.presenza-riga{padding:7px 0;border-top:1px solid #f0e4cc}
+.presenza-log-titolo{font-weight:700;color:#8b4513;margin-bottom:4px}
+.presenza-pannello{max-width:620px;width:calc(100% - 24px);max-height:82vh;overflow:auto}
+.presenza-pannello-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.presenza-gruppo{margin-top:12px}
+.presenza-gruppo-titolo{font-weight:700;color:#5c2e0e;margin-bottom:4px}
+
+/* Accoglienza: partecipanti della prenotazione nel dettaglio */
+.acc-part-list{margin:12px 0;padding-top:10px;border-top:1px dashed #e7c9a7}
+.acc-part-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0e4cc}
+
+/* Prenotazione: card riepilogo globale delle sessioni scelte */
+.reg-riepilogo-globale{margin:0 0 14px;background:var(--parch2);border:1.5px solid var(--vellum);border-left:4px solid var(--ember);border-radius:var(--radius);padding:12px 16px;font-size:13px;color:var(--smoke);line-height:1.7}
+.reg-rg-titolo{font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--ash);margin-bottom:5px}
+.reg-rg-riga{padding:3px 0;border-top:1px solid var(--vellum)}
+.reg-rg-riga:first-of-type{border-top:0}
+
+/* Pannello email: azioni su una singola email in coda */
+.mail-row-actions{display:flex;gap:6px;margin-top:6px}
+
+/* Pannello email organizzatore: tetti giornalieri */
+.mail-caps{display:grid;gap:10px;margin:10px 0}
+.mail-cap-head{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:4px}
+.mail-cap-bar{height:8px;background:var(--vellum);border-radius:4px;overflow:hidden}
+.mail-cap-bar>div{height:100%;background:var(--ember2)}
 .hidden{display:none!important}
 body.overlay-modifica-open{ overflow:hidden; }
 code{font-family:var(--font-m);font-size:12px;background:var(--parch2);border:1px solid var(--vellum);border-radius:4px;padding:2px 7px;color:var(--ember2)}
@@ -7906,8 +7936,87 @@ body.sede-monitor .sede-write{display:none!important}
 .rec-sess-when{font-family:var(--font-m);font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--ember)}
 .rec-sess-nome{font-size:12px;color:var(--ash)}
 
-/* UI ridotta del 10%: quasi tutto è in px (anche inline), quindi zoom sulla radice invece di cambiare la base. */
-html{ zoom:.9; }
-/* Con lo zoom 100dvh vale il 90% dello schermo: si compensa dove serve tutta l'altezza. */
-body{ min-height:calc(100dvh / .9); }
-body.reg-sending #app.wrap{ min-height:calc(100dvh / .9); }
+/* Partecipanti cliccabili nella card del tavolo: aprono il profilo. */
+body.mode-org.org-dashboard .mtav-pchip-btn{
+ cursor:pointer;font:inherit;border:1px solid var(--vellum,#e0c9a8);background:#fff;color:#8b4513;
+ padding:2px 8px;border-radius:999px;
+}
+body.mode-org.org-dashboard .mtav-pchip-btn:hover{background:#f8ede0;text-decoration:underline}
+
+/* Dashboard organizzatore: griglia dei tavoli che si adatta alla larghezza (meno colonne su schermi piccoli). */
+body.mode-org.org-dashboard .mappa-tav-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));
+ gap:14px;
+ align-items:start;
+}
+body.mode-org.org-dashboard .mtav-card-actions,
+body.mode-org.org-dashboard .mtav-persona-actions{
+ display:flex;flex-wrap:wrap;gap:6px;
+}
+body.mode-org.org-dashboard .mtav-card-actions .btn,
+body.mode-org.org-dashboard .mtav-persona-actions .btn{
+ flex:1 1 auto;min-height:36px;padding:6px 10px;white-space:nowrap;
+}
+body.mode-org.org-dashboard .mtav-persona{
+ min-width:0;
+}
+body.mode-org.org-dashboard .mtav-persona-top{
+ min-width:0;flex-wrap:wrap;
+}
+@media (max-width:640px){
+ body.mode-org.org-dashboard .mappa-tav-grid{grid-template-columns:1fr;}
+}
+
+/* Accoglienza: scelta tra vista per sessione e per data. */
+.acc-modo{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-bottom:4px}
+
+/* Accoglienza: vista elenco (una riga per prenotazione). */
+.acc-vista-sep{flex:0 0 12px}
+.acc-lista-elenco{display:flex;flex-direction:column;gap:8px}
+.acc-riga{display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(0,2fr) auto auto;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 14px;min-height:52px;background:var(--parch2,#fffdf9);border:1.5px solid var(--vellum,#e0c9a8);border-radius:10px;cursor:pointer;font:inherit;color:var(--ink,#3e2412)}
+.acc-riga-nome{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-riga-posto{font-size:13px;color:var(--smoke,#6b4a2b);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-riga-persone{font-size:13px;color:var(--smoke,#6b4a2b);white-space:nowrap}
+@media (max-width:640px){
+ .acc-riga{grid-template-columns:1fr auto;}
+ .acc-riga-posto,.acc-riga-persone{display:none}
+}
+
+/* Accoglienza: card toccabile e pannello di dettaglio (tablet e cellulare). */
+.acc-card{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:14px 16px;min-height:88px;background:var(--parch2,#fffdf9);border:1.5px solid var(--vellum,#e0c9a8);border-radius:12px;cursor:pointer;font:inherit;color:var(--ink,#3e2412)}
+.acc-card:active{transform:scale(.99)}
+.acc-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.acc-card-nome{font-weight:700;font-size:16px}
+.acc-card-meta{font-size:13px;color:var(--smoke,#6b4a2b)}
+.acc-card-sub{font-size:12.5px;color:var(--ash,#8a7a6a);overflow-wrap:anywhere}
+.acc-stato{font-size:12px;font-weight:600;padding:4px 8px;border-radius:999px;background:#f3ece2;color:#6b4a2b;white-space:nowrap}
+.acc-stato-ok{background:#e3f4e6;color:#1b5e20}
+.acc-arrivato{border-color:#9fd3a6}
+
+/* Card accoglienza: stessa altezza, nome che va a capo senza spostare il resto, stato leggibile. */
+#acc-lista:not(.acc-lista-elenco){display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:stretch}
+#acc-lista .acc-card{height:100%;min-height:150px;justify-content:flex-start}
+#acc-lista .acc-card-top{align-items:flex-start;gap:8px}
+#acc-lista .acc-card-nome{flex:1;min-width:0;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+#acc-lista .acc-card .tipo-badge{margin-top:auto;align-self:flex-start}
+.acc-stato{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#fbe3c8;color:#7a3a10;border:1px solid #e7b983;white-space:nowrap;flex-shrink:0}
+.acc-stato-ok{background:#d9f0dc;color:#14532d;border-color:#9fd3a6}
+.acc-dettaglio-overlay{position:fixed;inset:0;z-index:2600;display:none;align-items:center;justify-content:center;background:rgba(40,20,5,.55);padding:12px}
+.acc-dettaglio-sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#fffdf9;border-radius:14px;padding:18px 18px 20px;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.acc-dettaglio-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.acc-dettaglio-nome{font-size:20px;font-weight:700;color:#3e2412}
+.acc-dettaglio-chiudi{min-width:44px;min-height:44px;border:1px solid var(--vellum,#e0c9a8);border-radius:10px;background:#fff;font-size:18px;cursor:pointer}
+.acc-dettaglio-righe{display:flex;flex-direction:column;gap:8px;font-size:14px;margin-bottom:16px}
+.acc-dettaglio-azione{width:100%;height:auto!important;min-height:52px!important;padding:14px 16px!important;border:0;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:#2e7d32}
+.acc-dettaglio-azione.btn-o{background:#8b4513}
+@media (max-width:640px){
+ .acc-dettaglio-overlay{align-items:flex-end;padding:0}
+ .acc-dettaglio-sheet{max-width:none;border-radius:16px 16px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+}
+
+/* UI ridotta del 19% (81% della dimensione originale): quasi tutto è in px (anche inline), quindi zoom sulla radice invece di cambiare la base. */
+html{ zoom:.81; }
+/* Con lo zoom 100dvh vale l'81% dello schermo: si compensa dove serve tutta l'altezza. */
+body{ min-height:calc(100dvh / .81); }
+body.reg-sending #app.wrap{ min-height:calc(100dvh / .81); }

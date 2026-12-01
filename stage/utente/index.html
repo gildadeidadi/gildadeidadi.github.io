@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="../assets/img/logo-mark-96.png">
 <link rel="apple-touch-icon" href="../assets/img/logo-touch-192.png">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=1964800">
-<script src="../assets/js/config.js?v=1964800" defer></script>
-<script src="../assets/js/environment.js?v=1964800" defer></script>
-<script src="../assets/js/api-client.js?v=1964800" defer></script>
-<script src="../assets/js/bootstrap.js?v=1964800" defer></script>
-<script src="../assets/js/app.js?v=1964800" defer></script>
-<script src="../assets/js/session.js?v=1964800" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=0e4d870">
+<script src="../assets/js/config.js?v=0e4d870" defer></script>
+<script src="../assets/js/environment.js?v=0e4d870" defer></script>
+<script src="../assets/js/api-client.js?v=0e4d870" defer></script>
+<script src="../assets/js/bootstrap.js?v=0e4d870" defer></script>
+<script src="../assets/js/app.js?v=0e4d870" defer></script>
+<script src="../assets/js/session.js?v=0e4d870" defer></script>
 </head>
 <body>
 <!-- ═══ HEADER ═══ -->
@@ -94,6 +94,37 @@
 
  <div id="no-uuid" class="hidden"></div>
 
+ <!-- recupera link (utenti già iscritti) -->
+ <div id="reg-recupera" class="hidden">
+ <div class="card">
+ <div class="card-head"><div class="card-head-icon">🔗</div><h2>Recupera il tuo link</h2></div>
+ <div class="card-body">
+ <p style="font-size:15px;color:var(--smoke);margin-bottom:12px;line-height:1.6">
+ Inserisci l'email che hai usato per prenotare: puoi entrare subito con un codice, oppure ricevere il <strong>link personale</strong>.
+ </p>
+ <p style="font-size:13px;color:var(--ash);margin-bottom:18px;line-height:1.5">
+ Dal link potrai vedere le prenotazioni, modificarle, cancellarle o aggiungere altre aree allo stesso evento.
+ </p>
+ <div class="field first">
+ <label class="lbl">Email</label>
+ <input type="email" id="rec-email" placeholder="mario@email.it" onkeydown="if(event.key==='Enter')inviaRecupera()">
+ </div>
+ <div class="act-bar" style="margin-top:16px">
+ <button class="btn btn-p" onclick="inviaOtpUtente()">Entra con codice</button>
+ <button class="btn btn-o" onclick="inviaRecupera()">📧 Invia link</button>
+ <button class="btn btn-o" onclick="hide('reg-recupera');show('reg-panel')">← Torna al modulo</button>
+ </div>
+ <div id="rec-otp-wrap" class="hidden" style="margin-top:14px">
+ <p class="hint" id="rec-otp-hint" style="margin-bottom:8px">Inserisci il codice ricevuto via email.</p>
+ <div class="field">
+ <label class="lbl" for="rec-otp">Codice ricevuto</label>
+ <input type="text" id="rec-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" onkeydown="if(event.key==='Enter')verificaOtpUtenteLogin()">
+ </div>
+ <button type="button" class="btn btn-p" style="margin-top:10px" onclick="verificaOtpUtenteLogin()">Accedi →</button>
+ </div>
+ </div>
+ </div>
+ </div>
  <!-- ═══ GESTIONE UTENTE (UUID) ═══ -->
  <div id="user-main" class="hidden">
  <div id="user-fa"></div>
@@ -1103,6 +1134,15 @@
 
  <!-- OVERLAY DETTAGLIO TAVOLO (registrazione) -->
  <div id="tavolo-detail-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiDettaglioTavolo()">
+ <div class="dialog user-detail-dialog" onclick="event.stopPropagation()">
+ <div class="card-head user-detail-head">
+ <div class="card-head-icon">🧩</div>
+ <h2 id="tavolo-detail-title">Dettaglio tavolo</h2>
+ <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiDettaglioTavolo()" aria-label="Chiudi">✕</button>
+ </div>
+ <div id="tavolo-detail-content" class="user-detail-content"></div>
+ </div>
+ </div>
  <div class="dialog user-detail-dialog" onclick="event.stopPropagation()">
  <div class="card-head user-detail-head">
  <div class="card-head-icon">🧩</div>

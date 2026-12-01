@@ -32,7 +32,7 @@ const APP_CONFIG = window.GILDA_CONFIG || {};
  document.addEventListener("visibilitychange", () => { if (!document.hidden) controlla(); });
 })();
 // Funzioni riservate all'organizzazione: su GAS passano da gildaInvocaOrg (verifica la sessione lato server).
-const GILDA_ORG_METODI = new Set(["getDatiOrganizzatore", "getDatiRevision", "getProfiloGiocatoreOrg", "salvaOpzioniConfig", "salvaEvento", "disattivaEvento", "attivaEvento", "aggiornaDatiPersona", "salvaHashPassword", "setupFogliConfig", "verificaStruttura", "eseguiMigrazioni", "inviaEmailTest", "getLogAzioni", "annullaListeAttesaPerTavolo", "inviaPromemoriaListaAttesa", "orgAggiungiIscrittoTavolo", "assegnaDaListaAttesa", "orgConfermaPresenza", "orgAggiungiSede", "orgImpostaPasswordSede", "orgImpostaPasswordMaster", "orgInviaInvitoMaster", "apriSessioneMasterDaOrg", "apriSessioneSedeDaOrg", "apriSessioneUtenteDaOrg", "orgImpostaAttivoSede", "orgAggiungiMaster", "orgAggiungiUtente", "orgAggiornaTavoloInfo", "orgGetAvventurePerMaster", "orgResolveTavoloAdventureMaster", "orgRicostruisciAvventureDaTavoliLegacy", "orgSetTavoloVisibilePrenotazioni", "salvaLuogoConfig", "getLuoghiConfig", "aggiungiSistemaGiocoConfig", "getSistemiGiocoConfig", "aggiungiFasciaEtaConfig", "getModuloFeedbackAdmin", "salvaModuloFeedbackAdmin", "creaModuloFeedbackEvento", "eliminaModuloFeedbackEvento", "inviaModuloFeedback", "inviaNotificaNuovoEvento", "getDettaglioAvvisoEvento", "inviaAvvisoEventoAnnullato", "orgAnteprimaNonPresentati", "orgInviaMailNonPresentati", "anteprimaAvvisoNuoviTavoli", "anteprimaAvvisoNuoviGiochi", "elencaAnomaliePrenotazioni", "risolviAnomaliaPrenotazione", "ripristinaPrenotazioniStoricheCancellate", "esportaCsvEvento", "eseguiBackupFogliManuale", "getStatoBackupFogli", "ricostruisciFoglioMastersJob", "ricostruisciFoglioUtentiJob", "getStatoEmailOrganizzatore", "getStatoTriggerSchedulati", "installaTriggerBackupGiornaliero", "installaTriggerCodaEmailOgni30Min", "processaCodaEmailSchedulato", "archiviaLogAzioniVecchi", "purgaLogFormAzioni", "healthCheckFogliSchedulato", "resetFogliSetup", "verificaAvventureGiaGiocatePerEmailPreview", "sincronizzaEventoWordPress"]);
+const GILDA_ORG_METODI = new Set(["getDatiOrganizzatore", "getDatiRevision", "getProfiloGiocatoreOrg", "salvaOpzioniConfig", "salvaEvento", "disattivaEvento", "attivaEvento", "aggiornaDatiPersona", "salvaHashPassword", "setupFogliConfig", "verificaStruttura", "eseguiMigrazioni", "inviaEmailTest", "getLogAzioni", "annullaListeAttesaPerTavolo", "inviaPromemoriaListaAttesa", "orgAggiungiIscrittoTavolo", "assegnaDaListaAttesa", "orgConfermaPresenza", "orgAggiungiSede", "orgImpostaPasswordSede", "orgImpostaPasswordMaster", "orgInviaInvitoMaster", "apriSessioneMasterDaOrg", "apriSessioneSedeDaOrg", "apriSessioneUtenteDaOrg", "orgImpostaAttivoSede", "orgAggiungiMaster", "orgAggiungiUtente", "orgAggiornaTavoloInfo", "orgGetAvventurePerMaster", "orgResolveTavoloAdventureMaster", "orgRicostruisciAvventureDaTavoliLegacy", "orgSetTavoloVisibilePrenotazioni", "salvaLuogoConfig", "getLuoghiConfig", "aggiungiSistemaGiocoConfig", "getSistemiGiocoConfig", "aggiungiFasciaEtaConfig", "getModuloFeedbackAdmin", "salvaModuloFeedbackAdmin", "creaModuloFeedbackEvento", "eliminaModuloFeedbackEvento", "inviaModuloFeedback", "inviaNotificaNuovoEvento", "getDettaglioAvvisoEvento", "inviaAvvisoEventoAnnullato", "orgAnteprimaNonPresentati", "orgInviaMailNonPresentati", "anteprimaAvvisoNuoviTavoli", "anteprimaAvvisoNuoviGiochi", "elencaAnomaliePrenotazioni", "risolviAnomaliaPrenotazione", "ripristinaPrenotazioniStoricheCancellate", "esportaCsvEvento", "eseguiBackupFogliManuale", "getStatoBackupFogli", "ricostruisciFoglioMastersJob", "ricostruisciFoglioUtentiJob", "getStatoEmailOrganizzatore", "azioneCodaEmail","getStatoTriggerSchedulati", "installaTriggerBackupGiornaliero", "installaTriggerHealthCheckGiornaliero", "installaTriggerCodaEmailOgni30Min", "processaCodaEmailSchedulato", "archiviaLogAzioniVecchi", "purgaLogFormAzioni", "healthCheckFogliSchedulato", "resetFogliSetup", "verificaAvventureGiaGiocatePerEmailPreview", "sincronizzaEventoWordPress", "presenzaDettagli", "presenzaDettagliTutti", "orgConfermaPresenzaPartecipante", "orgConfermaTuttiPrenotazione"]);
 function gildaRun() {
  const base = google.script.run;
  if (!(window.gildaApi && window.gildaApi.transport && window.gildaApi.transport() === "gas")) return base;
@@ -135,6 +135,28 @@ function labelFascia(ref) {
  const id = fasciaId(ref);
  const hit = FASCE_ETA.find(f => f.id === id);
  return hit ? hit.label : "";
+}
+/** Range di età (min/max) da un'etichetta fascia: "26-35", "18+", "Over 50". */
+function _fasciaEtaRange(label) {
+ const s = String(label || "").trim();
+ let m = s.match(/^(\d{1,3})\s*[-–]\s*(\d{1,3})$/);
+ if (m) return { min: +m[1], max: +m[2] };
+ m = s.match(/^(\d{1,3})\s*\+$/);
+ if (m) return { min: +m[1], max: 120 };
+ m = s.match(/^(?:over|oltre)\s*(\d{1,3})$/i);
+ if (m) return { min: +m[1] + 1, max: 120 };
+ return null;
+}
+/** Anni di nascita possibili per le fasce scelte, es. "1991–2000" per la fascia 26-35 nel 2026. */
+function anniNascitaDaFasceCsv(csv) {
+ const oggi = new Date().getFullYear();
+ const ranges = String(csv || "").split(",")
+  .map(s => _fasciaEtaRange(labelFascia(s.trim())))
+  .filter(Boolean);
+ if (!ranges.length) return "";
+ const da = oggi - Math.max(...ranges.map(r => r.max));
+ const a = oggi - Math.min(...ranges.map(r => r.min));
+ return da + "–" + a;
 }
 function labelsFasciaCsv(csv) {
  return String(csv || "").split(",").map(s => labelFascia(s.trim())).filter(Boolean).join(", ");
@@ -707,6 +729,44 @@ function _masterSessionSave(masterId, sessionToken) {
 
 function _masterSessionClear() {
  try { sessionStorage.removeItem(MASTER_SESSION_KEY); } catch (_e) {}
+}
+
+// Sessione utente (30 giorni): il codice del link nelle email viene riscattato all'apertura e il token salvato nel browser.
+const UTENTE_SESSION_KEY = "gilda_utente_session_v1";
+
+function _utenteSessionGet(uuid) {
+ try {
+ const s = JSON.parse(localStorage.getItem(UTENTE_SESSION_KEY) || "null");
+ return s && s.uuid === String(uuid || "").trim().toLowerCase() ? String(s.sessionToken || "") : "";
+ } catch (_e) { return ""; }
+}
+
+function _utenteSessionSave(uuid, sessionToken) {
+ if (!String(sessionToken || "").trim()) return;
+ try {
+ localStorage.setItem(UTENTE_SESSION_KEY, JSON.stringify({
+ uuid: String(uuid || "").trim().toLowerCase(),
+ sessionToken: String(sessionToken || "").trim()
+ }));
+ } catch (_e) {}
+}
+
+function _riscattaLinkUtenteAlAvvio(uuid, lc) {
+ window._riscattaPendente = true;
+ gildaRun()
+ .withSuccessHandler(res => {
+ if (res && res.ok && res.sessionToken) _utenteSessionSave(res.uuid, res.sessionToken);
+ _riscattaFinito();
+ })
+ .withFailureHandler(() => _riscattaFinito())
+ .riscattaLinkUtente(uuid, lc);
+}
+/** Il riscatto del link è concluso: se l'area utente era in attesa, si carica ora con la sessione salvata. */
+function _riscattaFinito() {
+ window._riscattaPendente = false;
+ const dopo = window._riscattaDopo;
+ window._riscattaDopo = null;
+ if (typeof dopo === "function") dopo();
 }
 
 function _masterSessioneNonValida(res) {
@@ -1764,6 +1824,7 @@ function _segnaOtpSessioneOk(uuid) {
 }
 /** Link aperto dall'organizzatore (?st=): la sessione sostituisce OTP e codice email. */
 function _entraUtenteConSessioneOrg(id, st) {
+ _utenteSessionSave(id, st);
  beginActionOverlay("Apertura prenotazioni…");
  gildaRun()
  .withSuccessHandler(res => {
@@ -1827,6 +1888,7 @@ function avviaAccessoDaLink(uuid) {
  } catch (_e) {}
  if (res && res.ok && res.uuid) {
  _segnaOtpSessioneOk(res.uuid);
+ _utenteSessionSave(res.uuid, res.sessionToken);
  hide("reg-recupera");
  setHSub("Gestisci la tua prenotazione");
  caricaUtente();
@@ -1858,6 +1920,7 @@ function _inviaCodiceAccessoDaLink(id) {
  if (emailEl && res.email) emailEl.value = res.email;
  if (res.otpDisattivato && res.uuid) {
  _segnaOtpSessioneOk(res.uuid);
+ _utenteSessionSave(res.uuid, res.sessionToken);
  hide("reg-recupera");
  setHSub("Gestisci la tua prenotazione");
  caricaUtente();
@@ -1931,6 +1994,7 @@ function verificaOtpUtenteLogin() {
  return;
  }
  _segnaOtpSessioneOk(res.uuid);
+ _utenteSessionSave(res.uuid, res.sessionToken);
  const uuidOk = String(res.uuid).trim().toLowerCase();
  const uuidPagina = String((typeof UUID !== "undefined" && UUID) || "").trim().toLowerCase();
  let uuidUrl = "";
@@ -2252,8 +2316,9 @@ function caricaAreaSede() {
  }
  setSedeDashboardHeader(true);
  setHSub("Gestisci gli eventi come co-organizzatore");
- setLdr("Caricamento area co-organizzatore…");
- show("loader");
+ // Area già a schermo (es. dopo un salvataggio): aggiorna in place, senza loader.
+ const silenzioso = !!window._sedeDati && !document.getElementById("sede-main")?.classList.contains("hidden");
+ if (!silenzioso) { setLdr("Caricamento area co-organizzatore…"); show("loader"); }
  gildaRun()
  .withSuccessHandler(res => {
  hide("loader");
@@ -2276,6 +2341,7 @@ function caricaAreaSede() {
  _applicaDatiSedeArea(res, { keepSelection: true });
  if (res.revision != null) noteLiveRevision(res.revision);
  startLiveSync("sede");
+ if (!_presenzaStaffTimer) presenzaStaffAvvia();
  })
  .withFailureHandler(err => {
  hide("loader");
@@ -2548,7 +2614,8 @@ function _sedeRenderTavoli(evId, sessId) {
  const email = String(p.email || "").trim();
  const uuid = String(p.uuid || "").trim();
  const fascia = labelsFasciaCsv ? (labelsFasciaCsv(p.fasciaEta) || "") : String(p.fasciaEta || "");
- const detail = [email, fascia].filter(Boolean).map(escapeHtml).join(" · ");
+ const anniNascita = anniNascitaDaFasceCsv(p.fasciaEta);
+ const detail = [email, fascia, anniNascita ? "nati " + anniNascita : ""].filter(Boolean).map(escapeHtml).join(" · ");
  const extraNum = numP > 1 ? ` <span style="color:var(--ash);font-weight:600">(+${numP - 1})</span>` : "";
  const riga = parseInt(p.riga, 10) || 0;
  const nomeHtml = riga
@@ -3028,8 +3095,9 @@ function caricaAreaMaster() {
  mostraLoginMaster(cred.masterId);
  return;
  }
- setLdr("Caricamento area master…");
- show("loader");
+ // Area già a schermo (es. dopo un salvataggio): aggiorna in place, senza loader né nascondere la pagina.
+ const silenzioso = !!datiMaster && !document.getElementById("master-main")?.classList.contains("hidden");
+ if (!silenzioso) { setLdr("Caricamento area master…"); show("loader"); }
  gildaRun()
  .withSuccessHandler(res => {
  hide("loader");
@@ -3181,6 +3249,9 @@ function avviaSchermataInvitoPartecipante(token) {
 
 // ── INIT ─────────────────────────────────────
 window.addEventListener("DOMContentLoaded", () => {
+ // Gli overlay stanno in schede nascoste (es. #t-setup): li porto nel body, così si aprono da qualunque scheda.
+ // Escluso #action-overlay: è un velo a contatore che, portato nel body, resta visibile se un'operazione non chiude.
+ document.querySelectorAll(".overlay:not(#action-overlay)").forEach(el => { if (el.parentElement !== document.body) document.body.appendChild(el); });
  try { initRegSwipe(); } catch (e) { console.error(e); }
  applyHeaderBackgroundFromConfig();
  updateMobileHeaderTopbar();
@@ -3194,6 +3265,15 @@ window.addEventListener("DOMContentLoaded", () => {
  if (String(PAGINA || "").toLowerCase().trim() === "feedback") { avviaModuloFeedback(); return; }
  const paginaBoot = String(PAGINA || "").toLowerCase().trim();
  const uuidBoot = String(new URLSearchParams(window.location.search).get("uuid") || "").trim();
+ const lcBoot = String(APP_CONFIG.lc || new URLSearchParams(window.location.search).get("lc") || "").trim();
+ if (lcBoot && UUID && UUID !== "undefined") {
+ _riscattaLinkUtenteAlAvvio(UUID, lcBoot);
+ try {
+ const p = new URLSearchParams(window.location.search);
+ p.delete("lc");
+ history.replaceState({}, "", window.location.pathname + (p.toString() ? "?" + p.toString() : "") + window.location.hash);
+ } catch (_e) {}
+ }
  if (paginaBoot === "utente" && uuidBoot && uuidBoot !== "undefined") {
  setAppTitle("Le mie prenotazioni");
  setHSub("Gestisci la tua prenotazione");
@@ -3230,6 +3310,8 @@ window.addEventListener("DOMContentLoaded", () => {
  if (cbArchAvvisi) cbArchAvvisi.checked = (res.ENABLE_EMAIL_COPIA_ARCHIVIO_AVVISI !== false);
  const cbEmailLogOrg = document.getElementById("cfg-email-log-org");
  if (cbEmailLogOrg) cbEmailLogOrg.checked = (res.ENABLE_EMAIL_LOG_ORG !== false);
+ const cbOtpDis = document.getElementById("cfg-otp-disattivato");
+ if (cbOtpDis) cbOtpDis.checked = res.OTP_DISABILITATO === true;
  if (typeof syncCopiaArchivioCheckboxes === "function") syncCopiaArchivioCheckboxes();
  const cbEmailTestOk = document.getElementById("cfg-email-test-ok");
  if (cbEmailTestOk) cbEmailTestOk.checked = !!res.EMAIL_TEST_FUNZIONANO;
@@ -3768,7 +3850,9 @@ function ensureInitialViewVisible() {
  return;
  }
  if (UUID && UUID.trim() && UUID !== "undefined") {
- mostraFallbackCaricamentoUtente("Caricamento non completato. Usa il recupero link.");
+ // Senza banner d'errore: il recupero (email o codice) si apre comunque.
+ hide("loader"); show("reg-main"); hide("reg-panel"); show("reg-recupera"); hide("user-main");
+ setHSub("Recupera il tuo link personale");
  return;
  }
  show("reg-main");
@@ -4376,9 +4460,11 @@ function showNotifyPopup(msg, tipo) {
  if (iconEl) {
  iconEl.textContent = t === "err" ? "❌" : t === "info" ? "ℹ️" : "✅";
  }
+ // Sessione scaduta (organizzatore, master o co-organizzatore): OK riporta al login dell'area aperta.
+ const sessioneScaduta = t === "err" && /Sessione (organizzatore non valida o scaduta|scaduta|non valida per (questa sede|questo master))|Accesso non autenticato/i.test(testo);
  if (okBtn) {
  okBtn.className = "btn btn-full " + (t === "err" ? "btn-d" : t === "info" ? "btn-g" : "btn-s");
- okBtn.onclick = function() { hideNotifyPopup(); };
+ okBtn.onclick = function() { hideNotifyPopup(); if (sessioneScaduta) _gestisciSessioneScaduta(); };
  }
  if (_notifyPopupKeyHandler) {
  document.removeEventListener("keydown", _notifyPopupKeyHandler);
@@ -4390,6 +4476,14 @@ function showNotifyPopup(msg, tipo) {
  document.addEventListener("keydown", _notifyPopupKeyHandler);
  ov.classList.remove("hidden");
  setTimeout(function() { okBtn?.focus(); }, 50);
+}
+
+/** Sessione scaduta: riporta al login dell'area attualmente aperta. */
+function _gestisciSessioneScaduta() {
+ const visibile = (id) => { const e = document.getElementById(id); return !!e && !e.classList.contains("hidden"); };
+ if (visibile("org-main")) { logoutOrg(); return; }
+ if (visibile("master-main")) { _masterSessionClear(); caricaAreaMaster(); return; }
+ if (visibile("sede-main")) { _sedeSessionClear(); caricaAreaSede(); }
 }
 
 function flash(area, msg, tipo) {
@@ -4788,6 +4882,14 @@ function _regLabelTipoSessionePill(sess) {
  return "Prenotazioni Tavoli";
 }
 
+/** Titolo sopra i pulsanti delle sessioni: "la data" se le sessioni cadono in giorni diversi, altrimenti "l'area". */
+function _aggiornaTitoloSelezioneSessione() {
+ const sessioni = (regEvSelezionato && regEvSelezionato.sessioni) || [];
+ const giorni = new Set(sessioni.map(s => s.dataIso || s.data).filter(Boolean));
+ const testo = giorni.size > 1 ? "🧭 Seleziona la data" : "🧭 Seleziona l'area";
+ document.querySelectorAll("[data-titolo-area]").forEach(el => { el.textContent = testo; });
+}
+
 function _regHtmlSessionePill(s, active) {
  const nome = s.nome || s.sessioneId || "Sessione";
  const dS = labelDataSessione(s, regEvSelezionato);
@@ -4843,6 +4945,8 @@ function regSelezionaSessioneWizard(sessId, btn) {
 /** Flusso ingresso numerico: dipende solo dalla sessione selezionata. */
 function regIsGdtEvento(ev) {
  const e = ev || regEvSelezionato;
+ // GDR scelto su evento misto: la sessione si sceglie nello step tavoli, quindi non è GDT.
+ if (regTipoMisto === "gdr" && eventoSessioniMiste(e)) return false;
  if (regSessSelezionata) return sessioneSenzaTavoli(regSessSelezionata);
  if (e && Array.isArray(e.sessioni) && e.sessioni.length) {
  return sessioneSenzaTavoli(e.sessioni[0]);
@@ -4895,7 +4999,7 @@ function regApplyWizardModeForEvento(ev, sessOpt) {
  if (sessWrap && regTipoMisto) {
  const wantGdt = regTipoMisto === "gdt";
  const n = (regEvSelezionato?.sessioni || []).filter(s => sessioneSenzaTavoli(s) === wantGdt).length;
- sessWrap.classList.toggle("hidden", n < 2);
+ sessWrap.classList.toggle("hidden", !wantGdt || n < 2); // pill GDR stanno nello step tavoli
  }
  regAggiornaBloccoEmail();
   if (isIngresso) {
@@ -5121,6 +5225,7 @@ function inviaRegGdt() {
  if (!sessId) { popupErrorePrenotazione("⚠️ Seleziona una sessione."); return; }
  if (!nome) { popupErrorePrenotazione("⚠️ Inserisci nome e cognome."); return; }
  if (!email || email.indexOf("@") < 0) { popupErrorePrenotazione("⚠️ L'indirizzo email deve contenere @."); return; }
+ if (!String(document.getElementById("r-cell")?.value || "").trim()) { popupErrorePrenotazione("⚠️ Inserisci il cellulare."); return; }
  const chips = document.getElementById("reg-gdt-fasce-chips");
  regGdtFasciaEta = chips ? getFasce(chips) : (regGdtFasciaEta || "");
  if (!String(regGdtFasciaEta || "").trim()) {
@@ -5187,7 +5292,7 @@ function inviaRegGdt() {
  okP.innerHTML = `Grazie! Abbiamo registrato <strong>${num} post${num === 1 ? "o" : "i"}</strong> per questa serata.<br>Non hai lasciato un'email: i dati restano anonimi.`;
  }
  }
- show("reg-ok");
+ _presenzaSegnaEsito("confermata"); show("reg-ok");
  show("reg-recupera-link");
  return;
  }
@@ -5214,7 +5319,7 @@ function inviaRegGdt() {
  }
  showNotifyPopup("Iscrizione confermata.", "ok");
  }
- show("reg-ok");
+ _presenzaSegnaEsito("confermata"); show("reg-ok");
  show("reg-recupera-link");
  })
  .registraPrenotazioneMulti(Object.assign({}, payloadReg, { _build: APP_CONFIG.buildId }));
@@ -5458,6 +5563,8 @@ function caricaEventiReg() {
 }
 
 function caricaUtente() {
+ // Link da email: il caricamento attende la fine del riscatto, così legge già la sessione salvata.
+ if (window._riscattaPendente) { window._riscattaDopo = caricaUtente; return; }
  if (!(typeof google !== "undefined" && google.script && google.script.run)) {
  console.error("[caricaUtente] google.script.run non disponibile");
  mostraFallbackCaricamentoUtente("Connessione con Google Apps Script non disponibile.");
@@ -5472,6 +5579,13 @@ console.error("[caricaUtente] getPrenotazioni ha restituito null.");
 mostraFallbackCaricamentoUtente(_erroreRispostaVuota());
  return;
  }
+ if (r.ok === false && r.code === "SESSIONE") {
+ // Link scaduto o già usato: si chiede subito un codice nuovo, senza pagina d'errore.
+ try { sessionStorage.removeItem("gilda_otp_ok"); } catch (_e) {}
+ hide("no-uuid"); // via il messaggio del watchdog "Caricamento non completato"
+ avviaAccessoDaLink(UUID);
+ return;
+ }
  if (Array.isArray(r?.fasceEta)) {
  renderUtente(r);
  return;
@@ -5482,7 +5596,7 @@ mostraFallbackCaricamentoUtente(_erroreRispostaVuota());
  console.error("[caricaUtente] failure getPrenotazioni:", err);
  mostraFallbackCaricamentoUtente(_messaggioErroreServer(err));
  })
- .getPrenotazioniSafe(UUID);
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "getPrenotazioniSafe", [UUID]);
 }
 
 function mostraFallbackCaricamentoUtente(msg) {
@@ -5868,10 +5982,215 @@ function regEventoHaTavoliAttivi(evObj, onDone) {
  });
 }
 
+/** Segnale "sto prenotando" per lo staff: solo evento, sessione, tavolo e persone. Nessun dato personale. */
+let _presenzaTimer = null;
+function _presenzaToken() {
+ try {
+  let t = sessionStorage.getItem("gilda_presenza_tok");
+  if (!t) {
+   t = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+   sessionStorage.setItem("gilda_presenza_tok", t);
+  }
+  return t;
+ } catch (_e) {
+  return "anon" + Math.random().toString(36).slice(2);
+ }
+}
+let _presenzaEsitoInviato = false;
+/** Segnala al pannello staff la conferma o l'uscita: la persona esce subito dal conteggio e l'esito resta visibile 30 secondi. */
+function _presenzaSegnaEsito(esito) {
+ if (_presenzaEsitoInviato || !regEvSelezionato) return;
+ _presenzaEsitoInviato = true;
+ const tavoli = Object.keys(regTavoliSelezionati || {});
+ gildaRun()
+  .withSuccessHandler(() => {})
+  .withFailureHandler(() => {})
+  .presenzaSegnala(regEvSelezionato.eventId, (regSessSelezionata && regSessSelezionata.sessioneId) || "", tavoli[0] || "", 1, _presenzaToken(), String(document.getElementById("r-nome")?.value || "").trim(), String((regTavoliSelezionati[tavoli[0]] || {}).gioco || ""), esito);
+}
+function _presenzaInvia() {
+ const confermato = document.getElementById("reg-ok") && !document.getElementById("reg-ok").classList.contains("hidden");
+ if (confermato) _presenzaSegnaEsito("confermata");
+ if (!regEvSelezionato || confermato) { _presenzaFerma(); return; }
+ const tavoli = Object.keys(regTavoliSelezionati || {});
+ const persone = tavoli.reduce((s, id) => s + (parseInt(regTavoliSelezionati[id] && regTavoliSelezionati[id].num, 10) || 1), 0);
+ gildaRun()
+  .withSuccessHandler(() => {})
+  .withFailureHandler(() => {})
+  .presenzaSegnala(regEvSelezionato.eventId, (regSessSelezionata && regSessSelezionata.sessioneId) || "", tavoli[0] || "", persone || 1, _presenzaToken(), String(document.getElementById("r-nome")?.value || "").trim(), String((regTavoliSelezionati[tavoli[0]] || {}).gioco || ""));
+}
+function _presenzaAvvia() {
+ _presenzaEsitoInviato = false;
+ if (!window._presenzaUscitaReg) {
+  window._presenzaUscitaReg = true;
+  // Uscita dalla pagina: segnale di best effort (il browser può chiudere prima della risposta).
+  window.addEventListener("pagehide", function () { _presenzaSegnaEsito("uscita"); });
+ }
+ _presenzaFerma();
+ _presenzaInvia();
+ _presenzaTimer = setInterval(_presenzaInvia, 30000);
+}
+/** Badge "in prenotazione" per lo staff. Mostra la schermata visibile: organizzatore, accoglienza o co-organizzatore. */
+function _presenzaVisibile(id) {
+ const e = document.getElementById(id);
+ return !!e && !e.classList.contains("hidden");
+}
+function _presenzaContesto() {
+ if (_presenzaVisibile("org-main")) return { evId: "__tutti__", kind: "orgTutti" };
+ if (_presenzaVisibile("accoglienza-main") && ACC_UI.evId) return { evId: ACC_UI.evId, kind: "org" };
+ if (_presenzaVisibile("sede-main") && window._sedeEvSel) return { evId: window._sedeEvSel, kind: "sede" };
+ return { evId: "", kind: "" };
+}
+function _presenzaBoxEl() {
+ let el = document.getElementById("presenza-staff");
+ if (!el) {
+  el = document.createElement("div");
+  el.id = "presenza-staff";
+  el.setAttribute("style", "position:fixed;right:12px;bottom:12px;z-index:900;max-width:340px;background:#fffdf9;border:1px solid #e0c9a8;border-radius:10px;padding:8px 12px;font-size:13px;color:#3e2412;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none");
+  document.body.appendChild(el);
+ }
+ return el;
+}
+function _presenzaMostra(res, conNome) {
+ const el = _presenzaBoxEl();
+ const voci = (res && Array.isArray(res.voci)) ? res.voci : [];
+ if (!voci.length) { el.style.display = "none"; return; }
+ const righe = voci.map(function(v) {
+  const parti = [];
+  if (conNome) parti.push(escapeHtml(v.nome || "—"));
+  parti.push(escapeHtml(v.sessioneId || "sessione"));
+  parti.push(escapeHtml(v.tavolo || "gioco libero"));
+  parti.push("👥 " + (parseInt(v.numPersone, 10) || 1));
+  parti.push((parseInt(v.minuti, 10) || 0) + " min");
+  return "<div style=\"padding:3px 0;border-top:1px solid #f0e4cc\">" + parti.join(" · ") + "</div>";
+ }).join("");
+ el.innerHTML = "<div style=\"font-weight:700;color:#8b4513\">🟢 " + voci.length + " in prenotazione</div>" + righe;
+ el.style.display = "block";
+}
+/** Organizzatore: presenze di tutti gli eventi, con il nome dell'evento per ogni persona. */
+let _presenzaUltimeVoci = [];
+function _presenzaNomeEvento(eventId) {
+ const ev = ((datiOrg && datiOrg.eventi) || []).find(e => String(e.eventId) === String(eventId));
+ return (ev && ev.nome) || eventId || "evento";
+}
+function _presenzaNomeSessione(eventId, sessioneId) {
+ const ev = ((datiOrg && datiOrg.eventi) || []).find(e => String(e.eventId) === String(eventId));
+ const s = ev && (ev.sessioni || []).find(x => String(x.sessioneId) === String(sessioneId));
+ return s ? (s.nome + (s.orario ? " · " + s.orario : "")) : "";
+}
+function _presenzaTempoLabel(v, min) {
+ if (v.esito === "confermata") return "✅ confermata";
+ if (v.esito === "uscita") return "↩ uscita";
+ return min + " min";
+}
+/** Riga di una persona in prenotazione: evento, sessione, tavolo, persone e minuti (in rosso dopo 20). */
+function _presenzaRigaHtml(v) {
+ const min = parseInt(v.minuti, 10) || 0;
+ const minStyle = min >= 20 ? " style=\"color:#b71c1c;font-weight:600\"" : "";
+ return "<div class=\"presenza-riga\"><div><strong>" + escapeHtml(v.nome || "—") + "</strong> <span class=\"presenza-meta\">" + escapeHtml(_presenzaNomeEvento(v.eventId)) + (_presenzaNomeSessione(v.eventId, v.sessioneId) ? " · " + escapeHtml(_presenzaNomeSessione(v.eventId, v.sessioneId)) : "") + "</span></div>"
+  + "<div class=\"presenza-meta\">" + escapeHtml(v.tavolo || "gioco libero") + " · 👥 " + (parseInt(v.numPersone, 10) || 1) + " · <span" + minStyle + ">" + _presenzaTempoLabel(v, min) + "</span></div></div>";
+}
+/** Organizzatore: presenze di tutti gli eventi. Aggiorna badge, sezione in Attività recenti e pannello. */
+function _presenzaMostraTutti(res) {
+ const voci = (res && Array.isArray(res.voci)) ? res.voci : [];
+ _presenzaUltimeVoci = voci;
+ _presenzaRenderBadge(voci);
+ _presenzaRenderLog(voci);
+ _presenzaRenderPannello();
+}
+function _presenzaRenderBadge(vociTutte) {
+ const voci = vociTutte.filter(v => !v.esito);
+ const el = _presenzaBoxEl();
+ if (!voci.length) { el.style.display = "none"; return; }
+ const prime = voci.slice(0, 3).map(v => "<div class=\"presenza-badge-riga\">" + escapeHtml(v.nome || "—") + " · " + escapeHtml(_presenzaNomeEvento(v.eventId)) + " · " + escapeHtml(v.tavolo || "gioco libero") + " · " + _presenzaTempoLabel(v, parseInt(v.minuti, 10) || 0) + "</div>").join("");
+ el.innerHTML = "<div class=\"presenza-badge-testa\" role=\"button\" tabindex=\"0\" onclick=\"apriPannelloPresenza()\"><strong>🟢 " + voci.length + " in prenotazione</strong> <span class=\"presenza-meta\">vedi tutti →</span></div>"
+  + prime + (voci.length > 3 ? "<div class=\"presenza-meta\">e altri " + (voci.length - 3) + "</div>" : "");
+ el.style.display = "block";
+}
+function _presenzaRenderLog(voci) {
+ const logEl = document.getElementById("t-log");
+ if (!logEl) return;
+ let box = document.getElementById("presenza-log-box");
+ if (!box) {
+  box = document.createElement("div");
+  box.id = "presenza-log-box";
+  logEl.insertBefore(box, logEl.firstChild);
+ }
+ box.innerHTML = voci.length
+  ? "<div class=\"presenza-log-titolo\">🟢 " + voci.length + " persone in prenotazione ora</div>" + voci.map(_presenzaRigaHtml).join("")
+  : "<div class=\"presenza-meta\" style=\"font-style:italic\">Nessuno in prenotazione in questo momento.</div>";
+}
+function apriPannelloPresenza() {
+ let ov = document.getElementById("presenza-pannello-overlay");
+ if (!ov) {
+  ov = document.createElement("div");
+  ov.id = "presenza-pannello-overlay";
+  ov.className = "overlay";
+  ov.addEventListener("click", function(e) { if (e.target === ov) chiudiPannelloPresenza(); });
+  document.body.appendChild(ov);
+ }
+ ov.style.display = "flex";
+ _presenzaRenderPannello();
+}
+function chiudiPannelloPresenza() {
+ const ov = document.getElementById("presenza-pannello-overlay");
+ if (ov) ov.style.display = "none";
+}
+function _presenzaRenderPannello() {
+ const ov = document.getElementById("presenza-pannello-overlay");
+ if (!ov || ov.style.display === "none") return;
+ const voci = _presenzaUltimeVoci || [];
+ const gruppi = {};
+ voci.forEach(v => { const k = String(v.eventId || ""); (gruppi[k] = gruppi[k] || []).push(v); });
+ const corpo = Object.keys(gruppi).map(k => "<div class=\"presenza-gruppo\"><div class=\"presenza-gruppo-titolo\">" + escapeHtml(_presenzaNomeEvento(k)) + " · " + gruppi[k].length + (gruppi[k].length === 1 ? " persona" : " persone") + "</div>" + gruppi[k].map(_presenzaRigaHtml).join("") + "</div>").join("");
+ ov.innerHTML = "<div class=\"dialog presenza-pannello\" role=\"dialog\" aria-modal=\"true\" onclick=\"event.stopPropagation()\">"
+  + "<div class=\"presenza-pannello-head\"><h3>🟢 Persone in prenotazione ora</h3><button type=\"button\" class=\"btn btn-o btn-sm\" onclick=\"chiudiPannelloPresenza()\">✕ Chiudi</button></div>"
+  + "<p class=\"presenza-meta\">Aggiornato ogni 20 secondi. Sono le persone che stanno completando una prenotazione in questo momento.</p>"
+  + (voci.length ? corpo : "<div class=\"presenza-meta\" style=\"font-style:italic\">Nessuno in prenotazione in questo momento.</div>")
+  + "</div>";
+}
+let _presenzaStaffTimer = null;
+function presenzaStaffAvvia() {
+ presenzaStaffFerma();
+ const tick = function() {
+  const ctx = _presenzaContesto();
+  if (ctx.kind === "orgTutti") {
+   gildaRun()
+    .withSuccessHandler(function(res) { _presenzaMostraTutti(res); })
+    .withFailureHandler(function() {})
+    .presenzaDettagliTutti();
+   return;
+  }
+  if (!ctx.evId) { _presenzaBoxEl().style.display = "none"; return; }
+  if (ctx.kind === "sede") {
+   gildaRun()
+    .withSuccessHandler(function(res) { _presenzaMostra(res, false); })
+    .withFailureHandler(function() {})
+    .presenzaDettagliSede(_sedeCredential(), ctx.evId);
+  } else {
+   gildaRun()
+    .withSuccessHandler(function(res) { _presenzaMostra(res, true); })
+    .withFailureHandler(function() {})
+    .presenzaDettagli(ctx.evId);
+  }
+ };
+ tick();
+ _presenzaStaffTimer = setInterval(tick, 20000);
+}
+function presenzaStaffFerma() {
+ if (_presenzaStaffTimer) { clearInterval(_presenzaStaffTimer); _presenzaStaffTimer = null; }
+ const el = document.getElementById("presenza-staff");
+ if (el) el.style.display = "none";
+}
+
+function _presenzaFerma() {
+ if (_presenzaTimer) { clearInterval(_presenzaTimer); _presenzaTimer = null; }
+}
+
 function regSelezionaEvento(evId) {
  const statoPren = window._regEventHasTavoliMap?.[evId];
  if (statoPren === false) return;
  regEvSelezionato = eventiReg.find(e => e.eventId === evId);
+ _presenzaAvvia();
  regSessSelezionata = null;
  regTavoliSelezionati = {};
  regSelezioniPerSessione = {};
@@ -5932,6 +6251,7 @@ function regSelezionaEvento(evId) {
  if (isIngresso && sessioni.length > 1) {
  const pillsEl = document.getElementById("reg-gdt-sess-pills");
  if (pillsEl) pillsEl.innerHTML = sessioni.map((s, i) => _regHtmlSessionePill(s, i === 0)).join("");
+ _aggiornaTitoloSelezioneSessione();
  show("reg-gdt-sess-wrap");
  hide("reg-sess-wrap");
  } else if (!isIngresso && sessioni.length > 1) {
@@ -6009,13 +6329,70 @@ function regScegliTipoMisto(tipo) {
  const cambia = document.getElementById("reg-misto-cambia");
  if (cambia) cambia.classList.remove("hidden");
  const pillsEl = document.getElementById("reg-gdt-sess-pills");
- if (sessioni.length > 1 && pillsEl) {
+ if (wantGdt && sessioni.length > 1 && pillsEl) {
  pillsEl.innerHTML = sessioni.map((s, i) => _regHtmlSessionePill(s, i === 0)).join("");
+ _aggiornaTitoloSelezioneSessione();
  show("reg-gdt-sess-wrap");
  } else {
  hide("reg-gdt-sess-wrap");
  }
+ if (!wantGdt && sessioni.length > 1) {
+ // GDR multi-sessione: la sessione si sceglie nello step tavoli (vedi regPreparaSessioniGdrTavoli).
+ regSessSelezionata = null;
+ regApplyWizardModeForEvento(regEvSelezionato, sessioni[0]);
+ hide("reg-s2"); show("reg-s3");
+ regPrecompilaDatiUtente();
+ return;
+ }
  regApplicaSessioneWizard(sessioni[0].sessioneId);
+}
+
+/** Pill sessione nello step tavoli (GDR su evento misto). */
+function _regPillSessioneTavoli(s, active) {
+ const dS = labelDataSessione(s, regEvSelezionato);
+ const meta = [dS, s.orario].filter(Boolean).join(" · ");
+ return `<button class="mappa-sess-btn${active ? " active" : ""}" onclick="regSelezionaSessioneTavoli('${String(s.sessioneId || "").replace(/'/g, "\\'")}',this)">
+ 🧭 ${escapeHtml(s.nome || s.sessioneId)}${meta ? ` <span style="opacity:.8">| 🕑 ${escapeHtml(meta)}</span>` : ""}
+ </button>`;
+}
+
+/** Step tavoli per GDR su evento misto: mostra le sessioni GDR e carica i tavoli della prima (o della scelta). */
+function regPreparaSessioniGdrTavoli() {
+ const evId = regEvSelezionato?.eventId;
+ const sessioni = sortSessioniPerDataOra((regEvSelezionato?.sessioni || []).filter(s => !sessioneSenzaTavoli(s)));
+ if (!sessioni.length) return;
+ const corrente = regSessSelezionata?.sessioneId;
+ const sel = sessioni.some(s => s.sessioneId === corrente) ? corrente : sessioni[0].sessioneId;
+ const pillsEl = document.getElementById("reg-sess-pills");
+ if (sessioni.length > 1 && pillsEl) {
+ pillsEl.innerHTML = sessioni.map(s => _regPillSessioneTavoli(s, s.sessioneId === sel)).join("");
+ show("reg-sess-wrap");
+ } else {
+ hide("reg-sess-wrap");
+ }
+ regSelezionaSessioneTavoli(sel, null);
+}
+
+/** Cambio sessione GDR nello step tavoli: non torna al dati (a differenza di regSelezionaSessione su evento misto). */
+function regSelezionaSessioneTavoli(sessId, btn) {
+ _memorizzaSelezioneSessione();
+ document.querySelectorAll("#reg-sess-pills .mappa-sess-btn").forEach(b => b.classList.remove("active"));
+ const pill = btn || Array.from(document.querySelectorAll("#reg-sess-pills .mappa-sess-btn"))
+  .find(b => String(b.getAttribute("onclick") || "").includes("('" + sessId + "'"));
+ if (pill) pill.classList.add("active");
+ const s = regEvSelezionato?.sessioni?.find(x => x.sessioneId === sessId);
+ regSessSelezionata = s || { sessioneId: sessId };
+ _ripristinaSelezioneSessione(sessId);
+ document.getElementById("r-sessione").innerHTML = `<option value="${sessId}" selected></option>`;
+ logRegForm("sessione_scelta", s?.nome || sessId, {
+ eventId: regEvSelezionato?.eventId,
+ sessioneId: sessId,
+ tipoSessione: (s && s.tipoSessione) || "",
+ senzaTavoli: false,
+ misto: true
+ });
+ regApplyWizardModeForEvento(regEvSelezionato, regSessSelezionata);
+ caricaTavoliRegNew(regEvSelezionato.eventId, sessId);
 }
 
 function regSelezionaSessioneGdt(sessId, btn) {
@@ -6074,7 +6451,7 @@ function _ripristinaSelezioneSessione(sessId) {
 function _segnaPillSessioniScelte() {
  document.querySelectorAll("#reg-sess-pills .mappa-sess-btn").forEach(btn => {
  const oc = String(btn.getAttribute("onclick") || "");
- const m = oc.match(/regSelezionaSessione\('([^']*)'/);
+ const m = oc.match(/regSelezionaSessione(?:Tavoli)?\('([^']*)'/);
  const sid = m ? m[1] : "";
  const sel = regSelezioniPerSessione[sid];
  const scelta = !!(sel && (Object.keys(sel.tavoli || {}).length || sel.attesa));
@@ -6358,7 +6735,8 @@ function regToggleTavolo(id, gioco, liberi, max) {
  const tMeta = (regTavoliCorrenti || []).find(x => String(x.id) === String(id));
  const sistemaGioco = tMeta ? String(tMeta.sistemaGioco || "").trim() : "";
  const minFascia = tMeta ? String(tMeta.fasciaEtaMinima || "").trim() : "";
- regTavoliSelezionati[id] = { id, gioco, tipo: tipoTavolo, liberi, max, num: 1, fasciaEta: "", sistemaGioco };
+ const masterTav = tMeta && tMeta.mostraMaster && tMeta.master ? String(tMeta.master).trim() : "";
+  regTavoliSelezionati[id] = { id, gioco, tipo: tipoTavolo, liberi, max, num: 1, fasciaEta: "", sistemaGioco, master: masterTav };
  card?.classList.add("selected");
  qWrap?.classList.remove("hidden");
  // Mostra fasce e inizializza i chip
@@ -6439,7 +6817,39 @@ function regCambiaQty(id, liberi, delta) {
  aggiornaRegSummary();
 }
 
+/** Card globale "La tua prenotazione finora": tutte le sessioni scelte, non legata alla sessione attiva. */
+function _aggiornaRiepilogoGlobale() {
+ const next = document.getElementById("reg-s2-next");
+ if (!next || !next.parentElement) return;
+ let card = document.getElementById("reg-riepilogo-globale");
+ if (!card) {
+ card = document.createElement("div");
+ card.id = "reg-riepilogo-globale";
+ card.className = "reg-riepilogo-globale hidden";
+ next.parentElement.insertBefore(card, next);
+ }
+ _memorizzaSelezioneSessione();
+ const sessioni = (regEvSelezionato && regEvSelezionato.sessioni) || [];
+ const righe = Object.keys(regSelezioniPerSessione || {}).map(function (sid) {
+ const sel = regSelezioniPerSessione[sid];
+ const meta = sessioni.find(function (s) { return String(s.sessioneId) === sid; }) || {};
+ const nome = escapeHtml(meta.nome || sid);
+ if (sel.attesa) return `<div class="reg-rg-riga"><strong>${nome}</strong> · ⏳ lista d'attesa</div>`;
+ const tavoli = Object.values(sel.tavoli || {});
+ if (!tavoli.length) return "";
+ const persone = tavoli.reduce(function (s, t) { return s + (parseInt(t.num, 10) || 0); }, 0);
+ const nomiTavoli = tavoli.map(function (t) {
+ const extra = [t.sistemaGioco, t.master ? "🧙 " + t.master : ""].filter(Boolean).map(escapeHtml).join(" · ");
+ return escapeHtml(t.gioco || t.id) + (extra ? ` <span style="color:var(--ash)">(${extra})</span>` : "");
+ }).join(", ");
+ return `<div class="reg-rg-riga"><strong>${nome}</strong> · ${nomiTavoli} · 👥 ${persone}</div>`;
+ }).filter(Boolean);
+ card.innerHTML = righe.length ? `<div class="reg-rg-titolo">La tua prenotazione finora</div>${righe.join("")}` : "";
+ card.classList.toggle("hidden", !righe.length);
+}
+
 function aggiornaRegSummary() {
+ _aggiornaRiepilogoGlobale();
  _memorizzaSelezioneSessione();
  const entries = Object.values(regTavoliSelezionati);
  const hasAttesa = regAttesaSelezionata;
@@ -6475,7 +6885,8 @@ function aggiornaRegSummary() {
  const textEl = document.getElementById("reg-sel-text");
  if (!hasScelta) { summaryEl?.classList.add("hidden"); return; }
 
- summaryEl?.classList.remove("hidden");
+ // Card "Selezione attuale" non più mostrata: al suo posto c'è il riepilogo globale.
+ summaryEl?.classList.add("hidden");
  if (hasAttesa) {
  const fasceOk = regAttesaFasciaEta && regAttesaFasciaEta.trim() !== "";
  const prefsOk = regAttesaPreferenze && regAttesaPreferenze.length > 0;
@@ -6552,14 +6963,14 @@ function regAggiornaCampiIscrizione() {
  if (!box) return;
  const nuova = regIscrizioneNuova();
  box.classList.toggle("hidden", !nuova);
- document.getElementById("reg-esperienza-wrap")?.classList.toggle("hidden", !nuova || regIsGdtEvento());
+ document.getElementById("reg-esperienza-wrap")?.classList.toggle("hidden", regIsGdtEvento());
 }
 function regDatiIscrizione() {
  const nuova = regIscrizioneNuova();
  const esp = document.querySelector('input[name="r-esperienza"]:checked');
  return {
   utenteDaArea: !nuova,
-  esperienzaGioco: nuova && !regIsGdtEvento() && esp ? esp.value : "",
+  esperienzaGioco: !regIsGdtEvento() && esp ? esp.value : "",
   consensoNewsletter: nuova && !!document.getElementById("r-newsletter")?.checked,
   consensoImmagine: nuova && !!document.getElementById("r-consenso-immagine")?.checked
  };
@@ -6581,12 +6992,17 @@ function regPassaStep3() {
  const email = String(document.getElementById("r-email")?.value || "").trim();
  if (!nome) { logRegForm("validazione_fallita", "Nome mancante (fase dati)"); popupErrorePrenotazione("⚠️ Inserisci nome e cognome."); return; }
  if (!email || email.indexOf("@") < 0) { logRegForm("validazione_fallita", "Email non valida (fase dati)"); popupErrorePrenotazione("⚠️ L'indirizzo email deve contenere @."); return; }
+ if (!String(document.getElementById("r-cell")?.value || "").trim()) { logRegForm("validazione_fallita", "Cellulare mancante (fase dati)"); popupErrorePrenotazione("⚠️ Inserisci il cellulare."); return; }
  if (!regValidaCampiIscrizione()) return;
 
  logRegForm("fase_dati_ok", "Continua alla scelta tavoli", { email, nome });
  setRegStep(3);
  hide("reg-s3"); show("reg-s2");
+ if (regTipoMisto === "gdr" && eventoSessioniMiste(regEvSelezionato)) {
+ regPreparaSessioniGdrTavoli();
+ } else {
  caricaTavoliRegNew(regEvSelezionato?.eventId, regSessSelezionata?.sessioneId || "");
+ }
  regWireAvventuraPrecheck();
  regPrecheckAvventuraGiaGiocata();
 }
@@ -6814,7 +7230,15 @@ function regPrecompilaDatiUtente() {
  const p = datiUtente.persona;
  if (rNome) { rNome.value = p.nome || ""; rNome.setAttribute("readonly", "readonly"); }
  if (rEmail) { rEmail.value = p.email || ""; rEmail.setAttribute("readonly", "readonly"); }
- if (rCell) { rCell.value = p.cellulare || ""; rCell.setAttribute("readonly", "readonly"); }
+ // Cellulare bloccato solo se già presente nel profilo: altrimenti resta modificabile.
+ if (rCell) { rCell.value = p.cellulare || ""; if (p.cellulare) rCell.setAttribute("readonly", "readonly"); }
+ // Esperienza di gioco: precompilata con l'ultima risposta, ma modificabile.
+ const espUltima = String(datiUtente.ultimaEsperienzaGioco || "").trim();
+ if (espUltima) {
+  const radioEsp = document.querySelector('input[name="r-esperienza"][value="' + espUltima.replace(/"/g, "") + '"]');
+  if (radioEsp) radioEsp.checked = true;
+ }
+ regAggiornaCampiIscrizione();
  if (rFonte) rFonte.disabled = true;
  if (msgEl) msgEl.classList.remove("hidden");
  regAggiornaBloccoEmail();
@@ -6838,9 +7262,14 @@ function regAggiornaBloccoEmail() {
  next.disabled = false;
  next.title = "";
  } else {
- const ok = email.indexOf("@") >= 0;
+ const emailOkDati = email.indexOf("@") >= 0;
+ const nomeOkDati = String(document.getElementById("r-nome")?.value || "").trim().length > 0;
+ const cellOkDati = String(document.getElementById("r-cell")?.value || "").trim().length > 0;
+ const espWrapDati = document.getElementById("reg-esperienza-wrap");
+ const espOkDati = !espWrapDati || espWrapDati.classList.contains("hidden") || !!document.querySelector('input[name="r-esperienza"]:checked');
+ const ok = emailOkDati && nomeOkDati && cellOkDati && espOkDati;
  next.disabled = !ok;
- next.title = ok ? "" : "Inserisci un indirizzo email con @";
+ next.title = ok ? "" : (!nomeOkDati ? "Inserisci nome e cognome" : !emailOkDati ? "Inserisci un indirizzo email con @" : !cellOkDati ? "Inserisci il cellulare" : "Indica la tua esperienza di gioco");
  }
  }
  if (gdt && ingresso) {
@@ -6918,7 +7347,7 @@ function renderRegRiepilogo() {
  <div class="rrep-val">Non partecipa</div>
  </div>`}
  ${!regAttesaSelezionata && totP > 0 ? `<div class="rrep-item">
- <div class="rrep-lbl">Totale persone</div>
+ <div class="rrep-lbl">Totale posti scelti</div>
  <div class="rrep-val" style="color:var(--ember)">${totP}</div>
  </div>` : ""}`;
 }
@@ -6942,6 +7371,7 @@ function regRenderEventoInfo(ev) {
 }
 
 function regTornaStep1() {
+ _presenzaFerma();
  logRegForm("indietro", "Torna a scelta evento (fase 1)");
  hide("reg-evento-info");
  regSessSelezionata = null;
@@ -7065,6 +7495,7 @@ function inviaReg() {
 
  if (!nome) { logRegForm("invio_bloccato", "Nome mancante"); popupErrorePrenotazione("⚠️ Inserisci nome e cognome."); return; }
  if (!email||!email.includes("@")) { logRegForm("invio_bloccato", "Email non valida"); popupErrorePrenotazione("⚠️ Email non valida."); return; }
+ if (!String(document.getElementById("r-cell")?.value || "").trim()) { logRegForm("invio_bloccato", "Cellulare mancante"); popupErrorePrenotazione("⚠️ Inserisci il cellulare."); return; }
  if (!evId) { logRegForm("invio_bloccato", "Evento non selezionato"); popupErrorePrenotazione("⚠️ Nessun evento selezionato."); return; }
  const gruppiInvio = _sessioniDaInviare();
  if (!gruppiInvio.length) { logRegForm("invio_bloccato", "Nessun tavolo selezionato"); popupErrorePrenotazione("⚠️ Seleziona almeno un tavolo."); return; }
@@ -7178,6 +7609,14 @@ function inviaReg() {
  }
  return Object.assign({}, payloadReg, { sessioneId: g.sid, prenotazioni: prenG });
  });
+ // Più sessioni: un'unica richiesta al server, che registra tutte le sessioni e manda una sola conferma.
+ if (payloads.length > 1) {
+ const unico = Object.assign({}, payloads[0], {
+ sessioniAggiunte: payloads.map(p => ({ sessioneId: p.sessioneId, prenotazioni: p.prenotazioni }))
+ });
+ _inviaPayloadsInSerie([unico], 0, []);
+ return;
+ }
  _inviaPayloadsInSerie(payloads, 0, []);
 }
 
@@ -7221,7 +7660,7 @@ function _inviaPayloadsInSerie(payloads, idx, warnsAll) {
  if (warns.length) logRegForm("invio_warning", warns.join(" · "), { eventId: evId, sessioneId: sessId, email, nome });
  regShowSuccessWarnings(warns);
  show("reg-recupera-link");
- show("reg-ok");
+ _presenzaSegnaEsito("confermata"); show("reg-ok");
  if (warns.length) showNotifyPopup(warns.join(" "), "info");
  })
  .withFailureHandler(err => {
@@ -7231,7 +7670,7 @@ function _inviaPayloadsInSerie(payloads, idx, warnsAll) {
  document.body.classList.remove("reg-sending");
  document.getElementById("r-submit").disabled = false;
  show("reg-recupera-link");
- show("reg-ok");
+ _presenzaSegnaEsito("confermata"); show("reg-ok");
  showNotifyPopup("Prenotazione confermata.", "ok");
  })
  .registraPrenotazioneMulti(Object.assign({}, payloadReg, { _build: APP_CONFIG.buildId }));
@@ -7330,6 +7769,7 @@ function renderUtente(r) {
  const prenotazioniPassate = (r.prenotazioni || []).filter(p => isDataPassata(p.eventData));
  datiUtente = {
  persona: r.persona,
+ ultimaEsperienzaGioco: r.ultimaEsperienzaGioco || "",
  prenotazioni: r.prenotazioni,
  prenotazioniAttive: prenotazioniAttive,
  prenotazioniPassate: prenotazioniPassate,
@@ -9844,7 +10284,7 @@ function accCaricaDati() {
 }
 
 // ── Vista staff accoglienza: scelta evento, lista arrivi con ricerca e check-in (stile mappa eventi/tavoli) ──
-let ACC_UI = { evId: "", filtro: "da_arrivare", q: "" };
+let ACC_UI = { evId: "", sessione: "", filtro: "da_arrivare", q: "", vista: "card", raggruppa: "sessione", dataIso: "" };
 let ACC_LISTA = [];
 
 function _accTavoloInfo(tavolo) {
@@ -9877,8 +10317,88 @@ function _accEventiConPrenotazioni() {
 
 function accSelEvento(evId) {
  ACC_UI.evId = evId;
+ ACC_UI.sessione = "";
  ACC_UI.q = "";
  caricaMappaAccoglienza();
+}
+
+/** Sessioni dell'evento (in ordine di data/ora) per le tab dell'accoglienza. */
+function _accSessioniEvento(evId) {
+ const ev = (ACC_DATI?.eventiConSessioni || []).find(e => e.eventId === evId);
+ return sortSessioniPerDataOra((ev && ev.sessioni) || []);
+}
+
+/** Data (ISO) di una sessione, o "" se non nota. */
+function _accDataSessione(evId, sess) {
+ const evObj = (ACC_DATI?.eventiConSessioni || []).find(e => e.eventId === evId);
+ const raw = String((sess && (sess.dataIso || sess.data)) || (evObj && (evObj.dataIso || evObj.data)) || "").trim();
+ if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+ return (typeof dataItalianaToYYYYMMDD === "function" ? dataItalianaToYYYYMMDD(raw) : "") || "";
+}
+
+/** Vero se la prenotazione rientra nel filtro attivo: una sessione, oppure tutte le sessioni di una data. */
+function _accInFiltro(evId, p) {
+ if (ACC_UI.raggruppa !== "data") return !ACC_UI.sessione || String(p.sessione) === String(ACC_UI.sessione);
+ if (!ACC_UI.dataIso) return true;
+ const s = _accSessioniEvento(evId).find(x => String(x.sessioneId) === String(p.sessione));
+ return !!s && _accDataSessione(evId, s) === ACC_UI.dataIso;
+}
+
+function _accRenderSessTabs(evId) {
+ const box = document.getElementById("acc-sess-tabs");
+ if (!box) return;
+ const sessioni = _accSessioniEvento(evId);
+ if (sessioni.length < 2) {
+  box.innerHTML = "";
+  if (sessioni[0]) { ACC_UI.sessione = sessioni[0].sessioneId; ACC_UI.dataIso = _accDataSessione(evId, sessioni[0]); }
+  return;
+ }
+ const toggle = `<div class="acc-modo">
+  <button type="button" class="mappa-sess-btn${ACC_UI.raggruppa !== "data" ? " active" : ""}" onclick="accSetRaggruppa('sessione')">Per sessione</button>
+  <button type="button" class="mappa-sess-btn${ACC_UI.raggruppa === "data" ? " active" : ""}" onclick="accSetRaggruppa('data')">Per data</button>
+ </div>`;
+ let tabs;
+ if (ACC_UI.raggruppa === "data") {
+  const date = [...new Set(sessioni.map(s => _accDataSessione(evId, s)).filter(Boolean))];
+  if (!date.includes(ACC_UI.dataIso)) ACC_UI.dataIso = date[0] || "";
+  tabs = date.map(d => {
+   const n = _accPrenotazioniEvento(evId).filter(p => {
+    const s = sessioni.find(x => String(x.sessioneId) === String(p.sessione));
+    return !!s && _accDataSessione(evId, s) === d;
+   }).length;
+   const attivo = d === ACC_UI.dataIso ? " active" : "";
+   return `<button type="button" class="mappa-sess-btn${attivo}" onclick="accSetData('${d}')">${escapeHtml(formatDataItaliana(d))} · ${n}</button>`;
+  }).join("");
+ } else {
+  if (!sessioni.some(s => String(s.sessioneId) === String(ACC_UI.sessione))) ACC_UI.sessione = sessioni[0].sessioneId;
+  tabs = sessioni.map(s => {
+   const n = _accPrenotazioniEvento(evId).filter(p => String(p.sessione) === String(s.sessioneId)).length;
+   const evObj = (ACC_DATI?.eventiConSessioni || []).find(e => e.eventId === evId);
+   const meta = [labelDataSessione(s, evObj), s.orario].filter(Boolean).join(" · ");
+   const attivo = String(s.sessioneId) === String(ACC_UI.sessione) ? " active" : "";
+   return `<button type="button" class="mappa-sess-btn${attivo}" onclick="accSetSessione('${String(s.sessioneId).replace(/'/g, "\\'")}')">${escapeHtml(s.nome || s.sessioneId)}${meta ? ` <span style="opacity:.8">| ${escapeHtml(meta)}</span>` : ""} · ${n}</button>`;
+  }).join("");
+ }
+ box.innerHTML = toggle + tabs;
+}
+
+function accSetRaggruppa(v) {
+ ACC_UI.raggruppa = v === "data" ? "data" : "sessione";
+ _accRenderSessTabs(ACC_UI.evId);
+ _accRenderLista();
+}
+
+function accSetData(iso) {
+ ACC_UI.dataIso = String(iso || "");
+ _accRenderSessTabs(ACC_UI.evId);
+ _accRenderLista();
+}
+
+function accSetSessione(sessId) {
+ ACC_UI.sessione = String(sessId || "");
+ const ev = ACC_UI.evId;
+ _accRenderSessTabs(ev);
+ _accRenderLista();
 }
 
 function accTornaEventi() {
@@ -9926,15 +10446,21 @@ function caricaMappaAccoglienza() {
     <div class="mev-data">${[dataLabel, ev.luogo].filter(Boolean).map(escapeHtml).join(" · ")}</div>
    </div>
   </div>
+  <div class="acc-sess-tabs" id="acc-sess-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"></div>
   <div class="mev-stats" id="acc-stats"></div>
   <div class="acc-filtri">
-   <button type="button" class="mappa-sess-btn" data-f="da_arrivare" onclick="accSetFiltro('da_arrivare')">Da far arrivare</button>
+   <button type="button" class="mappa-sess-btn" data-f="da_arrivare" onclick="accSetFiltro('da_arrivare')">Devono arrivare</button>
    <button type="button" class="mappa-sess-btn" data-f="arrivati" onclick="accSetFiltro('arrivati')">Arrivati</button>
    <button type="button" class="mappa-sess-btn" data-f="tutti" onclick="accSetFiltro('tutti')">Tutti</button>
+   <span class="acc-vista-sep"></span>
+   <button type="button" class="mappa-sess-btn" data-v="card" onclick="accSetVista('card')">▦ Card</button>
+   <button type="button" class="mappa-sess-btn" data-v="elenco" onclick="accSetVista('elenco')">☰ Elenco</button>
   </div>
   <input type="search" class="acc-cerca" placeholder="Cerca per nome, email o cellulare" value="${escapeHtml(ACC_UI.q)}" oninput="accCerca(this.value)" aria-label="Cerca">
   <div id="acc-lista" class="acc-lista"></div>`;
 
+ _accRenderSessTabs(ACC_UI.evId);
+ if (!_presenzaStaffTimer) presenzaStaffAvvia();
  container.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("active", b.dataset.f === ACC_UI.filtro));
  _accRenderLista();
 }
@@ -9960,14 +10486,17 @@ function _accEventoCardHtml(ev, i) {
 function _accRenderLista() {
  const lista = document.getElementById("acc-lista");
  if (!lista) return;
- const tutte = _accPrenotazioniEvento(ACC_UI.evId);
+ // Solo la sessione selezionata: evita di mescolare date e sessioni diverse.
+ const tutte = _accPrenotazioniEvento(ACC_UI.evId).filter(p => _accInFiltro(ACC_UI.evId, p));
  const arrivati = tutte.filter(p => p.checkin);
- const persArrivate = arrivati.reduce((s, p) => s + (parseInt(p.numPersone, 10) || 1), 0);
+ const persone = s => s.reduce((t, p) => t + (parseInt(p.numPersone, 10) || 1), 0);
+ const persTot = persone(tutte);
+ const persArr = persone(arrivati);
  const stats = document.getElementById("acc-stats");
  if (stats) stats.innerHTML = `
-  <div class="mev-stat"><div class="mev-stat-n">${arrivati.length}/${tutte.length}</div><div class="mev-stat-l">Arrivati</div></div>
-  <div class="mev-stat"><div class="mev-stat-n">${tutte.length - arrivati.length}</div><div class="mev-stat-l">Da arrivare</div></div>
-  <div class="mev-stat"><div class="mev-stat-n">${persArrivate}</div><div class="mev-stat-l">Persone arrivate</div></div>`;
+  <div class="mev-stat"><div class="mev-stat-n">${persArr}/${persTot}</div><div class="mev-stat-l">Persone arrivate</div></div>
+  <div class="mev-stat"><div class="mev-stat-n">${persTot - persArr}</div><div class="mev-stat-l">Persone da arrivare</div></div>
+  <div class="mev-stat"><div class="mev-stat-n">${arrivati.length}/${tutte.length}</div><div class="mev-stat-l">Prenotazioni arrivate</div></div>`;
 
  const q = ACC_UI.q.trim().toLowerCase();
  ACC_LISTA = tutte.filter(p => {
@@ -9981,11 +10510,36 @@ function _accRenderLista() {
  let emptyMsg = "Nessuna prenotazione da mostrare.";
  if (!ACC_LISTA.length && tutte.length) {
   if (ACC_UI.filtro === "da_arrivare") emptyMsg = "Tutti sono già arrivati. Apri la scheda Arrivati.";
-  else if (ACC_UI.filtro === "arrivati") emptyMsg = "Nessun arrivo registrato. Apri Da far arrivare.";
+  else if (ACC_UI.filtro === "arrivati") emptyMsg = "Nessun arrivo registrato. Apri Devono arrivare.";
  }
+ lista.classList.toggle("acc-lista-elenco", ACC_UI.vista === "elenco");
+ document.querySelectorAll("[data-v]").forEach(b => b.classList.toggle("active", b.dataset.v === ACC_UI.vista));
  lista.innerHTML = ACC_LISTA.length
-  ? ACC_LISTA.map((p, i) => _accCardHtml(p, i)).join("")
+  ? ACC_LISTA.map((p, i) => ACC_UI.vista === "elenco" ? _accRigaHtml(p, i) : _accCardHtml(p, i)).join("")
   : `<div class="mev-empty"><span class="empty-icon">🎲</span>${emptyMsg}</div>`;
+}
+
+/** Vista elenco: una riga per prenotazione, tocco = dettaglio con le azioni. */
+function accSetVista(v) {
+ ACC_UI.vista = v === "elenco" ? "elenco" : "card";
+ _accRenderLista();
+}
+
+function _accRigaHtml(p, i) {
+ const tav = _accTavoloInfo(p.tavolo);
+ const isGdt = !tav || tav.libero;
+ const posto = isGdt ? "Gioco libero" : escapeHtml(tav.gioco || "Tavolo")+ (p.sistemaGioco ? " · " + escapeHtml(p.sistemaGioco) : "");
+ const persone = parseInt(p.numPersone, 10) || 1;
+ const stato = p.checkin
+  ? `<span class="acc-stato acc-stato-ok">✅ Arrivato</span>`
+  : `<span class="acc-stato">⏳ Deve arrivare</span>`;
+ return `
+  <button type="button" class="acc-riga ${p.checkin ? "acc-arrivato" : ""}" onclick="accApriDettaglio(${i})">
+   <span class="acc-riga-nome">${escapeHtml(p.nome || "—")}</span>
+   <span class="acc-riga-posto">${posto}</span>
+   <span class="acc-riga-persone">👥 ${persone}</span>
+   ${stato}
+  </button>`;
 }
 
 function _accCardHtml(p, i) {
@@ -9996,23 +10550,140 @@ function _accCardHtml(p, i) {
  const persone = parseInt(p.numPersone, 10) || 1;
  const posto = isGdt
   ? "Gioco libero"
-  : `Tavolo <strong>${escapeHtml(tav.id)}</strong>${tav.gioco ? " · " + escapeHtml(tav.gioco) : ""}`;
+  : escapeHtml(tav.gioco || "Tavolo")+ (p.sistemaGioco ? " · " + escapeHtml(p.sistemaGioco) : "");
  const meta = [posto, `👥 ${persone}`, sess ? escapeHtml(sess) : ""].filter(Boolean).join(" · ");
- const uuid = String(p.uuid || "").trim();
  const email = String(p.email || "").trim();
- const nomeHtml = _nomeClickableHtml(p.nome || "—", uuid, email);
+ const stato = p.checkin
+  ? `<span class="acc-stato acc-stato-ok">✅ Arrivato</span>`
+  : `<span class="acc-stato">⏳ Deve arrivare</span>`;
  return `
-  <div class="acc-row ${p.checkin ? "acc-arrivato" : ""}">
-   <div class="acc-row-info">
-    <div class="acc-row-nome">${nomeHtml}</div>
-    <div class="acc-row-mail">${escapeHtml(email || "nessuna email")}</div>
-    <div class="acc-row-meta">${meta} <span class="tipo-badge ${isGdt ? "t-gdt" : "t-gdr"}">${isGdt ? "GDT" : "GDR"}</span></div>
-    ${membri.length > 1 ? `<div class="acc-row-meta">${membri.map(escapeHtml).join(", ")}</div>` : ""}
+  <button type="button" class="acc-card ${p.checkin ? "acc-arrivato" : ""}" onclick="accApriDettaglio(${i})">
+   <div class="acc-card-top"><span class="acc-card-nome">${escapeHtml(p.nome || "—")}</span>${stato}</div>
+   <div class="acc-card-meta">${meta}</div>
+   <div class="acc-card-sub">${escapeHtml(email || "nessuna email")}</div>
+   ${membri.length > 1 ? `<div class="acc-card-sub">👥 ${membri.map(escapeHtml).join(", ")}</div>` : ""}
+   <span class="tipo-badge ${isGdt ? "t-gdt" : "t-gdr"}">${isGdt ? "GDT" : "GDR"}</span>
+  </button>`;
+}
+
+/** Pannello di dettaglio: si apre toccando la card e contiene tutte le azioni (pulsanti grandi per tablet e cellulare). */
+function accApriDettaglio(i, senzaSync) {
+ const p = ACC_LISTA[i];
+ if (!p) return;
+ // Le fasce età (id → etichetta) arrivano dal foglio: in accoglienza vanno caricate prima di mostrarle.
+ if (!senzaSync && !FASCE_ETA.length && typeof syncFasceEtaDaFoglio === "function") {
+  syncFasceEtaDaFoglio(() => accApriDettaglio(i, true));
+  return;
+ }
+ const tav = _accTavoloInfo(p.tavolo);
+ const isGdt = !tav || tav.libero;
+ const sess = _accSessNome(p.eventId, p.sessione);
+ const persone = parseInt(p.numPersone, 10) || 1;
+ const membri = (p.partecipanti || []).map(x => x.nome).filter(Boolean);
+ const posto = isGdt ? "Gioco libero" : escapeHtml(tav.gioco || "Tavolo")+ (p.sistemaGioco ? " · " + escapeHtml(p.sistemaGioco) : "");
+ const tel = String(p.cellulare || "").trim();
+ let box = document.getElementById("acc-dettaglio");
+ if (!box) {
+  box = document.createElement("div");
+  box.id = "acc-dettaglio";
+  box.className = "acc-dettaglio-overlay";
+  box.addEventListener("click", function(e) { if (e.target === box) accChiudiDettaglio(); });
+  document.body.appendChild(box);
+ }
+ box.innerHTML = `
+  <div class="acc-dettaglio-sheet" role="dialog" aria-modal="true" aria-label="Dettaglio prenotazione">
+   <div class="acc-dettaglio-head">
+    <div class="acc-dettaglio-nome">${_nomeClickableHtml(p.nome || "—", String(p.uuid || "").trim(), String(p.email || "").trim())}</div>
+    <button type="button" class="acc-dettaglio-chiudi" onclick="accChiudiDettaglio()" aria-label="Chiudi">✕</button>
    </div>
-   <button type="button" class="btn ${p.checkin ? "btn-o" : "btn-s"} btn-sm acc-row-btn" onclick="accToggleArrivo(${i})">
-    ${p.checkin ? "✅ Arrivato" : "🚪 Arrivo"}
-   </button>
+   <div class="acc-dettaglio-righe">
+    <div><strong>✉️ Email</strong> ${escapeHtml(p.email || "—")}</div>
+    ${tel ? `<div><strong>📞 Cellulare</strong> <a href="tel:${escapeHtml(tel)}">${escapeHtml(tel)}</a></div>` : ""}
+    <div><strong>🧭 Sessione</strong> ${escapeHtml(sess || "—")}</div>
+    <div><strong>🎲 Posto</strong> ${posto}</div>
+    <div><strong>👥 Persone</strong> ${persone}</div>
+    ${p.fasciaEta ? `<div><strong>🎯 Fasce età</strong> ${escapeHtml(labelsFasciaCsv(p.fasciaEta) || p.fasciaEta)}</div>` : ""}
+    ${anniNascitaDaFasceCsv(p.fasciaEta) ? `<div><strong>🎂 Anno di nascita</strong> ${anniNascitaDaFasceCsv(p.fasciaEta)}</div>` : ""}
+   </div>
+   ${_accPartecipantiHtml(i, p)}
+   <button type="button" class="acc-dettaglio-azione ${p.checkin ? "btn-o" : "btn-s"}" onclick="accChiudiDettaglioEAzione(${i})">${p.checkin ? "↩ Annulla arrivo" : "🚪 Segna arrivato"}</button>
   </div>`;
+ box.style.display = "flex";
+}
+/** Lista partecipanti della prenotazione, con arrivo per singola persona e per tutta la prenotazione. */
+function _accPartecipantiHtml(i, p) {
+ const parts = Array.isArray(p.partecipanti) ? p.partecipanti : [];
+ if (!parts.length) return "";
+ const tuttiArrivati = p.checkin && parts.every(x => x.checkin);
+ const righe = parts.map((x, k) => `
+  <div class="acc-part-row">
+   <span>${escapeHtml(x.nome || "—")}${x.ruolo ? ` <small style="color:var(--ash)">(${escapeHtml(x.ruolo)})</small>` : ""}</span>
+   <button type="button" class="btn ${x.checkin ? "btn-o" : "btn-s"} btn-sm" onclick="accTogglePartecipante(${i}, ${k})">${x.checkin ? "↩ Annulla" : "Segna arrivato"}</button>
+  </div>`).join("");
+ return `<div class="acc-part-list"><strong>🧑‍🤝‍🧑 Partecipanti</strong>${righe}
+  <button type="button" class="btn ${tuttiArrivati ? "btn-o" : "btn-p"} btn-sm" style="margin-top:8px" onclick="accSegnaTuttiPrenotazione(${i}, ${!tuttiArrivati})">${tuttiArrivati ? "↩ Annulla arrivo di tutti" : "✅ Segna tutti arrivati"}</button>
+ </div>`;
+}
+
+function accTogglePartecipante(i, k) {
+ const p = ACC_LISTA[i];
+ const x = p && Array.isArray(p.partecipanti) ? p.partecipanti[k] : null;
+ if (!x) return;
+ const prev = !!x.checkin;
+ x.checkin = !prev;
+ accApriDettaglio(i, true);
+ gildaRun()
+  .withSuccessHandler(res => {
+   if (!res || !res.ok) {
+    x.checkin = prev;
+    accApriDettaglio(i, true);
+    flash("acc-fa", "⚠️ " + (res?.errore || _erroreRispostaVuota()), "err");
+   }
+  })
+  .withFailureHandler(() => {
+   x.checkin = prev;
+   accApriDettaglio(i, true);
+   flash("acc-fa", _messaggioErroreServer(null), "err");
+  })
+  .orgConfermaPresenzaPartecipante(String(p.eventId || ""), String(p.bookingId || ""), String(x.participantId || ""), !prev);
+}
+
+function accSegnaTuttiPrenotazione(i, wanted) {
+ const p = ACC_LISTA[i];
+ if (!p) return;
+ const prevPrenotante = !!p.checkin;
+ const prevParts = (p.partecipanti || []).map(x => !!x.checkin);
+ const ripristina = () => {
+  p.checkin = prevPrenotante;
+  (p.partecipanti || []).forEach((x, k) => { x.checkin = prevParts[k]; });
+  _accRenderLista();
+  accApriDettaglio(i, true);
+ };
+ p.checkin = !!wanted;
+ (p.partecipanti || []).forEach(x => { x.checkin = !!wanted; });
+ _accRenderLista();
+ accApriDettaglio(i, true);
+ gildaRun()
+  .withSuccessHandler(res => {
+   if (!res || !res.ok) {
+    ripristina();
+    flash("acc-fa", "⚠️ " + (res?.errore || _erroreRispostaVuota()), "err");
+   }
+  })
+  .withFailureHandler(() => {
+   ripristina();
+   flash("acc-fa", _messaggioErroreServer(null), "err");
+  })
+  .orgConfermaTuttiPrenotazione(String(p.eventId || ""), String(p.sessione || ""), "", String(p.bookingId || ""), String(p.uuid || ""), !!wanted);
+}
+
+function accChiudiDettaglio() {
+ const b = document.getElementById("acc-dettaglio");
+ if (b) b.style.display = "none";
+}
+function accChiudiDettaglioEAzione(i) {
+ accChiudiDettaglio();
+ accToggleArrivo(i);
 }
 
 function accToggleArrivo(i) {
@@ -10041,6 +10712,11 @@ function accToggleArrivo(i) {
 
 function caricaOrg(scope) {
  const sc = scope === undefined || scope === null ? "full" : String(scope);
+ // Dashboard già a schermo (es. dopo un salvataggio): aggiorna solo i dati, senza loader né nascondere la pagina.
+ if (sc === "full" && datiOrg && ORG_HASH_CLIENT && !document.getElementById("org-main")?.classList.contains("hidden")) {
+ refreshOrgLiveSilent(true);
+ return;
+ }
  setLdr(sc === "stats" ? "Caricamento panoramica…" : "Caricamento dati organizzatore…"); show("loader"); hide("org-main");
  gildaRun()
  .withSuccessHandler(res => {
@@ -10081,6 +10757,7 @@ function caricaOrg(scope) {
  show("org-main");
  if (res.revision != null) noteLiveRevision(res.revision);
  startLiveSync("org");
+ if (!_presenzaStaffTimer) presenzaStaffAvvia();
  aggiornaStatoTriggerSchedulati();
  aggiornaStatoMailOrg();
  })
@@ -10299,9 +10976,9 @@ function _flashLiveUpdate(targetId) {
 }
 
 /** Refresh silenzioso dashboard org (senza loader a schermo intero). */
-function refreshOrgLiveSilent() {
+function refreshOrgLiveSilent(forza) {
  if (!datiOrg || !ORG_HASH_CLIENT) return;
- if (_liveSyncBlockedByUi()) return;
+ if (!forza && _liveSyncBlockedByUi()) return;
  LIVE_SYNC.busy = true;
  gildaRun()
  .withSuccessHandler(res => {
@@ -10336,7 +11013,7 @@ function refreshOrgLiveSilent() {
  if (mappaEvSelezionato && typeof refreshMappaContesto === "function") {
  refreshMappaContesto(true);
  }
- _flashLiveUpdate("org-fa");
+ if (!forza) _flashLiveUpdate("org-fa");
  } catch (_e) {}
  };
  let pending = (needTavoli ? 1 : 0) + (needAna ? 1 : 0);
@@ -12355,9 +13032,9 @@ function mtavBuildExtraPartHtml(p) {
  .filter(Boolean);
  if (!PARTECIPANTI_MULTI_ENABLED || (!partecipantiNomi.length && !coPrenotantiNomi.length)) return "";
  return `<div class="mtav-pdetail-stack">${partecipantiNomi.length
- ? `<div class="mtav-pdetail-parti"><span class="mtav-plabel">Partecipanti</span>${mtavRenderNomiChips(partecipantiNomi)}</div>`
+ ? `<div class="mtav-pdetail-parti"><span class="mtav-plabel">Partecipanti</span>${mtavRenderPartecipantiChips(mtavFiltraPartecipanti(p?.partecipanti, false))}</div>`
  : ""}${coPrenotantiNomi.length
- ? `<div class="mtav-pdetail-copren"><span class="mtav-plabel">Co-prenotanti</span>${mtavRenderNomiChips(coPrenotantiDettaglio.length ? coPrenotantiDettaglio : coPrenotantiNomi)}</div>`
+ ? `<div class="mtav-pdetail-copren"><span class="mtav-plabel">Co-prenotanti</span>${mtavRenderPartecipantiChips(mtavFiltraPartecipanti(p?.partecipanti, true))}</div>`
  : ""}</div>`;
 }
 
@@ -12414,7 +13091,13 @@ function _nomeClickableHtml(nome, uuid, email, extraHtml) {
  const em = String(email || "").trim();
  const suffix = extraHtml || "";
  if (!uid && !em) return `<span class="mtav-pnome">${label}</span>${suffix}`;
- return `<button type="button" class="mtav-pnome mtav-pnome-btn" onclick="event.stopPropagation();apriProfiloGiocatore(${JSON.stringify(uid)},${JSON.stringify(em)})" title="Dettagli e azioni">${label}</button>${suffix}`;
+ return `<button type="button" class="mtav-pnome mtav-pnome-btn" data-uuid="${escapeHtml(uid)}" data-email="${escapeHtml(em)}" onclick="apriProfiloGiocatoreDa(this)" title="Dettagli e azioni">${label}</button>${suffix}`;
+}
+
+/** Apre il profilo dal pulsante con data-uuid / data-email (niente JSON dentro l'attributo onclick). */
+function apriProfiloGiocatoreDa(el) {
+ if (window.event) window.event.stopPropagation();
+ apriProfiloGiocatore(el.dataset.uuid || "", el.dataset.email || "");
 }
 
 function _orgNomeClickableHtml(nome, uuid, email) {
@@ -12631,6 +13314,27 @@ function mtavPersonaCardDisplay(p) {
  ].filter(Boolean).join(""),
  extraPartHtml: mtavBuildExtraPartHtml(p)
  };
+}
+
+/** Partecipanti della prenotazione: con email (co-prenotanti) o uuid si apre il profilo al click. */
+function _mtavHaEmail(x) {
+ const em = String(x?.email || "").trim();
+ return em.indexOf("@") > 0;
+}
+function mtavFiltraPartecipanti(arr, conEmail) {
+ return (Array.isArray(arr) ? arr : []).filter(x => _mtavHaEmail(x) === !!conEmail);
+}
+function mtavRenderPartecipantiChips(arr) {
+ const chips = (Array.isArray(arr) ? arr : []).map(function(x) {
+  const label = _formatPartecipanteOrgDisplay(x);
+  if (!label || label === "—") return "";
+  const em = String(x?.email || "").trim();
+  const uid = String(x?.participantUuid || x?.uuid || "").trim();
+  const txt = escapeHtml(label);
+  if (!em && !uid) return `<span class="mtav-pchip">${txt}</span>`;
+  return `<button type="button" class="mtav-pchip mtav-pchip-btn" data-uuid="${escapeHtml(uid)}" data-email="${escapeHtml(em)}" onclick="apriProfiloGiocatoreDa(this)" title="Dettagli e azioni">${txt}</button>`;
+ }).filter(Boolean).join("");
+ return chips ? `<span class="mtav-pnames">${chips}</span>` : "";
 }
 
 function mtavRenderNomiChips(nomiArr) {
@@ -13016,7 +13720,22 @@ function renderMappaIscrizioniSessione(evId, sessId, sessNome, sessMeta) {
  }
 }
 
+/** Finché i tavoli dell'evento non sono caricati mostra il caricamento, poi ridisegna la griglia da sola. */
+let _mappaTavoliTentativi = 0;
+function _mappaTavoliInCaricamento(evId, sessId, sessNome) {
+ const grid = document.getElementById("mappa-tavoli-grid");
+ if (grid) grid.innerHTML = `<div style="grid-column:1/-1">${loaderHtml("Caricamento tavoli…")}</div>`;
+ if (_mappaTavoliTentativi === 0) ensureOrgTavoliData();
+ if (_mappaTavoliTentativi >= 60) { _mappaTavoliTentativi = 0; return; }
+ _mappaTavoliTentativi++;
+ setTimeout(function() {
+  if (ORG_LAZY.tavoli) { _mappaTavoliTentativi = 0; renderMappaTavoli(evId, sessId, sessNome); }
+  else _mappaTavoliInCaricamento(evId, sessId, sessNome);
+ }, 500);
+}
+
 function renderMappaTavoli(evId, sessId, sessNome) {
+ if (!ORG_LAZY.tavoli || !datiOrg) { _mappaTavoliInCaricamento(evId, sessId, sessNome); return; }
  const { prenotazioni, tavoliPerEvento } = datiOrg;
  const evMeta = (datiOrg.eventiConSessioni || []).find(e => e.eventId === evId);
  const sessMeta = (evMeta?.sessioni || []).find(s => _normSessJS(s.sessioneId) === _normSessJS(sessId));
@@ -13169,9 +13888,9 @@ function renderMappaTavoli(evId, sessId, sessNome) {
  .filter(Boolean);
  const extraWaitPartHtml = PARTECIPANTI_MULTI_ENABLED && (waPart.length || waCop.length)
  ? `<div class="mtav-pdetail-stack">${waPart.length
- ? `<div class="mtav-pdetail-parti"><span class="mtav-plabel">Partecipanti</span>${mtavRenderNomiChips(waPart)}</div>`
+ ? `<div class="mtav-pdetail-parti"><span class="mtav-plabel">Partecipanti</span>${mtavRenderPartecipantiChips(mtavFiltraPartecipanti(p.partecipanti, false))}</div>`
  : ""}${waCop.length
- ? `<div class="mtav-pdetail-copren"><span class="mtav-plabel">Co-prenotanti</span>${mtavRenderNomiChips(waCoPrenDettaglio.length ? waCoPrenDettaglio : waCop)}</div>`
+ ? `<div class="mtav-pdetail-copren"><span class="mtav-plabel">Co-prenotanti</span>${mtavRenderPartecipantiChips(mtavFiltraPartecipanti(p.partecipanti, true))}</div>`
  : ""}</div>`
  : "";
  const badgeWait = _orgBadgePrimaVoltaHtml(p.uuid, email);
@@ -14499,6 +15218,7 @@ function apriNuovoEvento() {
  document.getElementById("ev-id").value = "";
  document.getElementById("ev-nome").value = "";
  document.getElementById("ev-data").value = "";
+document.getElementById("ev-tipo-sessioni") && (document.getElementById("ev-tipo-sessioni").value = "");
  document.getElementById("ev-luogo").value = "";
  const evLuogoInd = document.getElementById("ev-luogo-indirizzo");
  if (evLuogoInd) evLuogoInd.value = "";
@@ -14792,6 +15512,7 @@ function modificaEvento(evId, mode, preserveMappaOrigin) {
  document.getElementById("ev-id").disabled = true;
  document.getElementById("ev-nome").value = ev.nome||"";
  document.getElementById("ev-data").value = dataItalianaToYYYYMMDD(ev.data) || ev.data || "";
+if (document.getElementById("ev-tipo-sessioni")) document.getElementById("ev-tipo-sessioni").value = ev.tipoSessioni || "";
  const luogoNome = String(ev.luogoNome || ev.luogo || "").trim();
  const luogoInd = String(ev.luogoIndirizzo || "").trim();
  document.getElementById("ev-luogo").value = luogoNome;
@@ -15276,6 +15997,7 @@ function salvaEventoForm() {
  data: document.getElementById("ev-data").value.trim(),
  luogo: document.getElementById("ev-luogo").value.trim(),
  luogoIndirizzo: String(document.getElementById("ev-luogo-indirizzo")?.value || "").trim(),
+ tipoSessioni: String(document.getElementById("ev-tipo-sessioni")?.value || "").trim(),
  sedeCoorgIds: Array.from(document.querySelectorAll("#ev-sede-coorg-list input[type=checkbox]:checked")).map(i => i.value),
  descrizione: document.getElementById("ev-desc").value.trim(),
  linkPrenotazioneEsterna: linkEsterno,
@@ -15566,6 +16288,9 @@ function inviaNotificaNuovoEvento(eventId, nomeEv) {
  return;
  }
  NOTIFICA_EVENTO_CORRENTE_ID = eventId;
+ // Come l'Avviso: il dialog sta nella scheda Setup (nascosta), lo porto nel body per vederlo da qualunque scheda.
+ const ovNotifica = document.getElementById("notifica-overlay");
+ if (ovNotifica && ovNotifica.parentElement !== document.body) document.body.appendChild(ovNotifica);
  document.getElementById("notifica-dialog-title").textContent = `📣 Invia notifica: ${nomeEv}`;
  const modeUtenti = document.getElementById("notifica-mode-utenti");
  const modeTest = document.getElementById("notifica-mode-test");
@@ -15648,6 +16373,9 @@ function switchAvvisoEventoTab(tabId, btn) {
 }
 
 function apriAvvisoEventoPopup(eventId, nomeEvento) {
+ // La finestra è nel markup della scheda Setup (nascosta): la porto nel body, così si vede da qualunque scheda.
+ const ovAvviso = document.getElementById("avviso-evento-overlay");
+ if (ovAvviso && ovAvviso.parentElement !== document.body) document.body.appendChild(ovAvviso);
  const titleEl = document.getElementById("avviso-evento-title");
  const subtitleEl = document.getElementById("avviso-evento-subtitle");
  const listEl = document.getElementById("avviso-evento-list");
@@ -15956,6 +16684,23 @@ function installaTriggerCodaEmailDaUI() {
  .installaTriggerCodaEmailOgni30Min();
 }
 
+function installaTriggerHealthDaUI() {
+ const btn = document.getElementById("trigger-install-health-btn");
+ if (btn) btn.disabled = true;
+ setSetupStatus("🩺 Configurazione trigger health check in corso…", "info");
+ gildaRun()
+ .withSuccessHandler(res => {
+ if (btn) btn.disabled = false;
+ if (res && res.ok) setSetupStatus("✅ " + (res.messaggio || "Trigger health check configurato."), "ok");
+ else setSetupStatus("⚠️ " + (res?.errore || "Impossibile configurare il trigger health check."), "err");
+ })
+ .withFailureHandler(err => {
+ if (btn) btn.disabled = false;
+ setSetupStatus("❌ Errore configurazione trigger health check: " + _messaggioErroreServer(err), "err");
+ })
+ .installaTriggerHealthCheckGiornaliero();
+}
+
 function installaTriggerBackupDaUI() {
  const btn = document.getElementById("trigger-install-backup-btn");
  if (btn) btn.disabled = true;
@@ -16084,6 +16829,27 @@ function chiudiMailDetailPopup() {
  hide("mail-detail-overlay");
 }
 
+function _etichettaContextMail(context) {
+ const c = String(context || "");
+ if (c === "avvisi_notifica:batch_job") return "Lancio notifica nuovo evento";
+ if (c === "avvisi_notifica:destinatario") return "Notifica nuovo evento";
+ if (c === "avvisi_notifica:archivio") return "Copia archivio notifica";
+ return c || "Email";
+}
+
+function _mailDestinatarioLabel(it) {
+ if (it && it.to) return it.to;
+ return String(it?.context || "") === "avvisi_notifica:batch_job" ? "Tutti gli utenti idonei" : "—";
+}
+
+/** Ultima esecuzione della coda: quando, quota residua, stato sotto soglia e email in attesa per priorità. */
+function _riepilogoCodaHtml(r) {
+ if (!r) return "";
+ const a = r.inAttesa || {};
+ const quota = r.quota == null ? "—" : r.quota;
+ return `<div class="mail-riepilogo"><strong>Ultima esecuzione coda</strong> ${_fmtDateTimeMail(r.quando)} · quota residua ${quota}${r.sottoSoglia ? " · sotto soglia: avvisi sospesi" : ""}<br>In attesa: conferme e transazionali ${a.transazionali || 0} · avvisi ${a.avvisi || 0}</div>`;
+}
+
 function _renderMailOrgStatus(res) {
  const panel = document.getElementById("mail-status-panel");
  const preview = document.getElementById("mail-queue-preview");
@@ -16098,15 +16864,25 @@ function _renderMailOrgStatus(res) {
  const q = res.queue || {};
  const quota = (typeof res.quota === "number") ? res.quota : "—";
  const soglia = (typeof res.bufferSicurezza === "number") ? res.bufferSicurezza : "—";
+ // Sotto soglia la coda si ferma fino a quando la quota Gmail torna sopra la soglia.
+ const bloccata = typeof quota === "number" && typeof soglia === "number" && quota <= soglia && (q.queued || 0) > 0;
+ const L = res.limiti || null;
+ const barraTetto = (usato, max, etichetta) => {
+ const pct = max ? Math.min(100, Math.round(usato / max * 100)) : 0;
+ return `<div class="mail-cap"><div class="mail-cap-head"><strong>${etichetta}</strong><span>${usato} / ${max}</span></div><div class="mail-cap-bar"><div style="width:${pct}%"></div></div></div>`;
+ };
+ const capHtml = L
+ ? `<div class="mail-caps">${barraTetto(L.inviatiOggi, L.totale, "Oggi, tutte le email")}${barraTetto(L.avvisiOggi, L.avvisi, "Di cui avvisi nuovo evento")}</div><div style="font-size:12px;color:var(--ash)">Quota Gmail residua: ${quota} (soglia ${soglia}). I contatori sopra contano solo gli invii di questo progetto.</div>`
+ : `<div>Quota Gmail residua: ${quota} (soglia ${soglia}). I contatori sopra contano solo gli invii di questo progetto.</div>`;
  panel.innerHTML = [
- `<div><strong>Quota giornaliera residua</strong>: ${quota} (soglia sicurezza: ${soglia})</div>`,
+ `${capHtml}${_riepilogoCodaHtml(res.riepilogo)}`,
  `<div class="mail-status-grid">
- <div class="mail-stat-chip"><strong>Pending</strong>: ${q.queued || 0}</div>
+ <div class="mail-stat-chip"><strong>In attesa</strong>: ${q.queued || 0}</div>
  <div class="mail-stat-chip"><strong>Pronti ora</strong>: ${q.dueNow || 0}</div>
- <div class="mail-stat-chip"><strong>Inviati</strong>: ${q.sent || 0}</div>
- <div class="mail-stat-chip"><strong>Dead</strong>: ${q.dead || 0}</div>
+ <div class="mail-stat-chip"><strong>Inviate</strong>: ${q.sent || 0}</div>
+ <div class="mail-stat-chip"><strong>Errori</strong>: ${q.dead || 0}</div>
  </div>`,
- `<div style="margin-top:8px"><strong>Prossimo invio pianificato</strong>: ${_fmtDateTimeMail(q.prossimaEsecuzione)}</div>`
+ `<div style="margin-top:8px">${bloccata ? `<strong style="color:#b71c1c">Avvisi sospesi</strong>: quota Gmail sotto la soglia di sicurezza (${quota} ≤ ${soglia}). Partono solo conferme e transazionali; gli avvisi ripartono quando la quota torna sopra ${soglia}.` : `<strong>Prossimo invio pianificato</strong>: ${_fmtDateTimeMail(q.prossimaEsecuzione)}`}</div>`
  ].join("");
  if (!preview) return;
  const items = Array.isArray(q.anteprima) ? q.anteprima : [];
@@ -16120,10 +16896,11 @@ function _renderMailOrgStatus(res) {
  <div class="mail-log-item" style="cursor:default">
  <div class="mail-log-head">
  <span class="mail-log-badge">${_escapeHtmlMail(it.status || "queued")}</span>
- <span>${_escapeHtmlMail(it.context || "email")}</span>
+ <span>${_escapeHtmlMail(_etichettaContextMail(it.context))}</span>
  </div>
- <div class="mail-log-to">${_escapeHtmlMail(it.to || "destinatario sconosciuto")}</div>
+ <div class="mail-log-to">${_escapeHtmlMail(_mailDestinatarioLabel(it))}</div>
  <div class="mail-log-subject">Next tentativo: ${_fmtDateTimeMail(it.nextAttemptAt)}</div>
+ ${it.queueId ? `<div class="mail-row-actions"><button type="button" class="btn btn-p btn-sm" onclick="azioneCodaEmailDaUI('${escapeHtml(it.queueId)}','invia')">Invia ora</button><button type="button" class="btn btn-o btn-sm" onclick="azioneCodaEmailDaUI('${escapeHtml(it.queueId)}','annulla')">Annulla</button></div>` : ""}
  ${it.errore ? `<div class="mail-log-err">Nota: ${_escapeHtmlMail(it.errore)}</div>` : ""}
  </div>
  `).join("")}
@@ -16146,16 +16923,35 @@ function _renderMailOrgStatus(res) {
  <div class="mail-log-head">
  <strong>${_fmtDateTimeMail(it.timestamp)}</strong>
  <span class="mail-log-badge">${_escapeHtmlMail(it.status || "stato")}</span>
- <span>${_escapeHtmlMail(it.context || "email")}</span>
+ <span>${_escapeHtmlMail(_etichettaContextMail(it.context))}</span>
  </div>
  ${it.nome ? `<div class="mail-log-subject">${_escapeHtmlMail(it.nome)}</div>` : ""}
- <div class="mail-log-to">${_escapeHtmlMail(it.to || "destinatario sconosciuto")}</div>
+ <div class="mail-log-to">${_escapeHtmlMail(_mailDestinatarioLabel(it))}</div>
  ${it.subject ? `<div class="mail-log-subject">${_escapeHtmlMail(it.subject)}</div>` : ""}
  ${it.errore ? `<div class="mail-log-err">Nota: ${_escapeHtmlMail(it.errore)}</div>` : ""}
  </button>
  `).join("")}
  </div>
  `;
+}
+
+/** Pulsanti "Invia ora" / "Annulla" di una singola email in coda. */
+function azioneCodaEmailDaUI(queueId, azione) {
+ const esegui = function () {
+  gildaRun()
+   .withSuccessHandler(res => {
+    if (res && res.ok) {
+     flash("org-fa", "✅ " + (res.messaggio || "Fatto."), "ok");
+    } else {
+     flash("org-fa", "⚠️ " + (res?.errore || _erroreRispostaVuota()), "err");
+    }
+    aggiornaStatoMailOrg();
+   })
+   .withFailureHandler(err => flash("org-fa", "❌ " + _messaggioErroreServer(err), "err"))
+   .azioneCodaEmail(String(queueId || ""), azione);
+ };
+ const testo = azione === "invia" ? "Inviare subito questa email?" : "Annullare questa email? Non partirà.";
+ chiediConferma(testo, esegui);
 }
 
 function aggiornaStatoMailOrg() {
@@ -16291,6 +17087,8 @@ function salvaOpzioniConfig() {
  const enabledEmailCopiaArchivio = cbEmailCopiaArchivio ? !!cbEmailCopiaArchivio.checked : true;
  const enabledEmailCopiaArchivioAvvisi = cbEmailCopiaArchivioAvvisi ? !!cbEmailCopiaArchivioAvvisi.checked : true;
  const enabledEmailLogOrg = cbEmailLogOrg ? !!cbEmailLogOrg.checked : true;
+ const cbOtpDisSalva = document.getElementById("cfg-otp-disattivato");
+ const otpDisattivatoSalva = cbOtpDisSalva ? !!cbOtpDisSalva.checked : false;
  const emailTestOk = !!cbEmailTestOk?.checked;
  const btn = event?.currentTarget || document.querySelector('button[onclick*="salvaOpzioniConfig"]');
  if (btn) {
@@ -16328,6 +17126,7 @@ function salvaOpzioniConfig() {
  ENABLE_EMAIL_COPIA_ARCHIVIO: enabledEmailCopiaArchivio,
  ENABLE_EMAIL_COPIA_ARCHIVIO_AVVISI: enabledEmailCopiaArchivio && enabledEmailCopiaArchivioAvvisi,
  ENABLE_EMAIL_LOG_ORG: enabledEmailLogOrg,
+ OTP_DISABILITATO: otpDisattivatoSalva,
  EMAIL_TEST_FUNZIONANO: emailTestOk
  });
 }
