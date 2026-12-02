@@ -16916,7 +16916,7 @@ function _renderMailOrgStatus(res) {
  ? `<div class="mail-log-list">${inCoda.map(it => rigaMail(it, true)).join("")}</div>`
  : `<div style="font-style:italic;color:var(--ash)">Nessuna email in attesa.</div>`}
  ${nonInviate.length
- ? `<details class="mail-da-rivedere" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Non inviate (${q.dead || 0}) · solo lettura, il motivo è su ogni voce</summary><div class="mail-log-list" style="margin-top:8px">${nonInviate.map(it => rigaMail(it, false)).join("")}</div></details>`
+ ? `<div style="margin-top:12px"><button type="button" class="btn btn-o btn-sm" onclick="this.nextElementSibling.classList.toggle('hidden');this.textContent=this.nextElementSibling.classList.contains('hidden')?'Mostra non inviate (${q.dead || 0})':'Nascondi non inviate'">Mostra non inviate (${q.dead || 0})</button><div class="mail-log-list hidden" style="margin-top:8px">${nonInviate.map(it => rigaMail(it, false)).join("")}</div></div>`
  : ""}
  `;
 
