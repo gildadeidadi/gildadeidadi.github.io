@@ -7117,6 +7117,9 @@ function regShowDuplicatoTavoloWarning(msg) {
  el.classList.remove("hidden");
 }
 
+// Coda email rallentata (quota Gmail sotto soglia o zero): la conferma o il link arrivano più tardi.
+const MSG_RITARDO_MAIL = "Al momento abbiamo problemi con l'invio delle mail: verranno inviate il prima possibile.";
+
 function regShowSuccessWarnings(warns) {
  const el = document.getElementById("reg-ok-warning");
  if (!el) return;
@@ -7658,6 +7661,7 @@ function _inviaPayloadsInSerie(payloads, idx, warnsAll) {
  document.body.classList.remove("reg-sending");
  logRegForm("invio_ok", res.messaggio || "Prenotazione registrata", { eventId: evId, sessioneId: sessId, email, nome });
  if (warns.length) logRegForm("invio_warning", warns.join(" · "), { eventId: evId, sessioneId: sessId, email, nome });
+ if (res?.ritardoEmail) warns.push(MSG_RITARDO_MAIL);
  regShowSuccessWarnings(warns);
  show("reg-recupera-link");
  _presenzaSegnaEsito("confermata"); show("reg-ok");
@@ -7735,7 +7739,7 @@ function inviaRecupera() {
  .withSuccessHandler(res => {
  hide("loader"); show("reg-recupera");
  if (res && res.ok) {
- flash("reg-fa", "📧 " + (res.messaggio || "Richiesta inviata.") + " Controlla l'email e clicca sul link per accedere alle tue prenotazioni.", "ok");
+ flash("reg-fa", "📧 " + (res.messaggio || "Richiesta inviata.") + " Controlla l'email e clicca sul link per accedere alle tue prenotazioni." + (res.ritardoEmail ? " " + MSG_RITARDO_MAIL : ""), "ok");
  } else {
  flash("reg-fa", "⚠️ " + ((res && res.errore) || _erroreRispostaVuota()), "err");
  }
