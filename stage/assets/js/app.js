@@ -16835,6 +16835,7 @@ function chiudiMailDetailPopup() {
 
 function _etichettaContextMail(context) {
  const c = String(context || "");
+ if (c.indexOf("_inviaEmailConArchivio") === 0) return "Email";
  if (c === "avvisi_notifica:batch_job") return "Lancio notifica nuovo evento";
  if (c === "avvisi_notifica:destinatario") return "Notifica nuovo evento";
  if (c === "avvisi_notifica:archivio") return "Copia archivio notifica";
@@ -16884,33 +16885,40 @@ function _renderMailOrgStatus(res) {
  <div class="mail-stat-chip"><strong>In attesa</strong>: ${q.queued || 0}</div>
  <div class="mail-stat-chip"><strong>Pronti ora</strong>: ${q.dueNow || 0}</div>
  <div class="mail-stat-chip"><strong>Inviate</strong>: ${q.sent || 0}</div>
- <div class="mail-stat-chip"><strong>Errori</strong>: ${q.dead || 0}</div>
+ <div class="mail-stat-chip"><strong>Non inviate</strong>: ${q.dead || 0}</div>
  </div>`,
  `<div style="margin-top:8px">${bloccata ? `<strong style="color:#b71c1c">Avvisi sospesi</strong>: quota Gmail sotto la soglia di sicurezza (${quota} ≤ ${soglia}). Partono solo conferme e transazionali; gli avvisi ripartono quando la quota torna sopra ${soglia}.` : `<strong>Prossimo invio pianificato</strong>: ${_fmtDateTimeMail(q.prossimaEsecuzione)}`}</div>`
  ].join("");
  if (!preview) return;
  const items = Array.isArray(q.anteprima) ? q.anteprima : [];
- if (!items.length) {
- preview.innerHTML = `<div style="font-style:italic;color:var(--ash)">Nessuna email in coda da mostrare.</div>`;
- } else {
- preview.innerHTML = `
- <div class="mail-mini-list-title">Anteprima coda</div>
- <div class="mail-log-list">
- ${items.map(it => `
+ const inCoda = items.filter(it => (it.status || "queued") === "queued");
+ const nonInviate = items.filter(it => (it.status || "queued") !== "queued");
+ const rigaMail = (it, inAttesa) => {
+ const azioni = inAttesa && it.queueId
+ ? `<div class="mail-row-actions"><button type="button" class="btn btn-p btn-sm" onclick="azioneCodaEmailDaUI('${escapeHtml(it.queueId)}','invia')">Invia ora</button><button type="button" class="btn btn-o btn-sm" onclick="azioneCodaEmailDaUI('${escapeHtml(it.queueId)}','annulla')">Annulla</button></div>`
+ : "";
+ return `
  <div class="mail-log-item" style="cursor:default">
  <div class="mail-log-head">
- <span class="mail-log-badge">${_escapeHtmlMail(it.status || "queued")}</span>
+ <span class="mail-log-badge">${inAttesa ? "in attesa" : _escapeHtmlMail(it.status || "non inviata")}</span>
  <span>${_escapeHtmlMail(_etichettaContextMail(it.context))}</span>
  </div>
  <div class="mail-log-to">${_escapeHtmlMail(_mailDestinatarioLabel(it))}</div>
- <div class="mail-log-subject">Next tentativo: ${_fmtDateTimeMail(it.nextAttemptAt)}</div>
- ${it.queueId ? `<div class="mail-row-actions"><button type="button" class="btn btn-p btn-sm" onclick="azioneCodaEmailDaUI('${escapeHtml(it.queueId)}','invia')">Invia ora</button><button type="button" class="btn btn-o btn-sm" onclick="azioneCodaEmailDaUI('${escapeHtml(it.queueId)}','annulla')">Annulla</button></div>` : ""}
- ${it.errore ? `<div class="mail-log-err">Nota: ${_escapeHtmlMail(it.errore)}</div>` : ""}
- </div>
- `).join("")}
- </div>
+ ${it.subject ? `<div class="mail-log-subject">${_escapeHtmlMail(it.subject)}</div>` : ""}
+ ${inAttesa ? `<div class="mail-log-subject">Invio previsto: ${_fmtDateTimeMail(it.nextAttemptAt)}</div>` : ""}
+ ${azioni}
+ ${!inAttesa && it.errore ? `<div class="mail-log-err">Motivo: ${_escapeHtmlMail(it.errore)}</div>` : ""}
+ </div>`;
+ };
+ preview.innerHTML = `
+ <div class="mail-mini-list-title">In attesa di invio (${q.queued || 0})</div>
+ ${inCoda.length
+ ? `<div class="mail-log-list">${inCoda.map(it => rigaMail(it, true)).join("")}</div>`
+ : `<div style="font-style:italic;color:var(--ash)">Nessuna email in attesa.</div>`}
+ ${nonInviate.length
+ ? `<details class="mail-da-rivedere" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Non inviate (${q.dead || 0}) · solo lettura, il motivo è su ogni voce</summary><div class="mail-log-list" style="margin-top:8px">${nonInviate.map(it => rigaMail(it, false)).join("")}</div></details>`
+ : ""}
  `;
- }
 
  if (!sentLogEl) return;
  const sentItems = Array.isArray(res.logInviate) ? res.logInviate : [];
