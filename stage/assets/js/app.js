@@ -4282,6 +4282,29 @@ function endActionOverlay() {
  if (_actionOverlayDepth === 0) hide("action-overlay");
 }
 
+let _presenzeStatTimer = null;
+/** Statistiche: pagine client aperte ora (conteggi per evento e sessione), aggiornate mentre la scheda è visibile. */
+function aggiornaPresenzeStat() {
+ const panel = document.getElementById("presenze-stat-panel");
+ if (!panel) return;
+ if (!document.getElementById("t-presenze")?.classList.contains("active")) { clearInterval(_presenzeStatTimer); _presenzeStatTimer = null; return; }
+ gildaRun()
+  .withSuccessHandler(res => {
+   if (!res || !res.ok) { panel.innerHTML = `<div style="color:#b71c1c">❌ ${escapeHtml(res?.errore || "risposta non valida")}</div>`; return; }
+   const voci = Array.isArray(res.voci) ? res.voci : [];
+   const perEv = {};
+   voci.forEach(v => { const k = String(v.eventId || ""); const e = perEv[k] = perEv[k] || { tot: 0, ses: {} }; e.tot++; const s = String(v.sessioneId || "—"); e.ses[s] = (e.ses[s] || 0) + 1; });
+   const righe = Object.keys(perEv).map(id => {
+    const e = perEv[id];
+    const ses = Object.keys(e.ses).map(s => escapeHtml(_presenzaNomeSessione(id, s) || s) + ": " + e.ses[s]).join(" · ");
+    return `<div style="padding:6px 0;border-top:1px solid #f0e4cc"><strong>${escapeHtml(_presenzaNomeEvento(id))}</strong>: ${e.tot} aperte<br><span style="font-size:12.5px;color:var(--ash)">${ses}</span></div>`;
+   }).join("") || `<div style="font-style:italic;color:var(--ash)">Nessuna pagina aperta in questo momento.</div>`;
+   const ora = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+   panel.innerHTML = `<div style="font-size:28px;font-weight:700;color:var(--ember2)">${voci.length}</div><div style="margin-bottom:8px">pagine client aperte ora · aggiornato ${ora}</div>${righe}`;
+  })
+  .withFailureHandler(err => { panel.innerHTML = `<div style="color:#b71c1c">❌ ${escapeHtml(err?.message || String(err || ""))}</div>`; })
+  .presenzaDettagliTutti();
+}
 function switchTab(id, btn) {
  if (id === "t-eventi") id = "t-mappa";
  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
@@ -4292,7 +4315,7 @@ function switchTab(id, btn) {
  const macroBtns = document.querySelectorAll(".org-macro-btn");
  if (macroBtns.length) {
  let macro = null;
- if (id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-hc" || id === "t-mail") macro = "macro-stats";
+ if (id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-hc" || id === "t-mail" || id === "t-presenze") macro = "macro-stats";
  else if (id === "t-utenti") macro = "macro-utenti";
  else if (id === "t-mappa" || id === "t-eventi") macro = "macro-eventi";
  else if (id === "t-setup") macro = "macro-setup";
@@ -4303,7 +4326,7 @@ function switchTab(id, btn) {
  // mostra/nascondi blocco Statistiche (stats + sottotab)
  const statsPage = document.getElementById("org-stats-page");
  if (statsPage) {
- const onStats = id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-hc" || id === "t-mail";
+ const onStats = id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-hc" || id === "t-mail" || id === "t-presenze";
  statsPage.classList.toggle("hidden", !onStats);
  }
  const eventiPage = document.getElementById("org-eventi-page");
@@ -4325,6 +4348,7 @@ function switchTab(id, btn) {
  // Anagrafiche: badge "prima volta" sulla mappa tavoli (silenzioso)
  ensureOrgAnagraficheData({ silent: true });
  }
+ if (id === "t-presenze") { aggiornaPresenzeStat(); clearInterval(_presenzeStatTimer); _presenzeStatTimer = setInterval(aggiornaPresenzeStat, 30000); }
  if (id === "t-utenti") ensureOrgAnagraficheData();
 }
 
@@ -6014,7 +6038,7 @@ function _presenzaInvia() {
  const tavoli = Object.keys(regTavoliSelezionati || {});
  const persone = tavoli.reduce((s, id) => s + (parseInt(regTavoliSelezionati[id] && regTavoliSelezionati[id].num, 10) || 1), 0);
  gildaRun()
-  .withSuccessHandler(() => {})
+  .withSuccessHandler(res => { if (res && res.oltre30 && !window._presenzaAvvisoMostrato) { window._presenzaAvvisoMostrato = true; showNotifyPopup("Sei in prenotazione da più di 30 minuti. Se hai finito, chiudi la pagina; altrimenti completa la prenotazione.", "info"); } })
   .withFailureHandler(() => {})
   .presenzaSegnala(regEvSelezionato.eventId, (regSessSelezionata && regSessSelezionata.sessioneId) || "", tavoli[0] || "", persone || 1, _presenzaToken(), String(document.getElementById("r-nome")?.value || "").trim(), String((regTavoliSelezionati[tavoli[0]] || {}).gioco || ""));
 }
