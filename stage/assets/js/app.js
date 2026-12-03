@@ -15465,6 +15465,8 @@ function isDataPassata(dataStr) {
 /** Passato solo se l'ultima sessione (o la data evento) è prima di oggi. */
 function eventoEPassato(ev) {
  if (!ev) return false;
+ // Il server calcola lo stato con le date di tutte le sessioni: se lo manda, vale quello.
+ if (typeof ev.passato === "boolean") return ev.passato;
  const sessioni = ev.sessioni || [];
  let max = "";
  sessioni.forEach(s => {
