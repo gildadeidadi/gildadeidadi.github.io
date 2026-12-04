@@ -5547,7 +5547,7 @@ function caricaEventiReg() {
  .withSuccessHandler(ev => fascePronte.then(() => {
  clearTimeout(attesa);
  chiuso = true;
- eventiReg = (ev || []).filter(e => !isDataPassata(e.data));
+ eventiReg = (ev || []).filter(e => !eventoEPassato(e));
  sortEventiPerDataEOra(eventiReg);
  if (!eventiReg.length) {
  hide("loader");
