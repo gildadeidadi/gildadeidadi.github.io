@@ -83,6 +83,10 @@
     feedbackParams: { evento: get("evento"), sessione: get("sessione") },
     // Endpoint del backend. Vuoto = stesso origin, path /api/run.
     apiUrl: "",
+    // Supabase per le letture già migrate (Edge Functions). Vuoto = tutto su GAS.
+    // La chiave anon è pubblica per progetto: le tabelle restano chiuse con RLS.
+    supabaseUrl: "",
+    supabaseAnonKey: "",
     // "fetch" (default) | "gas" (pagina servita da Apps Script, google.script.run)
     transport: "",
     // getDatiOrganizzatore("full") con i dati reali supera i 30 s: sotto i 90 la dashboard resterebbe con dati vecchi.

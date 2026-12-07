@@ -146,10 +146,46 @@
       });
   }
 
+  // ── Letture già su Supabase (Edge Functions) ────────────────────────────
+  // Instradate solo se cfg.supabaseUrl è impostato: con la configurazione vuota tutto resta su GAS.
+  var SUPABASE_FUNZIONI = {
+    getFasceEtaConfig: "fasce-eta",
+    getSediAttivePubbliche: "sedi-pubbliche"
+  };
+
+  function supabaseCall(method, args) {
+    var timeout = Number(cfg.timeoutMs) || 30000;
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, timeout) : null;
+    var base = String(cfg.supabaseUrl).replace(/\/+$/, "");
+    var chiave = String(cfg.supabaseAnonKey || "");
+
+    return fetch(base + "/functions/v1/" + SUPABASE_FUNZIONI[method], {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: chiave, Authorization: "Bearer " + chiave },
+      body: JSON.stringify({ args: args || [] }),
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (response) {
+        return response.text().then(function (text) {
+          if (!response.ok) throw toError(safeParse(text), "HTTP " + response.status);
+          return unwrap(safeParse(text));
+        });
+      })
+      .catch(function (err) {
+        if (err && err.name === "AbortError") throw new Error("Richiesta scaduta (" + timeout + " ms)");
+        throw err;
+      })
+      .finally(function () {
+        if (timer) clearTimeout(timer);
+      });
+  }
+
   function call(method, args) {
     if (!method) return Promise.reject(new Error("Metodo backend mancante"));
     // La pagina sta passando alla cartella giusta: nessuna chiamata (es. un OTP non va consumato due volte).
     if (cfg.redirecting) return new Promise(function () {});
+    if (cfg.supabaseUrl && SUPABASE_FUNZIONI[method]) return supabaseCall(method, args || []);
     if (cfg.transport === "gas") return gasCall(method, args || []);
     return fetchCall(method, args || []);
   }

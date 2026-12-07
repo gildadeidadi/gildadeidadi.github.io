@@ -7793,8 +7793,9 @@ function renderUtente(r) {
  if (Array.isArray(r.fasceEta)) {
  applyFasceEtaConfig(r.fasceEta);
  }
- const prenotazioniAttive = (r.prenotazioni || []).filter(p => !isDataPassata(p.eventData));
- const prenotazioniPassate = (r.prenotazioni || []).filter(p => isDataPassata(p.eventData));
+ const dataPren = p => p.dataSessioneIso || p.eventData;
+ const prenotazioniAttive = (r.prenotazioni || []).filter(p => !isDataPassata(dataPren(p)));
+ const prenotazioniPassate = (r.prenotazioni || []).filter(p => isDataPassata(dataPren(p)));
  datiUtente = {
  persona: r.persona,
  ultimaEsperienzaGioco: r.ultimaEsperienzaGioco || "",
