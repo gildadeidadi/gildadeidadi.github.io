@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="../assets/img/logo-mark-96.png">
 <link rel="apple-touch-icon" href="../assets/img/logo-touch-192.png">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=10361f3">
-<script src="../assets/js/config.js?v=10361f3" defer></script>
-<script src="../assets/js/environment.js?v=10361f3" defer></script>
-<script src="../assets/js/api-client.js?v=10361f3" defer></script>
-<script src="../assets/js/bootstrap.js?v=10361f3" defer></script>
-<script src="../assets/js/app.js?v=10361f3" defer></script>
-<script src="../assets/js/session.js?v=10361f3" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=94b51f6">
+<script src="../assets/js/config.js?v=94b51f6" defer></script>
+<script src="../assets/js/environment.js?v=94b51f6" defer></script>
+<script src="../assets/js/api-client.js?v=94b51f6" defer></script>
+<script src="../assets/js/bootstrap.js?v=94b51f6" defer></script>
+<script src="../assets/js/app.js?v=94b51f6" defer></script>
+<script src="../assets/js/session.js?v=94b51f6" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -137,6 +137,7 @@
  <button class="tab-btn" data-tab="t-fasce" onclick="switchTab('t-fasce',this)">📊 Fasce età</button>
  <button class="tab-btn" data-tab="t-presenze" onclick="switchTab('t-presenze',this)">👥 Pagine aperte</button>
  <button class="tab-btn" data-tab="t-log" onclick="switchTab('t-log',this)">📝 Attività recenti</button>
+ <button class="tab-btn" data-tab="t-stat" onclick="switchTab('t-stat',this)">📈 Statistiche</button>
  </div>
  </div>
  </div>
@@ -374,6 +375,15 @@
  Quante pagine di prenotazione sono aperte in questo momento, su tutti gli eventi. Si aggiorna ogni 30 secondi mentre la scheda è visibile. Solo conteggi: i nomi restano nel pannello delle presenze.
  </p>
  <div id="presenze-stat-panel" style="font-size:14px;color:var(--smoke)">Caricamento…</div>
+ </div>
+ </div>
+</div>
+<div id="t-stat" class="tab-panel">
+ <div class="card">
+ <div class="card-head"><div class="card-head-icon">📈</div><h2>Statistiche interne</h2></div>
+ <div class="card-body">
+ <p class="org-tab-desc">Visite per pagina e accessi per ruolo, ultimi 30 giorni. Solo conteggi, nessun dato personale.</p>
+ <div id="stat-panel" style="font-size:14px;color:var(--smoke)">Caricamento…</div>
  </div>
  </div>
 </div>

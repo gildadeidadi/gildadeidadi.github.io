@@ -4305,6 +4305,31 @@ function aggiornaPresenzeStat() {
   .withFailureHandler(err => { panel.innerHTML = `<div style="color:#b71c1c">❌ ${escapeHtml(err?.message || String(err || ""))}</div>`; })
   .presenzaDettagliTutti();
 }
+/** Statistiche interne (solo organizzatore): visite per pagina e accessi per ruolo, ultimi 30 giorni. */
+function aggiornaStatistiche() {
+ const panel = document.getElementById("stat-panel");
+ if (!panel) return;
+ gildaRun()
+  .withSuccessHandler(res => {
+   if (!res || !res.ok) { panel.innerHTML = `<div style="color:#b71c1c">❌ ${escapeHtml(res?.errore || "risposta non valida")}</div>`; return; }
+   const perPagina = {};
+   (res.visite || []).forEach(v => { perPagina[v.pagina] = (perPagina[v.pagina] || 0) + Number(v.visualizzazioni || 0); });
+   const perRuolo = {};
+   (res.accessi || []).forEach(a => { perRuolo[a.ruolo] = (perRuolo[a.ruolo] || 0) + Number(a.accessi || 0); });
+   const tabella = (titolo, mappa, colonna) => {
+    const righe = Object.keys(mappa).sort((a, b) => mappa[b] - mappa[a])
+     .map(k => `<tr><td>${escapeHtml(k)}</td><td style="text-align:right">${mappa[k]}</td></tr>`).join("")
+     || `<tr><td colspan="2" style="font-style:italic;color:var(--ash)">Nessun dato negli ultimi 30 giorni.</td></tr>`;
+    return `<div style="flex:1;min-width:220px"><strong>${escapeHtml(titolo)}</strong>
+     <table style="width:100%;font-size:14px"><thead><tr><th style="text-align:left">${escapeHtml(colonna)}</th><th style="text-align:right">Totale</th></tr></thead><tbody>${righe}</tbody></table></div>`;
+   };
+   panel.innerHTML = `<div style="display:flex;gap:24px;flex-wrap:wrap">${tabella("Visite per pagina", perPagina, "Pagina")}${tabella("Accessi per ruolo", perRuolo, "Ruolo")}</div>
+    <div style="margin-top:10px;font-size:12.5px;color:var(--ash)">Dal ${escapeHtml(res.da || "")}. Solo conteggi, nessun dato personale.</div>`;
+  })
+  .withFailureHandler(err => { panel.innerHTML = `<div style="color:#b71c1c">❌ ${escapeHtml(err?.message || String(err || ""))}</div>`; })
+  .statLeggi(30);
+}
+
 function switchTab(id, btn) {
  if (id === "t-eventi") id = "t-mappa";
  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
@@ -4315,7 +4340,7 @@ function switchTab(id, btn) {
  const macroBtns = document.querySelectorAll(".org-macro-btn");
  if (macroBtns.length) {
  let macro = null;
- if (id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-hc" || id === "t-mail" || id === "t-presenze") macro = "macro-stats";
+ if (id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-hc" || id === "t-mail" || id === "t-presenze" || id === "t-stat") macro = "macro-stats";
  else if (id === "t-utenti") macro = "macro-utenti";
  else if (id === "t-mappa" || id === "t-eventi") macro = "macro-eventi";
  else if (id === "t-setup") macro = "macro-setup";
@@ -4326,7 +4351,7 @@ function switchTab(id, btn) {
  // mostra/nascondi blocco Statistiche (stats + sottotab)
  const statsPage = document.getElementById("org-stats-page");
  if (statsPage) {
- const onStats = id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-hc" || id === "t-mail" || id === "t-presenze";
+ const onStats = id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-hc" || id === "t-mail" || id === "t-presenze" || id === "t-stat";
  statsPage.classList.toggle("hidden", !onStats);
  }
  const eventiPage = document.getElementById("org-eventi-page");
@@ -4349,6 +4374,7 @@ function switchTab(id, btn) {
  ensureOrgAnagraficheData({ silent: true });
  }
  if (id === "t-presenze") { aggiornaPresenzeStat(); clearInterval(_presenzeStatTimer); _presenzeStatTimer = setInterval(aggiornaPresenzeStat, 30000); }
+ if (id === "t-stat") aggiornaStatistiche();
  if (id === "t-utenti") ensureOrgAnagraficheData();
 }
 

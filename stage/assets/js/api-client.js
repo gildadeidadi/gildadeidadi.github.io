@@ -181,7 +181,7 @@
       });
   }
 
-  function call(method, args) {
+  function chiamaBackend(method, args) {
     if (!method) return Promise.reject(new Error("Metodo backend mancante"));
     // La pagina sta passando alla cartella giusta: nessuna chiamata (es. un OTP non va consumato due volte).
     if (cfg.redirecting) return new Promise(function () {});
@@ -189,6 +189,36 @@
     if (cfg.transport === "gas") return gasCall(method, args || []);
     return fetchCall(method, args || []);
   }
+
+  // ── Statistiche interne: solo conteggi, senza dati personali, mai bloccanti ──
+  var LOGIN_RUOLO = {
+    verificaPasswordOrg: "organizzatore",
+    verificaPasswordMaster: "master",
+    verificaOtpMaster: "master",
+    verificaOtpUtente: "utente",
+    verificaOtpDaLink: "utente",
+    riscattaLinkUtente: "utente",
+    verificaAccessoSede: "sede"
+  };
+  var PAGINE_STAT = { prenotazione: "index", utente: "utente", organizzatore: "organizzatore", master: "master", accoglienza: "accoglienza", feedback: "feedback" };
+
+  function conta(method, valore) {
+    try { chiamaBackend(method, [valore]).catch(function () {}); } catch (err) { /* conteggio perso, la pagina va avanti */ }
+  }
+
+  function call(method, args) {
+    var p = chiamaBackend(method, args);
+    if (LOGIN_RUOLO[method]) {
+      p = p.then(function (r) {
+        if (r && r.ok) conta("statRegistraAccesso", LOGIN_RUOLO[method]);
+        return r;
+      });
+    }
+    return p;
+  }
+
+  var paginaStat = PAGINE_STAT[String(cfg.pagina || "prenotazione").toLowerCase()];
+  if (paginaStat && !cfg.redirecting) conta("statRegistraVisita", paginaStat);
 
   var nativeRunGetter = null;
   try {
