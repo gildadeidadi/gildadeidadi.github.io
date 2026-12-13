@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="../assets/img/logo-mark-96.png">
 <link rel="apple-touch-icon" href="../assets/img/logo-touch-192.png">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=94b51f6">
-<script src="../assets/js/config.js?v=94b51f6" defer></script>
-<script src="../assets/js/environment.js?v=94b51f6" defer></script>
-<script src="../assets/js/api-client.js?v=94b51f6" defer></script>
-<script src="../assets/js/bootstrap.js?v=94b51f6" defer></script>
-<script src="../assets/js/app.js?v=94b51f6" defer></script>
-<script src="../assets/js/session.js?v=94b51f6" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=70bf11d">
+<script src="../assets/js/config.js?v=70bf11d" defer></script>
+<script src="../assets/js/environment.js?v=70bf11d" defer></script>
+<script src="../assets/js/api-client.js?v=70bf11d" defer></script>
+<script src="../assets/js/bootstrap.js?v=70bf11d" defer></script>
+<script src="../assets/js/app.js?v=70bf11d" defer></script>
+<script src="../assets/js/session.js?v=70bf11d" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -150,49 +150,19 @@
  </div>
  </div>
 
- <!-- AREA CO-ORGANIZZATORE — layout come Mappa eventi org -->
- <div id="sede-main" class="hidden">
- <div id="sede-fa"></div>
- <div class="card sede-profile-card">
- <div class="card-head">
- <div class="card-head-icon">🤝</div>
- <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0">
- <h2 id="s-nome" style="margin:0">Area Co-organizzatore</h2>
- <div id="s-referente" style="font-size:12px;font-weight:600;color:rgba(255,255,255,.88)"></div>
  </div>
- </div>
- <div class="card-body">
- <div class="sede-profile-meta" id="s-profile-meta">—</div>
- </div>
- </div>
-
- <!-- STEP 1: griglia eventi -->
- <div id="sede-lv1">
- <div class="coorg-events-head">
- <div class="sec-title">📅 I tuoi eventi</div>
- <p class="org-tab-desc">Eventi in cui sei luogo ospitante oppure co-organizzatore. Apri un evento per gestire tavoli e iscrizioni.</p>
- </div>
- <div id="s-eventi-grid" class="mappa-ev-grid"></div>
- </div>
-
- <!-- STEP 2: dettaglio evento -->
- <div id="sede-step2" class="hidden">
- <div class="coorg-event-panel">
- <div class="coorg-event-top">
- <button type="button" class="btn btn-o btn-sm sede-det-back" onclick="sedeChiudiEvento()">← Eventi</button>
- <div class="sede-det-bar">
- <div class="sede-det-bar-left">
- <div id="sede-det-title"></div>
- <div id="sede-det-meta"></div>
- </div>
- </div>
- </div>
- <div class="coorg-sess-bar" id="sede-sess-bar">
  <div class="coorg-sess-label">Sessione</div>
  <div id="sede-sess-tabs" class="coorg-sess-tabs" role="tablist" aria-label="Sessioni evento"></div>
  </div>
  <div id="sede-sess-summary" class="sede-sess-summary" aria-live="polite"></div>
- <div class="coorg-tavoli-wrap">
+ <div class="mappa-sess-subtabs coorg-steps" role="tablist">
+ <button type="button" class="sess-subtab active" id="sede-step-evento" onclick="sedeSwitchStep('evento', this)">1 · Evento</button>
+ <button type="button" class="sess-subtab" id="sede-step-tavoli" onclick="sedeSwitchStep('tavoli', this)">2 · Avventure e tavoli</button>
+ <button type="button" class="sess-subtab" id="sede-step-part" onclick="sedeSwitchStep('part', this)">3 · Partecipanti</button>
+ </div>
+ <div id="sede-panel-evento" class="sede-panel"><div id="sede-evento-info"></div></div>
+ <div id="sede-panel-part" class="sede-panel hidden"><div id="sede-part-list"></div></div>
+ <div class="coorg-tavoli-wrap sede-panel hidden" id="sede-panel-tavoli">
  <div class="coorg-tavoli-head">
  <div class="coorg-tavoli-label">Tavoli</div>
  <button type="button" id="sede-btn-prenota" class="btn btn-s btn-sm hidden sede-write" onclick="apriSedePrenotazioneEvento()">➕ Nuova prenotazione</button>
@@ -202,6 +172,7 @@
  </div>
  </div>
  </div>
+
  <div id="sede-iscrivi-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiSedeIscriviPopup()">
  <div class="dialog modifica-dialog" onclick="event.stopPropagation()">
  <h3 class="modifica-dialog-title" id="s-isc-title">➕ Aggiungi iscritto</h3>
@@ -237,7 +208,6 @@
  <div class="field first">
  <label class="lbl" for="s-isc-fascia">Fascia età</label>
  <select id="s-isc-fascia"></select>
- </div>
  </div>
  <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">
  <input type="checkbox" id="s-isc-email-send">
@@ -361,6 +331,53 @@
  </div>
  </div>
 
+
+ <!-- POPUP lista d'attesa (tavolo pieno) -->
+ <div id="reg-attesa-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiRegAttesaPopup('chiudi')" role="dialog" aria-modal="true" aria-labelledby="reg-attesa-title">
+ <div class="dialog" style="max-width:480px;max-height:90vh;overflow:auto" onclick="event.stopPropagation()">
+ <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px">
+ <h3 id="reg-attesa-title" style="margin:0">⏳ Lista d'attesa</h3>
+ <button type="button" class="btn btn-o btn-sm" onclick="chiudiRegAttesaPopup('chiudi')" aria-label="Chiudi">✕</button>
+ </div>
+ <p class="hint" style="margin-top:0;margin-bottom:12px">Ti avviseremo se si libera un posto sui tavoli che scegli.</p>
+ <div id="reg-attesa-dati">
+ <div class="lbl-fasce" style="margin-bottom:8px">👥 Numero persone</div>
+ <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+ <button type="button" class="qty-btn" onclick="regAttesaCambiaQty(-1)">−</button>
+ <span class="qty-val" id="reg-attesa-num-val">1</span>
+ <button type="button" class="qty-btn" onclick="regAttesaCambiaQty(1)">+</button>
+ </div>
+ <div class="lbl-fasce" style="margin-bottom:8px">🎯 Fasce età del gruppo</div>
+ <div class="fasce-grid" id="reg-attesa-fasce-chips"></div>
+ <div class="tav-fasce-req" id="reg-attesa-fasce-req">Seleziona almeno una fascia età</div>
+
+ <div class="lbl-fasce" style="margin:16px 0 4px">🎲 Tavoli preferiti per questa sessione</div>
+ <p id="reg-attesa-pref-hint" style="margin:0 0 6px;font-size:12px;color:var(--ash);font-style:italic">
+ Seleziona i tavoli pieni su cui vuoi essere messo in lista d'attesa, nell'ordine di preferenza.
+ </p>
+ <div id="reg-attesa-pref" class="fasce-grid"></div>
+ <div class="tav-fasce-req" id="reg-attesa-pref-req">Seleziona almeno un tavolo preferito</div>
+
+ <div class="lbl-fasce" style="margin:16px 0 4px">⏰ Avviso nelle ultime ore</div>
+ <p style="margin:0 0 6px;font-size:12px;color:var(--ash);font-style:italic">
+ Per impostazione predefinita verrai considerato solo se si libera un posto <strong>più di 24 ore</strong> prima dell'inizio.
+ Se vuoi essere considerato anche nelle <strong>ultime ore</strong> prima dell'inizio, indica entro quante ore prima sei disponibile ad essere assegnato automaticamente.
+ </p>
+ <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+ <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+ <input type="checkbox" id="reg-attesa-last-chk" style="width:auto">
+ <span>Considerami anche nelle ultime</span>
+ </label>
+ <input type="number" id="reg-attesa-last-ore" min="1" max="24" value="6" style="width:64px;padding:4px 6px;font-size:13px">
+ <span>ore prima dell'inizio</span>
+ </div>
+ </div>
+ <div class="dlg-btns" style="margin-top:20px">
+ <button type="button" class="btn btn-o" onclick="chiudiRegAttesaPopup('annulla')">Annulla iscrizione</button>
+ <button type="button" class="btn btn-s" onclick="chiudiRegAttesaPopup('conferma')">Conferma</button>
+ </div>
+ </div>
+ </div>
  <!-- POPUP giochi disponibili (GDT / gioco libero) -->
  <div id="reg-gdt-giochi-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiRegGdtGiochiPopup()" role="dialog" aria-modal="true" aria-labelledby="reg-gdt-giochi-title">
  <div class="dialog" style="max-width:420px" onclick="event.stopPropagation()">
@@ -1066,7 +1083,6 @@
  </div>
 
  <!-- OVERLAY DETTAGLIO TAVOLO (registrazione) -->
- <div id="tavolo-detail-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiDettaglioTavolo()">
  <div class="dialog user-detail-dialog" onclick="event.stopPropagation()">
  <div class="card-head user-detail-head">
  <div class="card-head-icon">🧩</div>
@@ -1076,6 +1092,7 @@
  <div id="tavolo-detail-content" class="user-detail-content"></div>
  </div>
  </div>
+
 </div><!-- /wrap -->
 
 <footer class="site-footer">

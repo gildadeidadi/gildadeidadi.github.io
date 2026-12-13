@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="assets/img/logo-mark-96.png">
 <link rel="apple-touch-icon" href="assets/img/logo-touch-192.png">
 <link rel="preload" as="image" href="assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="assets/css/app.css?v=94b51f6">
-<script src="assets/js/config.js?v=94b51f6" defer></script>
-<script src="assets/js/environment.js?v=94b51f6" defer></script>
-<script src="assets/js/api-client.js?v=94b51f6" defer></script>
-<script src="assets/js/bootstrap.js?v=94b51f6" defer></script>
-<script src="assets/js/app.js?v=94b51f6" defer></script>
-<script src="assets/js/session.js?v=94b51f6" defer></script>
+<link rel="stylesheet" href="assets/css/app.css?v=70bf11d">
+<script src="assets/js/config.js?v=70bf11d" defer></script>
+<script src="assets/js/environment.js?v=70bf11d" defer></script>
+<script src="assets/js/api-client.js?v=70bf11d" defer></script>
+<script src="assets/js/bootstrap.js?v=70bf11d" defer></script>
+<script src="assets/js/app.js?v=70bf11d" defer></script>
+<script src="assets/js/session.js?v=70bf11d" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -132,20 +132,20 @@
  <div class="rs-num">2</div>
  <div class="rs-lbl rs-lbl-stack" id="rs-2-lbl"><span>📝</span><span>Dati</span></div>
  </div>
- <div class="rs-line-q rs-unknown" id="rs-line-q"></div>
- <div class="reg-step rs-unknown" id="rs-q">
- <div class="rs-num">?</div>
- <div class="rs-lbl rs-lbl-stack"><span>❔</span><span>Dettagli</span></div>
- </div>
- <div class="rs-line rs-gdr-only hidden" id="rs-line-2"></div>
- <div class="reg-step rs-gdr-only hidden" id="rs-3">
+ <div class="rs-line" id="rs-line-2"></div>
+ <div class="reg-step" id="rs-3">
  <div class="rs-num">3</div>
- <div class="rs-lbl rs-lbl-stack"><span>🎲</span><span>Tavolo</span></div>
+ <div class="rs-lbl rs-lbl-stack"><span>🧭</span><span>Scelta</span></div>
  </div>
  <div class="rs-line rs-gdr-only hidden" id="rs-line-3"></div>
  <div class="reg-step rs-gdr-only hidden" id="rs-4">
  <div class="rs-num">4</div>
  <div class="rs-lbl rs-lbl-stack"><span>👥</span><span>Partecipanti</span></div>
+ </div>
+ <div class="rs-line rs-gdr-only hidden" id="rs-line-4"></div>
+ <div class="reg-step rs-gdr-only hidden" id="rs-5">
+ <div class="rs-num">5</div>
+ <div class="rs-lbl rs-lbl-stack"><span>✅</span><span>Conferma</span></div>
  </div>
  </div>
 
@@ -184,134 +184,107 @@
 
  <!-- ── STEP 3: scegli sessione + tavolo ── -->
  <div id="reg-s2" class="hidden">
+ <div class="reg-s2-head">
  <div class="reg-step-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
  <span id="reg-s2-title">📜 Evento selezionato</span>
  <button class="btn btn-o btn-sm" onclick="regTornaStep2()">← Torna ai dati</button>
  </div>
  <p class="reg-step-desc">Scegli uno o più tavoli in ordine di preferenza: proveremo ad assegnarti il primo disponibile. Se non ci sono posti, entrerai in lista d'attesa con le preferenze indicate.</p>
+ </div>
 
  <div id="reg-sess-wrap" class="hidden" style="margin-bottom:20px">
- <div style="font-family:var(--font-m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);margin-bottom:10px" data-titolo-area>🧭 Seleziona l'area</div>
+ <div style="font-family:var(--font-m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);margin-bottom:10px" data-titolo-area>🧭 Naviga tra le Sessioni dell'evento</div>
  <div id="reg-sess-pills" style="display:flex;gap:8px;flex-wrap:wrap"></div>
  </div>
-
- <!-- Mini riepilogo selezione corrente -->
- <div id="reg-sel-summary" class="hidden" style="margin:0 0 14px;background:var(--parch2);border:1.5px solid var(--vellum);border-left:4px solid var(--ember);border-radius:var(--radius);padding:12px 16px;font-size:13px;color:var(--smoke);line-height:1.7">
- <div style="font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--ash);margin-bottom:5px">Selezione attuale</div>
- <div id="reg-sel-text"></div>
- </div>
-
- <div id="reg-tav-grid" class="reg-tav-grid"></div>
-
- <div id="reg-attesa-row" class="hidden" style="margin-top:16px">
- <div class="reg-tav-attesa-card" id="rtc-attesa" onclick="regToggleAttesa()">
- <span style="font-size:18px">⏳</span>
- <div>
- <div style="font-family:var(--font-d);font-size:13px;color:var(--gold);letter-spacing:.04em">Iscriviti alla lista d'attesa</div>
- <div style="font-size:12px;color:var(--ash);font-style:italic;margin-top:2px">Indica i tavoli preferiti: ti avviseremo se si libera un posto.</div>
- </div>
- </div>
- <div id="reg-attesa-dati" class="hidden" style="margin-top:12px;padding:14px 16px;background:var(--parch2);border:1px solid var(--vellum);border-radius:var(--radius);border-left:4px solid var(--gold)" onclick="event.stopPropagation()">
- <div class="lbl-fasce" style="margin-bottom:8px">👥 Numero persone</div>
- <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
- <button type="button" class="qty-btn" onclick="regAttesaCambiaQty(-1)">−</button>
- <span class="qty-val" id="reg-attesa-num-val">1</span>
- <button type="button" class="qty-btn" onclick="regAttesaCambiaQty(1)">+</button>
- </div>
- <div class="lbl-fasce" style="margin-bottom:8px">🎯 Fasce età del gruppo</div>
- <div class="fasce-grid" id="reg-attesa-fasce-chips"></div>
- <div class="tav-fasce-req" id="reg-attesa-fasce-req">Seleziona almeno una fascia età</div>
-
- <div class="lbl-fasce" style="margin:16px 0 4px">🎲 Tavoli preferiti per questa sessione</div>
- <p id="reg-attesa-pref-hint" style="margin:0 0 6px;font-size:12px;color:var(--ash);font-style:italic">
- Seleziona i tavoli pieni su cui vuoi essere messo in lista d'attesa.
- </p>
- <div id="reg-attesa-pref" class="fasce-grid"></div>
- <div class="tav-fasce-req" id="reg-attesa-pref-req">Seleziona almeno un tavolo preferito</div>
-
- <div class="lbl-fasce" style="margin:16px 0 4px">⏰ Avviso nelle ultime ore</div>
- <p style="margin:0 0 6px;font-size:12px;color:var(--ash);font-style:italic">
- Per impostazione predefinita verrai considerato solo se si libera un posto <strong>più di 24 ore</strong> prima dell'inizio.
- Se vuoi essere considerato anche nelle <strong>ultime ore</strong> prima dell'inizio, indica entro quante ore prima sei disponibile ad essere assegnato automaticamente.
- </p>
- <div style="display:flex;align-items:center;gap:8px;font-size:13px">
- <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
- <input type="checkbox" id="reg-attesa-last-chk" style="width:auto">
- <span>Considerami anche nelle ultime</span>
- </label>
- <input type="number" id="reg-attesa-last-ore" min="1" max="24" value="6" style="width:64px;padding:4px 6px;font-size:13px">
- <span>ore prima dell'inizio</span>
- </div>
- </div>
- </div>
-
- <div style="margin-top:20px">
- <div id="reg-minori-gdr" class="hidden" style="margin:14px 0 0;padding:12px 14px;background:rgba(192,90,30,.08);border-radius:var(--radius);border-left:4px solid var(--ember)"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="checkbox" id="reg-minori-ok-gdr" style="margin-top:3px"><span>Tra le fasce selezionate c'è un minorenne: confermo che la prenotazione è fatta da un genitore o da chi ne ha la responsabilità, o che questi ne è a conoscenza.</span></label></div>
- <button class="btn btn-s btn-lg btn-full" id="reg-s2-next" onclick="regPassaStep4()" disabled>Continua ai partecipanti →</button>
- </div>
- </div>
-
- <!-- ── STEP 2: dati personali (GDR) / iscrizione posti (GDT) ── -->
- <div id="reg-s3" class="hidden">
- <div class="reg-step-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:20px">
- <span id="reg-s3-title">📝 I tuoi dati</span>
- <span style="display:flex;gap:8px;flex-wrap:wrap">
- <button class="btn btn-o btn-sm hidden" id="reg-misto-cambia" type="button" onclick="regMostraSceltaMisto()">← Cambia tipo</button>
- <button class="btn btn-o btn-sm" type="button" onclick="regTornaStep1()">← Cambia evento</button>
- </span>
- </div>
- <p class="reg-step-desc" id="reg-s3-desc">Inserisci i dati del prenotante, poi prosegui alla scelta dei tavoli.</p>
-
  <div id="reg-gdt-sess-wrap" class="hidden" style="margin-bottom:16px">
- <div style="font-family:var(--font-m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);margin-bottom:10px" data-titolo-area>🧭 Seleziona l'area</div>
+ <div style="font-family:var(--font-m);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);margin-bottom:10px" data-titolo-area>🧭 Naviga tra le Sessioni dell'evento</div>
  <div id="reg-gdt-sess-pills" style="display:flex;gap:8px;flex-wrap:wrap"></div>
  </div>
 
  <!-- Blocco GDT: numero posti -->
  <div id="reg-gdt-block" class="hidden" style="margin-bottom:18px">
- <div class="card" style="margin:0;box-shadow:none;border:1.5px solid var(--vellum)">
- <div class="card-body">
- <div id="reg-gdt-capienza" style="font-size:13px;color:var(--smoke);margin-bottom:12px"></div>
- <div id="reg-gdt-giochi-wrap" class="hidden" style="margin:0 0 14px">
- <button type="button" class="btn btn-o btn-sm" id="reg-gdt-giochi-btn" onclick="apriRegGdtGiochiPopup()">🎲 Giochi presenti</button>
+ <div class="reg-tav-card selected" style="cursor:default;margin:0">
+ <div class="rtc-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+ <div class="rtc-nome">Gioco da Tavolo libero</div>
+ <span id="reg-gdt-giochi-wrap" class="hidden" style="margin-right:26px"><button type="button" class="rtc-detail-btn" id="reg-gdt-giochi-btn" onclick="event.stopPropagation();apriRegGdtGiochiPopup()">Giochi presenti</button></span>
  </div>
- <div class="lbl-fasce" style="margin-bottom:8px">👥 Quante persone siete?</div>
- <div style="display:flex;align-items:center;gap:10px">
+ <div class="rtc-id">
+ <span class="tipo-badge t-gdt">GDT</span>
+ </div>
+ <div class="rtc-bar-wrap">
+ <div class="rtc-bar-fill" id="reg-gdt-bar-fill" style="width:0%"></div>
+ </div>
+ <div class="rtc-footer">
+ <span id="reg-gdt-posti-txt"></span>
+ <div class="rtc-qty-wrap" onclick="event.stopPropagation()">
  <button type="button" class="qty-btn" id="reg-gdt-qty-minus" onclick="regGdtCambiaQty(-1)" disabled>−</button>
  <span class="qty-val" id="reg-gdt-num-val">1</span>
  <button type="button" class="qty-btn" id="reg-gdt-qty-plus" onclick="regGdtCambiaQty(1)" disabled>+</button>
  </div>
+ </div>
+ <div id="reg-gdt-capienza" class="hidden"></div>
  <div id="reg-gdt-limite-warn" class="hidden" role="status" style="margin:12px 0 0;padding:12px 14px;background:rgba(230,81,0,.08);border-radius:var(--radius);border-left:4px solid var(--warn);font-size:13.5px;color:var(--ink);line-height:1.45"></div>
- <div class="lbl-fasce" id="reg-gdt-fasce-lbl" style="margin:16px 0 8px">🎯 Fasce età del gruppo</div>
+ <div class="tav-fasce-inline" onclick="event.stopPropagation()">
+ <div class="lbl-fasce" id="reg-gdt-fasce-lbl">🎯 Fasce età del gruppo</div>
  <div class="fasce-grid" id="reg-gdt-fasce-chips"></div>
- <div class="tav-fasce-req" id="reg-gdt-fasce-req">Seleziona almeno una fascia età</div>
+ <div class="tav-fasce-req" id="reg-gdt-fasce-req">⚠ Seleziona almeno una fascia età</div>
+ </div>
  <div id="reg-minori-gdt" class="hidden" style="margin:14px 0 0;padding:12px 14px;background:rgba(192,90,30,.08);border-radius:var(--radius);border-left:4px solid var(--ember)"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="checkbox" id="reg-minori-ok-gdt" style="margin-top:3px"><span>Tra le fasce selezionate c'è un minorenne: confermo che la prenotazione è fatta da un genitore o da chi ne ha la responsabilità, o che questi ne è a conoscenza.</span></label></div>
- <p class="hint" style="margin-top:10px;margin-bottom:0">Non serve indicare i nominativi: conta il numero di posti e le fasce età.</p>
+ <p class="hint" style="margin:10px 0 0">Non serve indicare i nominativi: conta il numero di posti e le fasce età.</p>
  </div>
  </div>
+
+ <!-- Mini riepilogo selezione corrente -->
+ <div id="reg-sel-summary" class="hidden" style="margin:0 0 14px;background:var(--parch2);border:1.5px solid var(--vellum);border-left:4px solid var(--ember);border-radius:var(--radius);padding:12px 16px;font-size:13px;color:var(--smoke);line-height:1.7">
+ <div style="font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--ash);margin-bottom:5px">La tua prenotazione finora</div>
+ <div id="reg-sel-text"></div>
  </div>
+
+ <div id="reg-tav-grid" class="reg-tav-grid"></div>
+
+ <div style="margin-top:20px">
+ <div id="reg-minori-gdr" class="hidden" style="margin:14px 0 0;padding:12px 14px;background:rgba(192,90,30,.08);border-radius:var(--radius);border-left:4px solid var(--ember)"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="checkbox" id="reg-minori-ok-gdr" style="margin-top:3px"><span>Tra le fasce selezionate c'è un minorenne: confermo che la prenotazione è fatta da un genitore o da chi ne ha la responsabilità, o che questi ne è a conoscenza.</span></label></div>
+ <button class="btn btn-s btn-lg btn-full" id="reg-s2-next" onclick="regPassaStep4()" disabled>Continua ai partecipanti →</button>
+ <button class="btn btn-s btn-lg btn-full hidden" id="reg-gdt-submit" onclick="regGdtPassaStep4()" disabled>Continua ai partecipanti →</button>
+ </div>
+ </div>
+
+ <!-- ── STEP 2: dati personali (GDR) / iscrizione posti (GDT) ── -->
+ <div id="reg-s3" class="hidden">
+ 
 
  <p id="reg-dati-prefill-msg" class="hidden" style="font-size:13px;color:var(--ember);margin-bottom:12px;padding:10px 14px;background:rgba(192,90,30,.08);border-radius:var(--radius);border-left:4px solid var(--ember)">✓ I tuoi dati sono stati inseriti automaticamente e non sono modificabili.</p>
 
  <div class="card" id="reg-s3-dati" style="margin-top:0;box-shadow:none;border:1.5px solid var(--vellum)">
  <div class="card-body">
+ <div class="reg-step-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:20px">
+ <span id="reg-s3-title">I tuoi dati</span>
+ <span style="display:flex;gap:8px;flex-wrap:wrap">
+ <button class="btn btn-o btn-sm hidden" id="reg-misto-cambia" type="button" onclick="regMostraSceltaMisto()">← Cambia tipo</button>
+ </span>
+ </div>
+ <p class="reg-step-desc" id="reg-s3-desc">Inserisci i dati del prenotante, poi prosegui alla scelta dei tavoli.</p>
+ <div id="reg-s3-banner" class="reg-err-banner hidden" role="alert">Controlla i campi evidenziati in rosso prima di continuare.</div>
  <p id="reg-dati-gdt-note" class="hint hidden" style="margin-top:0">Nome e email servono per ricevere la conferma e gli avvisi sull'evento.</p>
  <div class="row2">
  <div class="field first">
  <label class="lbl" id="lbl-r-nome">Nome e Cognome *</label>
  <input type="text" id="r-nome" placeholder="Mario Rossi" oninput="regAggiornaBloccoEmail()">
+ <p id="err-r-nome" class="reg-field-err hidden"></p>
  </div>
  <div class="field first">
  <label class="lbl" id="lbl-r-email">Email *</label>
  <input type="email" id="r-email" placeholder="mario@email.it" oninput="regAggiornaBloccoEmail()">
+ <p id="err-r-email" class="reg-field-err hidden"></p>
  <p id="r-email-format" class="hint hidden" style="color:var(--err);font-weight:600">Per continuare, l'indirizzo deve contenere @.</p>
  <p id="reg-avv-warning" class="hint hidden" style="color:var(--err);font-weight:600"></p>
  <p id="reg-dup-warning" class="hint hidden" style="color:var(--err);font-weight:600"></p>
  </div>
  </div>
  <div class="field">
- <label class="lbl">Cellulare <span class="lbl-note">obbligatorio</span></label>
+ <label class="lbl">Cellulare <span style="color:var(--ember)">*</span></label>
  <input type="tel" id="r-cell" placeholder="+39 333 1234567" required oninput="regAggiornaBloccoEmail()">
+ <p id="err-r-cell" class="reg-field-err hidden"></p>
  <p class="hint">Utile solo per comunicazioni urgenti.</p>
  </div>
  <div class="row2" style="margin-top:4px">
@@ -319,48 +292,36 @@
  <label class="lbl">Come ci hai conosciuto? <span class="lbl-note">facoltativo</span></label>
  <select id="r-fonte">
  <option value="">— Facoltativo —</option>
- <option>Passaparola</option>
- <option>Social media</option>
- <option>Locandina/volantino</option>
- <option>Sito web</option>
- <option>Biblioteca</option>
- <option>Altro</option>
+ <option>Passaparola / Amici</option>
+ <option>Instagram / Facebook</option>
+ <option>Biblioteca Comunale</option>
  </select>
  </div>
  </div>
  </div>
- </div>
-
- <div id="reg-iscrizione-extra" class="hidden" style="margin-top:16px">
-<div id="reg-esperienza-wrap" class="field first hidden">
-<label class="lbl">La mia esperienza di gioco <span class="lbl-note" style="color:var(--err)">*</span></label>
-<div id="reg-esperienza-opts" style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" onchange="regAggiornaBloccoEmail()" name="r-esperienza"value="Poca/nessuna"> <span>Poca/nessuna</span></label>
-<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" onchange="regAggiornaBloccoEmail()" name="r-esperienza"value="Principiante"> <span>Principiante</span></label>
-<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" onchange="regAggiornaBloccoEmail()" name="r-esperienza"value="Media"> <span>Media</span></label>
-<label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px;color:var(--ink2)"><input type="radio" onchange="regAggiornaBloccoEmail()" name="r-esperienza"value="Elevata"> <span>Elevata</span></label>
-</div>
-</div>
+ <div id="reg-iscrizione-extra" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid #e6d8c8">
 <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px;color:var(--ink2);margin-top:12px"><input type="checkbox" id="r-newsletter" style="margin-top:3px"><span>Iscrivimi alla mailing list per novità e prossimi eventi. Facoltativo, revocabile in ogni momento.</span></label>
 <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px;color:var(--ink2);margin-top:12px"><input type="checkbox" id="r-consenso-immagine" style="margin-top:3px"><span>Acconsento all'uso della mia immagine in foto e riprese dell'evento, per fini divulgativi e non commerciali. Facoltativo: la prenotazione non dipende da questo consenso.</span></label>
 </div>
+ </div>
+
+ 
 
  <div id="reg-s3-actions" style="margin-top:20px">
- <button class="btn btn-s btn-lg btn-full" id="reg-s3-next" onclick="regPassaStep3()">Continua alla scelta tavoli →</button>
- <button class="btn btn-s btn-lg btn-full hidden" id="reg-gdt-submit" onclick="inviaRegGdt()" disabled>Invia Informazioni →</button>
+ <button class="btn btn-s btn-lg btn-full" id="reg-s3-next" onclick="regPassaStep3()">Continua alla scelta posti →</button>
  </div>
  </div>
 
  <!-- ── STEP 4: partecipanti + conferma ── -->
  <div id="reg-s4" class="hidden">
- <div id="reg-riepilogo" class="reg-riepilogo"></div>
  <div class="reg-step-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:20px">
  <span>👥 Partecipanti e conferma</span>
  <button class="btn btn-o btn-sm" onclick="regTornaStep3()">← Torna ai tavoli</button>
  </div>
- <p class="reg-step-desc">Se prenoti per altri, aggiungi qui i partecipanti. Altrimenti puoi confermare subito.</p>
+ <p class="reg-step-desc" id="reg-s4-desc">Se prenoti per altri, aggiungi qui i partecipanti. Altrimenti puoi confermare subito.</p>
+ <p class="reg-step-desc hidden" id="reg-s4-gdt-note">Per i giochi da tavolo non servono i nominativi: contano il numero di posti e le fasce d'età indicate allo step 3.</p>
 
- <div style="margin-top:8px">
+ <div style="margin-top:8px" id="reg-owner-wrap">
  <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;color:var(--ink2)">
  <input type="checkbox" id="reg-owner-partecipa" style="margin-top:3px" onchange="regTogglePrenotantePartecipa()">
  <span>
@@ -371,14 +332,26 @@
  </span>
  </label>
  </div>
- <div id="reg-partecipanti-wrap" class="hidden" style="margin-top:12px">
- <label class="lbl">Altri partecipanti <span class="lbl-note">facoltativo</span></label>
- <p class="hint" id="reg-partecipanti-hint">Nome o nickname per ogni co-prenotante (in ordine: prima i posti del primo tavolo, poi del secondo, e così via).<br>Se inserisci anche l'email riceveranno l'invito e potranno gestire insieme a te la prenotazione.</p>
+ <div id="reg-partecipanti-wrap" style="margin-top:12px">
+ <label class="lbl">Partecipanti per tavolo <span class="lbl-note">*</span></label>
+ <p class="hint" id="reg-partecipanti-hint">Per ogni posto indica nome o nickname, fascia d'età ed esperienza di gioco. L'email è facoltativa: serve solo per gli inviti.</p>
  <div id="reg-partecipanti-list" style="display:grid;gap:8px"></div>
  <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
  <span id="reg-partecipanti-count" style="font-size:12px;color:var(--ash)"></span>
  </div>
  </div>
+ <div style="margin-top:20px">
+ <button class="btn btn-s btn-lg btn-full" id="reg-s4-next" onclick="regPassaStep5()">Vai alla conferma →</button>
+ </div>
+ </div>
+ <div id="reg-s5" class="hidden">
+ <div class="reg-step-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+ <span>✅ Conferma prenotazione</span>
+ <button class="btn btn-o btn-sm" onclick="regTornaStep4()">← Torna ai partecipanti</button>
+ </div>
+ <p class="reg-step-desc">Controlla il riepilogo: se è tutto corretto, conferma.</p>
+ <div id="reg-riepilogo" class="reg-riepilogo"></div>
+ <div id="reg-conferma-dettaglio" style="margin-top:14px"></div>
  <div style="margin-top:20px">
  <button class="btn btn-s btn-lg btn-full" id="r-submit" onclick="inviaReg()" disabled>✅ Conferma prenotazione</button>
  </div>
@@ -430,60 +403,75 @@
  </div>
  </div>
 
+ <!-- posti non più disponibili (stile Stitch) -->
+ <div id="reg-esaurito" class="hidden">
+ <div class="card reg-esaurito-card">
+ <div class="reg-esaurito-icon" aria-hidden="true">🗓️</div>
+ <h2>Posti non più disponibili</h2>
+ <p>Mentre completavi la prenotazione, gli ultimi posti per <strong id="reg-esaurito-tavolo">il tavolo</strong> sono stati assegnati. Nessuna prenotazione è stata registrata.</p>
+ <div class="reg-esaurito-note">Puoi tornare alla scelta dei tavoli per selezionare un altro tavolo libero oppure iscriverti alla lista d'attesa.</div>
+ <div class="reg-esaurito-azioni">
+ <button class="btn btn-s" type="button" onclick="regTornaStep3()">← Torna alla scelta tavoli</button>
+ <button class="btn btn-o" type="button" onclick="regTornaStep1()">Scegli un altro evento</button>
+ </div>
+ </div>
+ </div>
  <!-- successo registrazione -->
  <div id="reg-ok" class="hidden">
  <div class="card">
  <div class="suc-panel">
- <span class="suc-icon">🎉</span>
+ <div class="reg-ok-check">✓</div>
  <h2>Prenotazione confermata!</h2>
- <p style="margin-top:10px">Ti arriva un'<strong>email di conferma</strong> con il riepilogo<br>e un link personale per modificare la prenotazione.</p>
+ <p id="reg-ok-msg" style="margin-top:10px">Abbiamo registrato il tuo posto e inviato il riepilogo via email.<br>Conserva il link personale per gestire o modificare la prenotazione.</p>
  <p id="reg-ok-warning" class="hint hidden" style="margin-top:10px;color:var(--err);font-weight:600"></p>
- <div class="suc-note">
- <p style="font-size:13.5px;color:var(--smoke);font-style:italic">Non hai ricevuto l'email? Controlla la cartella spam oppure</p>
- <button class="btn btn-o btn-sm" style="margin-top:10px" onclick="hide('reg-ok');show('reg-recupera')">🔗 Richiedi nuovamente il link</button>
+ <div id="reg-ok-codice" class="reg-ok-codice hidden"></div>
+ <div class="reg-ok-azioni">
+ <button id="reg-ok-copia" class="btn btn-o hidden" type="button" onclick="regOkCopiaLink(this)">🔗 Copia link prenotazione</button>
+ <button class="btn btn-s" type="button" onclick="hide('reg-ok');regTornaStep1()">📅 Torna agli eventi</button>
  </div>
+ <!-- riga tenuta per le ancore di dev/scripts/pagine-web.js (blocco Utente da 1655) -->
  </div>
  </div>
  </div>
  </div><!-- /reg-main -->
 
- <div id="sede-iscrivi-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiSedeIscriviPopup()">
- <div class="dialog modifica-dialog" onclick="event.stopPropagation()">
- <h3 class="modifica-dialog-title" id="s-isc-title">➕ Aggiungi iscritto</h3>
- <div class="modifica-content">
- <input type="hidden" id="s-isc-event-id">
- <input type="hidden" id="s-isc-sessione-id">
- <input type="hidden" id="s-isc-tavolo-id">
- <input type="hidden" id="s-isc-mode" value="tavolo">
- <div id="s-isc-ctx" class="hint" style="margin-bottom:10px"></div>
- <div id="s-isc-pick" class="hidden" style="margin-bottom:12px">
- <p class="hint" style="margin:0 0 8px">Scegli uno o più tavoli (anche su sessioni diverse): è una prenotazione completa sull’evento.</p>
- <div id="s-isc-pick-list" class="sede-isc-pick-list"></div>
+ <!-- ═══ GESTIONE UTENTE (UUID) ═══ -->
+ <div id="user-main" class="hidden">
+ <div id="user-fa"></div>
+
+ <!-- Intro per utente già iscritto -->
+ <p id="user-intro" class="user-intro hidden">Qui puoi modificare o cancellare le prenotazioni e aggiungere altre aree. <br><strong>Consiglio:</strong> salva questa pagina nei preferiti per tornare quando vuoi.</p>
+
+ <!-- Info persona -->
+ <div class="card">
+ <div class="card-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+ <div style="display:flex;align-items:center;gap:8px">
+ <div class="card-head-icon">👤</div><h2 id="u-nome">–</h2>
  </div>
- <div class="field first">
- <label class="lbl" for="s-isc-nome">Nome *</label>
- <input type="text" id="s-isc-nome" autocomplete="name">
+ <div id="u-edit-actions" style="display:flex;align-items:center;justify-content:flex-end;gap:10px">
+ <button type="button" class="btn btn-s btn-sm" onclick="apriPreferenzeEmail()">📩 Preferenze email</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="apriModificaDatiUtente()">✏️ Modifica i miei dati</button>
  </div>
+ </div>
+ <div class="card-body">
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px">
+ <div>
+ <div class="lbl" style="margin-bottom:4px">Email</div>
+ <div id="u-email" style="font-weight:600;font-size:15px">–</div>
+ </div>
+ <div>
+ <div class="lbl" style="margin-bottom:4px">Cellulare</div>
+ <div id="u-cell" style="font-weight:600;font-size:15px">–</div>
+ </div>
+ </div>
+ <div id="u-edit-form" class="hidden" style="margin-top:14px;border-top:1px solid var(--vellum);padding-top:12px">
  <div class="row2">
  <div class="field first">
- <label class="lbl" for="s-isc-email">Email (opzionale)</label>
- <input type="email" id="s-isc-email" autocomplete="email" placeholder="se ce l’hanno">
+ <label class="lbl">Nome</label>
+ <input type="text" id="u-edit-nome" placeholder="Il tuo nome e cognome">
  </div>
  <div class="field first">
- <label class="lbl" for="s-isc-cell">Cellulare</label>
- <input type="text" id="s-isc-cell" autocomplete="tel">
- </div>
- </div>
- <div class="row2">
- <div class="field first">
- <label class="lbl" for="s-isc-num">Persone</label>
- <input type="number" id="s-isc-num" min="1" value="1">
- </div>
- <div class="field first">
- <label class="lbl" for="s-isc-fascia">Fascia età</label>
- <select id="s-isc-fascia"></select>
- </div>
- </div>
+ <label class="lbl">Cellulare</label>
  <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">
  <input type="checkbox" id="s-isc-email-send">
  Invia email di conferma (solo se c’è email)
@@ -606,6 +594,53 @@
  </div>
  </div>
 
+
+ <!-- POPUP lista d'attesa (tavolo pieno) -->
+ <div id="reg-attesa-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiRegAttesaPopup('chiudi')" role="dialog" aria-modal="true" aria-labelledby="reg-attesa-title">
+ <div class="dialog" style="max-width:480px;max-height:90vh;overflow:auto" onclick="event.stopPropagation()">
+ <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px">
+ <h3 id="reg-attesa-title" style="margin:0">⏳ Lista d'attesa</h3>
+ <button type="button" class="btn btn-o btn-sm" onclick="chiudiRegAttesaPopup('chiudi')" aria-label="Chiudi">✕</button>
+ </div>
+ <p class="hint" style="margin-top:0;margin-bottom:12px">Ti avviseremo se si libera un posto sui tavoli che scegli.</p>
+ <div id="reg-attesa-dati">
+ <div class="lbl-fasce" style="margin-bottom:8px">👥 Numero persone</div>
+ <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+ <button type="button" class="qty-btn" onclick="regAttesaCambiaQty(-1)">−</button>
+ <span class="qty-val" id="reg-attesa-num-val">1</span>
+ <button type="button" class="qty-btn" onclick="regAttesaCambiaQty(1)">+</button>
+ </div>
+ <div class="lbl-fasce" style="margin-bottom:8px">🎯 Fasce età del gruppo</div>
+ <div class="fasce-grid" id="reg-attesa-fasce-chips"></div>
+ <div class="tav-fasce-req" id="reg-attesa-fasce-req">Seleziona almeno una fascia età</div>
+
+ <div class="lbl-fasce" style="margin:16px 0 4px">🎲 Tavoli preferiti per questa sessione</div>
+ <p id="reg-attesa-pref-hint" style="margin:0 0 6px;font-size:12px;color:var(--ash);font-style:italic">
+ Seleziona i tavoli pieni su cui vuoi essere messo in lista d'attesa, nell'ordine di preferenza.
+ </p>
+ <div id="reg-attesa-pref" class="fasce-grid"></div>
+ <div class="tav-fasce-req" id="reg-attesa-pref-req">Seleziona almeno un tavolo preferito</div>
+
+ <div class="lbl-fasce" style="margin:16px 0 4px">⏰ Avviso nelle ultime ore</div>
+ <p style="margin:0 0 6px;font-size:12px;color:var(--ash);font-style:italic">
+ Per impostazione predefinita verrai considerato solo se si libera un posto <strong>più di 24 ore</strong> prima dell'inizio.
+ Se vuoi essere considerato anche nelle <strong>ultime ore</strong> prima dell'inizio, indica entro quante ore prima sei disponibile ad essere assegnato automaticamente.
+ </p>
+ <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+ <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+ <input type="checkbox" id="reg-attesa-last-chk" style="width:auto">
+ <span>Considerami anche nelle ultime</span>
+ </label>
+ <input type="number" id="reg-attesa-last-ore" min="1" max="24" value="6" style="width:64px;padding:4px 6px;font-size:13px">
+ <span>ore prima dell'inizio</span>
+ </div>
+ </div>
+ <div class="dlg-btns" style="margin-top:20px">
+ <button type="button" class="btn btn-o" onclick="chiudiRegAttesaPopup('annulla')">Annulla iscrizione</button>
+ <button type="button" class="btn btn-s" onclick="chiudiRegAttesaPopup('conferma')">Conferma</button>
+ </div>
+ </div>
+ </div>
  <!-- POPUP giochi disponibili (GDT / gioco libero) -->
  <div id="reg-gdt-giochi-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiRegGdtGiochiPopup()" role="dialog" aria-modal="true" aria-labelledby="reg-gdt-giochi-title">
  <div class="dialog" style="max-width:420px" onclick="event.stopPropagation()">
@@ -1311,7 +1346,6 @@
  </div>
 
  <!-- OVERLAY DETTAGLIO TAVOLO (registrazione) -->
- <div id="tavolo-detail-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiDettaglioTavolo()">
  <div class="dialog user-detail-dialog" onclick="event.stopPropagation()">
  <div class="card-head user-detail-head">
  <div class="card-head-icon">🧩</div>
@@ -1321,6 +1355,7 @@
  <div id="tavolo-detail-content" class="user-detail-content"></div>
  </div>
  </div>
+
 </div><!-- /wrap -->
 
 <footer class="site-footer">

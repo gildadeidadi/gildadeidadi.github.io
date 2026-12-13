@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="../assets/img/logo-mark-96.png">
 <link rel="apple-touch-icon" href="../assets/img/logo-touch-192.png">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=94b51f6">
-<script src="../assets/js/config.js?v=94b51f6" defer></script>
-<script src="../assets/js/environment.js?v=94b51f6" defer></script>
-<script src="../assets/js/api-client.js?v=94b51f6" defer></script>
-<script src="../assets/js/bootstrap.js?v=94b51f6" defer></script>
-<script src="../assets/js/app.js?v=94b51f6" defer></script>
-<script src="../assets/js/session.js?v=94b51f6" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=70bf11d">
+<script src="../assets/js/config.js?v=70bf11d" defer></script>
+<script src="../assets/js/environment.js?v=70bf11d" defer></script>
+<script src="../assets/js/api-client.js?v=70bf11d" defer></script>
+<script src="../assets/js/bootstrap.js?v=70bf11d" defer></script>
+<script src="../assets/js/app.js?v=70bf11d" defer></script>
+<script src="../assets/js/session.js?v=70bf11d" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -131,13 +131,10 @@
  <div class="tabs-group">
  <div class="tabs-label">Panoramica</div>
  <div class="tabs-row">
- <button class="tab-btn active" data-tab="t-hc" onclick="switchTab('t-hc',this)">🧪 Health check</button>
- <button class="tab-btn" data-tab="t-mail" onclick="switchTab('t-mail',this)">📧 Mail</button>
+ <button class="tab-btn active" data-tab="t-mon" onclick="switchTab('t-mon',this)">🧪 Monitoraggio</button>
  <button class="tab-btn" data-tab="t-pren" onclick="switchTab('t-pren',this)">📋 Prenotazioni</button>
- <button class="tab-btn" data-tab="t-fasce" onclick="switchTab('t-fasce',this)">📊 Fasce età</button>
- <button class="tab-btn" data-tab="t-presenze" onclick="switchTab('t-presenze',this)">👥 Pagine aperte</button>
- <button class="tab-btn" data-tab="t-log" onclick="switchTab('t-log',this)">📝 Attività recenti</button>
- <button class="tab-btn" data-tab="t-stat" onclick="switchTab('t-stat',this)">📈 Statistiche</button>
+ <button class="tab-btn" data-tab="t-mail" onclick="switchTab('t-mail',this)">📧 Mail</button>
+ <button class="tab-btn" data-tab="t-analisi" onclick="switchTab('t-analisi',this)">📊 Analisi</button>
  </div>
  </div>
  </div>
@@ -149,9 +146,8 @@
  <div class="card">
  <div class="card-head"><div class="card-head-icon">🧪</div><h2>Health check fogli</h2></div>
  <div class="card-body">
- <p class="org-tab-desc">
- Controlla coerenza tra <code>Tavoli.occupati</code> e conteggio vivo da <code>Risposte</code>.
- Le anomalie sono righe attive con posti a zero, nome vuoto, sessione mancante o tavolo mancante (la lista d’attesa può non avere tavolo). L’email vuota è un problema solo fuori dalle sessioni GDT: sull’ingresso può mancare.
+ <p class="org-tab-desc" title="Anomalie: righe attive con posti a zero, nome vuoto, sessione o tavolo mancante (la lista d’attesa può non avere tavolo). Email vuota: problema solo fuori dalle sessioni GDT.">
+ Confronta <code>Tavoli.occupati</code> con <code>Risposte</code>. Passa il mouse sul testo per i dettagli sulle anomalie.
  </p>
  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">
  <button class="btn btn-s btn-sm" id="hc-run-btn" onclick="runHealthCheckFogliNow()">🧪 Esegui health check ora</button>
@@ -265,18 +261,6 @@
  <div id="mappa-eventi-grid-passati" class="mappa-ev-grid"></div>
  </div>
  <div class="mappa-legend" aria-hidden="true"><span><span class="dot"></span> Barra = posti occupati / totali</span><span><span class="dot dot-att"></span> Attesa = in lista d'attesa</span></div>
- <div class="card" style="margin-top:18px;box-shadow:none;border:1px solid var(--vellum)">
- <div style="background:var(--parch2);border-bottom:1px solid var(--vellum);padding:10px 14px;display:flex;align-items:center;gap:8px">
- <span style="font-family:var(--font-d);font-size:12px;color:var(--ember2);letter-spacing:.05em">FASCE D'ETÀ</span>
- </div>
- <div style="padding:14px">
- <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
- <input type="text" id="org-fasce-eta-input" placeholder="Es. 51-65" style="min-width:180px;flex:1">
- <button class="btn btn-o btn-sm" type="button" onclick="aggiungiFasciaEtaOrg()">➕ Aggiungi fascia</button>
- </div>
- <div id="org-fasce-eta-list" style="display:flex;gap:8px;flex-wrap:wrap"></div>
- </div>
- </div>
  </div>
 
  <!-- STEP 2: dettaglio evento + contesto -->
@@ -297,10 +281,12 @@
 
  <div id="mappa-lv2">
  <div class="mappa-sess-subtabs" role="tablist">
- <button type="button" class="sess-subtab active" id="sess-subtab-main" data-sess-panel="sess-panel-tavoli" onclick="switchSessView('sess-panel-tavoli', this)">Tavoli</button>
- <button type="button" class="sess-subtab" id="sess-subtab-pren" data-sess-panel="sess-panel-pren" onclick="switchSessView('sess-panel-pren', this)">Prenotazioni</button>
+ <button type="button" class="sess-subtab active" id="sess-subtab-evento" data-sess-panel="sess-panel-evento" onclick="switchSessView('sess-panel-evento', this)">1 · Evento</button>
+ <button type="button" class="sess-subtab" id="sess-subtab-main" data-sess-panel="sess-panel-tavoli" onclick="switchSessView('sess-panel-tavoli', this)">2 · Avventure e tavoli</button>
+ <button type="button" class="sess-subtab" id="sess-subtab-pren" data-sess-panel="sess-panel-pren" onclick="switchSessView('sess-panel-pren', this)">3 · Partecipanti</button>
  </div>
- <div id="sess-panel-tavoli" class="sess-panel">
+ <div id="sess-panel-evento" class="sess-panel"><div id="mappa-evento-info"></div></div>
+ <div id="sess-panel-tavoli" class="sess-panel hidden">
  <div id="mappa-tavoli-grid" class="mappa-tav-grid"></div>
  </div>
  <div id="sess-panel-pren" class="sess-panel hidden">
@@ -836,6 +822,17 @@
 
  <!-- TAB: Setup iniziale -->
  <div id="t-setup" class="tab-panel">
+ <div class="card" style="margin-bottom:18px;box-shadow:none;border:1px solid var(--vellum)">
+ <div class="card-head"><div class="card-head-icon">🎯</div><h2>Fasce d'età</h2></div>
+ <div class="card-body">
+ <p class="org-tab-desc" style="margin-bottom:12px">Configurazione globale delle fasce d'età usate in tutti gli eventi.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+ <input type="text" id="org-fasce-eta-input" placeholder="Es. 51-65" style="min-width:180px;flex:1">
+ <button class="btn btn-o btn-sm" type="button" onclick="aggiungiFasciaEtaOrg()">➕ Aggiungi fascia</button>
+ </div>
+ <div id="org-fasce-eta-list" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+ </div>
+ </div>
  <div class="card">
  <div class="card-head"><div class="card-head-icon">🔧</div><h2>Setup iniziale</h2></div>
  <div class="card-body">
@@ -844,6 +841,9 @@
  Crea i fogli <code>Config</code>, <code>Eventi</code>, <code>Sessioni</code>, <code>Tavoli</code> con le intestazioni corrette e un foglio di esempio nel file Risposte.
  </p>
 
+ <details class="setup-manutenzione" style="margin-top:4px">
+ <summary style="cursor:pointer;font-family:var(--font-d);font-size:13px;color:var(--ember2);letter-spacing:.04em;padding:8px 0">🛠 Strumenti di manutenzione (fogli legacy)</summary>
+ <div style="margin-top:12px">
  <!-- Stato setup -->
  <div id="setup-status" style="display:none;margin-bottom:20px"></div>
 
@@ -917,6 +917,7 @@
  </p>
  </div>
  </div>
+ </details>
 
  <div style="margin:18px 0;display:flex;align-items:center;justify-content:center">
  <span style="color:var(--vellum2);font-size:22px">↓</span>
@@ -1161,43 +1162,6 @@
  <div style="display:flex;gap:8px;flex-wrap:wrap">
  <button class="btn btn-o btn-sm" onclick="runResetFogliSetup('soft')">🧹 Reset soft</button>
  <button class="btn btn-d btn-sm" onclick="runResetFogliSetup('hard')">💣 Reset hard</button>
- <div id="sede-iscrivi-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiSedeIscriviPopup()">
- <div class="dialog modifica-dialog" onclick="event.stopPropagation()">
- <h3 class="modifica-dialog-title" id="s-isc-title">➕ Aggiungi iscritto</h3>
- <div class="modifica-content">
- <input type="hidden" id="s-isc-event-id">
- <input type="hidden" id="s-isc-sessione-id">
- <input type="hidden" id="s-isc-tavolo-id">
- <input type="hidden" id="s-isc-mode" value="tavolo">
- <div id="s-isc-ctx" class="hint" style="margin-bottom:10px"></div>
- <div id="s-isc-pick" class="hidden" style="margin-bottom:12px">
- <p class="hint" style="margin:0 0 8px">Scegli uno o più tavoli (anche su sessioni diverse): è una prenotazione completa sull’evento.</p>
- <div id="s-isc-pick-list" class="sede-isc-pick-list"></div>
- </div>
- <div class="field first">
- <label class="lbl" for="s-isc-nome">Nome *</label>
- <input type="text" id="s-isc-nome" autocomplete="name">
- </div>
- <div class="row2">
- <div class="field first">
- <label class="lbl" for="s-isc-email">Email (opzionale)</label>
- <input type="email" id="s-isc-email" autocomplete="email" placeholder="se ce l’hanno">
- </div>
- <div class="field first">
- <label class="lbl" for="s-isc-cell">Cellulare</label>
- <input type="text" id="s-isc-cell" autocomplete="tel">
- </div>
- </div>
- <div class="row2">
- <div class="field first">
- <label class="lbl" for="s-isc-num">Persone</label>
- <input type="number" id="s-isc-num" min="1" value="1">
- </div>
- <div class="field first">
- <label class="lbl" for="s-isc-fascia">Fascia età</label>
- <select id="s-isc-fascia"></select>
- </div>
- </div>
  <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">
  <input type="checkbox" id="s-isc-email-send">
  Invia email di conferma (solo se c’è email)
@@ -1320,6 +1284,53 @@
  </div>
  </div>
 
+
+ <!-- POPUP lista d'attesa (tavolo pieno) -->
+ <div id="reg-attesa-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiRegAttesaPopup('chiudi')" role="dialog" aria-modal="true" aria-labelledby="reg-attesa-title">
+ <div class="dialog" style="max-width:480px;max-height:90vh;overflow:auto" onclick="event.stopPropagation()">
+ <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px">
+ <h3 id="reg-attesa-title" style="margin:0">⏳ Lista d'attesa</h3>
+ <button type="button" class="btn btn-o btn-sm" onclick="chiudiRegAttesaPopup('chiudi')" aria-label="Chiudi">✕</button>
+ </div>
+ <p class="hint" style="margin-top:0;margin-bottom:12px">Ti avviseremo se si libera un posto sui tavoli che scegli.</p>
+ <div id="reg-attesa-dati">
+ <div class="lbl-fasce" style="margin-bottom:8px">👥 Numero persone</div>
+ <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+ <button type="button" class="qty-btn" onclick="regAttesaCambiaQty(-1)">−</button>
+ <span class="qty-val" id="reg-attesa-num-val">1</span>
+ <button type="button" class="qty-btn" onclick="regAttesaCambiaQty(1)">+</button>
+ </div>
+ <div class="lbl-fasce" style="margin-bottom:8px">🎯 Fasce età del gruppo</div>
+ <div class="fasce-grid" id="reg-attesa-fasce-chips"></div>
+ <div class="tav-fasce-req" id="reg-attesa-fasce-req">Seleziona almeno una fascia età</div>
+
+ <div class="lbl-fasce" style="margin:16px 0 4px">🎲 Tavoli preferiti per questa sessione</div>
+ <p id="reg-attesa-pref-hint" style="margin:0 0 6px;font-size:12px;color:var(--ash);font-style:italic">
+ Seleziona i tavoli pieni su cui vuoi essere messo in lista d'attesa, nell'ordine di preferenza.
+ </p>
+ <div id="reg-attesa-pref" class="fasce-grid"></div>
+ <div class="tav-fasce-req" id="reg-attesa-pref-req">Seleziona almeno un tavolo preferito</div>
+
+ <div class="lbl-fasce" style="margin:16px 0 4px">⏰ Avviso nelle ultime ore</div>
+ <p style="margin:0 0 6px;font-size:12px;color:var(--ash);font-style:italic">
+ Per impostazione predefinita verrai considerato solo se si libera un posto <strong>più di 24 ore</strong> prima dell'inizio.
+ Se vuoi essere considerato anche nelle <strong>ultime ore</strong> prima dell'inizio, indica entro quante ore prima sei disponibile ad essere assegnato automaticamente.
+ </p>
+ <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+ <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+ <input type="checkbox" id="reg-attesa-last-chk" style="width:auto">
+ <span>Considerami anche nelle ultime</span>
+ </label>
+ <input type="number" id="reg-attesa-last-ore" min="1" max="24" value="6" style="width:64px;padding:4px 6px;font-size:13px">
+ <span>ore prima dell'inizio</span>
+ </div>
+ </div>
+ <div class="dlg-btns" style="margin-top:20px">
+ <button type="button" class="btn btn-o" onclick="chiudiRegAttesaPopup('annulla')">Annulla iscrizione</button>
+ <button type="button" class="btn btn-s" onclick="chiudiRegAttesaPopup('conferma')">Conferma</button>
+ </div>
+ </div>
+ </div>
  <!-- POPUP giochi disponibili (GDT / gioco libero) -->
  <div id="reg-gdt-giochi-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiRegGdtGiochiPopup()" role="dialog" aria-modal="true" aria-labelledby="reg-gdt-giochi-title">
  <div class="dialog" style="max-width:420px" onclick="event.stopPropagation()">
@@ -2025,7 +2036,6 @@
  </div>
 
  <!-- OVERLAY DETTAGLIO TAVOLO (registrazione) -->
- <div id="tavolo-detail-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiDettaglioTavolo()">
  <div class="dialog user-detail-dialog" onclick="event.stopPropagation()">
  <div class="card-head user-detail-head">
  <div class="card-head-icon">🧩</div>
@@ -2035,6 +2045,7 @@
  <div id="tavolo-detail-content" class="user-detail-content"></div>
  </div>
  </div>
+
 </div><!-- /wrap -->
 
 <footer class="site-footer">

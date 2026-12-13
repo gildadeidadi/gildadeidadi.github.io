@@ -2497,6 +2497,8 @@ function sedeApriEvento(evId, preferSessId) {
  `<span class="coorg-status ${statusCls}">${statusTxt}</span>`
  ].filter(Boolean).join('<span aria-hidden="true" style="opacity:.35">·</span>');
  }
+ _sedeRenderEventoInfo(ev);
+ sedeSwitchStep("evento", document.getElementById("sede-step-evento"));
  const sessioni = (ev.sessioni || []).slice();
  const prefer = preferSessId != null ? String(preferSessId) : "";
  let selIdx = 0;
@@ -2554,6 +2556,49 @@ function sedeSelezionaSess(evId, sessId, _sessNome, btn) {
  _sedeRenderTavoli(evId, sessId);
 }
 
+/** Passi del dettaglio evento co-organizzatore: evento, avventure e tavoli, partecipanti. */
+function sedeSwitchStep(passo, btn) {
+ const mappa = { evento: "sede-panel-evento", tavoli: "sede-panel-tavoli", part: "sede-panel-part" };
+ Object.values(mappa).forEach(id => document.getElementById(id)?.classList.add("hidden"));
+ document.getElementById(mappa[passo])?.classList.remove("hidden");
+ document.querySelectorAll(".coorg-steps .sess-subtab").forEach(b => b.classList.remove("active"));
+ (btn || document.getElementById("sede-step-" + (passo === "part" ? "part" : passo)))?.classList.add("active");
+}
+
+/** Passo 1: dati generali dell'evento (sola lettura per il co-organizzatore). */
+function _sedeRenderEventoInfo(ev) {
+ const el = document.getElementById("sede-evento-info");
+ if (!el) return;
+ if (!ev) { el.innerHTML = ""; return; }
+ const stato = ev.passato ? "Passato" : (ev.attivo ? "Attivo" : "Inattivo");
+ const sessioni = sortSessioniPerDataOra(ev.sessioni || []);
+ el.innerHTML = `
+ <div class="mappa-evento-card">
+ <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Stato</span><strong>${stato}</strong></div>
+ <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Data</span>${ev.data ? escapeHtml(formatDataItaliana(ev.data) || ev.data) : "—"}</div>
+ <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Luogo</span>${escapeHtml(ev.luogoNome || ev.luogo || "—")}</div>
+ <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Sessioni</span><span>${sessioni.length ? sessioni.map(s => escapeHtml((s.nome || s.sessioneId) + (s.orario ? " · " + s.orario : ""))).join(" &nbsp;•&nbsp; ") : "Nessuna sessione"}</span></div>
+ </div>`;
+}
+
+/** Passo 3: elenco piatto dei partecipanti della sessione selezionata, raggruppati per tavolo. */
+function _sedeRenderPartecipanti(ev, sess) {
+ const el = document.getElementById("sede-part-list");
+ if (!el) return;
+ const tavoli = Array.isArray(sess?.tavoli) ? sess.tavoli : [];
+ const righe = [];
+ tavoli.forEach(t => (Array.isArray(t.prenotazioni) ? t.prenotazioni : []).forEach(p => righe.push({ t, p })));
+ if (!righe.length) { el.innerHTML = `<div class="mev-empty"><span class="empty-icon">👥</span>Nessun partecipante in questa sessione.</div>`; return; }
+ el.innerHTML = righe.map(({ t, p }) => {
+ const numP = Math.max(1, parseInt(p.numPersone || 1, 10) || 1);
+ const fascia = labelsFasciaCsv ? (labelsFasciaCsv(p.fasciaEta) || "") : "";
+ return `<div class="sede-part-riga">
+ <div><strong>${escapeHtml(String(p.nome || "—").trim() || "—")}</strong>${numP > 1 ? ` <span class="presenza-meta">+${numP - 1}</span>` : ""}</div>
+ <div class="presenza-meta">${escapeHtml(t.gioco || t.id || "Tavolo")}${fascia ? " · " + escapeHtml(fascia) : ""}${p.email ? " · " + escapeHtml(p.email) : ""}</div>
+ </div>`;
+ }).join("");
+}
+
 function _sedeRenderSessSummary(sess) {
  const el = document.getElementById("sede-sess-summary");
  if (!el) return;
@@ -2591,6 +2636,7 @@ function _sedeRenderTavoli(evId, sessId) {
  _sedeSyncPrenotaBtn(ev);
  const sess = (ev.sessioni || []).find(s => String(s.sessioneId) === String(sessId));
  _sedeRenderSessSummary(sess);
+ _sedeRenderPartecipanti(ev, sess);
  const tavoli = Array.isArray(sess?.tavoli) ? sess.tavoli : [];
  const canMutate = !ev.passato && !!ev.attivo;
  if (!tavoli.length) {
@@ -4283,6 +4329,7 @@ function endActionOverlay() {
 }
 
 let _presenzeStatTimer = null;
+let _orgTabIniziale = false;
 /** Statistiche: pagine client aperte ora (conteggi per evento e sessione), aggiornate mentre la scheda è visibile. */
 function aggiornaPresenzeStat() {
  const panel = document.getElementById("presenze-stat-panel");
@@ -4330,17 +4377,26 @@ function aggiornaStatistiche() {
   .statLeggi(30);
 }
 
+/** Sottopagine di Statistiche: ogni voce mostra uno o più pannelli. */
+const ORG_STAT_GRUPPI = {
+ "t-mon": ["t-hc", "t-presenze", "t-log"],
+ "t-pren": ["t-pren"],
+ "t-mail": ["t-mail"],
+ "t-analisi": ["t-fasce", "t-stat"]
+};
+
 function switchTab(id, btn) {
  if (id === "t-eventi") id = "t-mappa";
+ const pannelli = ORG_STAT_GRUPPI[id] || [id];
  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
  document.querySelectorAll("#org-tabs .tab-btn").forEach(b => b.classList.remove("active"));
- document.getElementById(id)?.classList.add("active");
+ pannelli.forEach(pid => document.getElementById(pid)?.classList.add("active"));
  btn.classList.add("active");
  // sincronizza macro-tab organizzatore
  const macroBtns = document.querySelectorAll(".org-macro-btn");
  if (macroBtns.length) {
  let macro = null;
- if (id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-hc" || id === "t-mail" || id === "t-presenze" || id === "t-stat") macro = "macro-stats";
+ if (ORG_STAT_GRUPPI[id]) macro = "macro-stats";
  else if (id === "t-utenti") macro = "macro-utenti";
  else if (id === "t-mappa" || id === "t-eventi") macro = "macro-eventi";
  else if (id === "t-setup") macro = "macro-setup";
@@ -4351,8 +4407,7 @@ function switchTab(id, btn) {
  // mostra/nascondi blocco Statistiche (stats + sottotab)
  const statsPage = document.getElementById("org-stats-page");
  if (statsPage) {
- const onStats = id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-hc" || id === "t-mail" || id === "t-presenze" || id === "t-stat";
- statsPage.classList.toggle("hidden", !onStats);
+ statsPage.classList.toggle("hidden", !ORG_STAT_GRUPPI[id]);
  }
  const eventiPage = document.getElementById("org-eventi-page");
  if (eventiPage) eventiPage.classList.add("hidden");
@@ -4365,7 +4420,7 @@ function switchTab(id, btn) {
  if (mappaAttiviBtn) switchMappaSubtab("mappa-panel-attivi", mappaAttiviBtn);
  if (typeof _renderMappaActionPanel === "function") _renderMappaActionPanel();
  }
- if (id === "t-hc" || id === "t-mail" || id === "t-pren" || id === "t-fasce" || id === "t-log" || id === "t-setup") {
+ if (ORG_STAT_GRUPPI[id] || id === "t-setup") {
  ensureOrgStatsData();
  }
  if (id === "t-mappa" || id === "t-eventi") {
@@ -4373,8 +4428,8 @@ function switchTab(id, btn) {
  // Anagrafiche: badge "prima volta" sulla mappa tavoli (silenzioso)
  ensureOrgAnagraficheData({ silent: true });
  }
- if (id === "t-presenze") { aggiornaPresenzeStat(); clearInterval(_presenzeStatTimer); _presenzeStatTimer = setInterval(aggiornaPresenzeStat, 30000); }
- if (id === "t-stat") aggiornaStatistiche();
+ if (pannelli.includes("t-presenze")) { aggiornaPresenzeStat(); clearInterval(_presenzeStatTimer); _presenzeStatTimer = setInterval(aggiornaPresenzeStat, 30000); }
+ if (pannelli.includes("t-stat")) aggiornaStatistiche();
  if (id === "t-utenti") ensureOrgAnagraficheData();
 }
 
@@ -4409,11 +4464,11 @@ function switchOrgMacro(section, btn) {
  }
  const statsPage = document.getElementById("org-stats-page");
  const eventiPage = document.getElementById("org-eventi-page");
- let targetTab = "t-hc";
+ let targetTab = "t-mon";
  if (section === "macro-stats") {
  if (statsPage) statsPage.classList.remove("hidden");
  if (eventiPage) eventiPage.classList.add("hidden");
- targetTab = "t-hc";
+ targetTab = "t-mon";
  const tabBtn = document.querySelector(`.tab-btn[data-tab="${targetTab}"]`);
  if (tabBtn) switchTab(targetTab, tabBtn);
  } else if (section === "macro-utenti") {
@@ -4883,6 +4938,9 @@ function getFasce(el) {
 let regEvSelezionato = null;
 let regTipoMisto = "";
 let regGdtNumPersone = 1;
+/** Esperienza di gioco per sistema GDR selezionato: { "<sistema>": "Principiante" }. */
+let regEspUltima = "";
+const ESP_OPZIONI = ["Poca/nessuna", "Principiante", "Media", "Elevata"];
 let regGdtLiberi = 0;
 /** false finché getTavoliPerSessione non risponde (evita flash "limite raggiunto" con liberi=0). */
 let regGdtCapienzaPronta = false;
@@ -4932,12 +4990,14 @@ function _regLabelTipoSessionePill(sess) {
  return "Prenotazioni Tavoli";
 }
 
-/** Titolo sopra i pulsanti delle sessioni: "la data" se le sessioni cadono in giorni diversi, altrimenti "l'area". */
-function _aggiornaTitoloSelezioneSessione() {
- const sessioni = (regEvSelezionato && regEvSelezionato.sessioni) || [];
- const giorni = new Set(sessioni.map(s => s.dataIso || s.data).filter(Boolean));
- const testo = giorni.size > 1 ? "🧭 Seleziona la data" : "🧭 Seleziona l'area";
- document.querySelectorAll("[data-titolo-area]").forEach(el => { el.textContent = testo; });
+/** Sessione già passata: non prenotabile in UI (il server la rifiuta comunque). */
+function _sessioneGiaPassata(s) {
+ return !!(s && isDataPassata(s.dataIso || s.data));
+}
+
+/** Prima sessione prenotabile (se tutte sono passate, la prima in ordine). */
+function _primaSessioneDisponibile(sessioni) {
+ return (sessioni || []).find(s => !_sessioneGiaPassata(s)) || (sessioni || [])[0];
 }
 
 function _regHtmlSessionePill(s, active) {
@@ -4945,7 +5005,8 @@ function _regHtmlSessionePill(s, active) {
  const dS = labelDataSessione(s, regEvSelezionato);
  const meta = [dS, s.orario].filter(Boolean).join(" · ");
  const ora = meta ? ` <span style="opacity:.8">| 🕑 ${escapeHtml(meta)}</span>` : "";
- return `<button class="mappa-sess-btn${active ? " active" : ""}"
+ const passata = _sessioneGiaPassata(s);
+ return `<button class="mappa-sess-btn${active && !passata ? " active" : ""}"${passata ? ' disabled title="Sessione già passata"' : ""}
  onclick="regSelezionaSessioneWizard('${String(s.sessioneId || "").replace(/'/g, "\\'")}',this)">
  🧭 ${escapeHtml(nome)}${ora}
  </button>`;
@@ -4965,8 +5026,10 @@ function regApplicaSessioneWizard(sessId, btn) {
  const s = regEvSelezionato?.sessioni?.find(x => x.sessioneId === sessId) || { sessioneId: sessId };
  regSessSelezionata = s;
  _ripristinaSelezioneSessione(sessId);
- regGdtNumPersone = 1;
- regGdtFasciaEta = "";
+ const gdtSalvato = regSelezioniPerSessione[String(sessId || "").trim()]?.gdt;
+ regGdtNumPersone = gdtSalvato?.num || 1;
+ regGdtFasciaEta = gdtSalvato?.fasciaEta || "";
+ _renderRiepilogoGlobale();
  const selSess = document.getElementById("r-sessione");
  if (selSess) selSess.innerHTML = `<option value="${sessId}" selected></option>`;
  logRegForm("sessione_scelta", s?.nome || sessId, {
@@ -4977,9 +5040,12 @@ function regApplicaSessioneWizard(sessId, btn) {
  misto: eventoSessioniMiste(regEvSelezionato)
  });
  regApplyWizardModeForEvento(regEvSelezionato, s);
+ // Cambio sessione/area dal passo 3: resta sul passo 3. Dal passo dati si passa al 3.
+ if (document.getElementById("reg-s2")?.classList.contains("hidden")) {
  hide("reg-s2");
  show("reg-s3");
  regPrecompilaDatiUtente();
+ }
  if (sessioneSenzaTavoli(s)) {
  regGdtCaricaCapienza(regEvSelezionato.eventId, sessId);
  } else {
@@ -5010,14 +5076,13 @@ function regGdtSessioneIllimitata(sess) {
 }
 
 function regApplyWizardModeForEvento(ev, sessOpt) {
- const sess = sessOpt || regSessSelezionata || (ev && ev.sessioni && ev.sessioni[0]) || null;
+ const sess = sessOpt || regSessSelezionata || (ev && ev.sessioni && _primaSessioneDisponibile(ev.sessioni)) || null;
  const isIngresso = sessioneSenzaTavoli(sess);
- document.querySelectorAll(".rs-gdr-only").forEach(el => el.classList.toggle("hidden", isIngresso || !ev));
- document.querySelectorAll(".rs-unknown").forEach(el => el.classList.toggle("hidden", !!ev));
+ document.querySelectorAll(".rs-gdr-only").forEach(el => el.classList.toggle("hidden", !ev));
  const lbl2 = document.getElementById("rs-2-lbl");
  if (lbl2) {
-  const ico = isIngresso ? "🎲" : "📝";
-  const word = isIngresso ? "Informazioni" : "Dati";
+  const ico = "📝";
+  const word = "Dati";
   lbl2.classList.add("rs-lbl-stack");
   lbl2.replaceChildren();
   const s1 = document.createElement("span");
@@ -5026,13 +5091,14 @@ function regApplyWizardModeForEvento(ev, sessOpt) {
   s2.textContent = word;
   lbl2.append(s1, s2);
  }
+ // GDT: niente tavoli, il passo successivo è la scelta dei posti.
+ const btnDati = document.getElementById("reg-s3-next");
+ if (btnDati) btnDati.textContent = "Continua alla scelta posti →";
+ if (isIngresso) document.getElementById("reg-s2-hint")?.classList.add("hidden"); // hint dei tavoli non vale per GDT
  const title = document.getElementById("reg-s3-title");
- if (title) title.textContent = (isIngresso ? "🎲 Invia informazioni" : "📝 I tuoi dati") + (ev && ev.nome ? " · " + ev.nome : "");
+ if (title) title.textContent = "I tuoi dati";
  const desc = document.getElementById("reg-s3-desc");
- if (desc) {
- desc.textContent = isIngresso ? "" : "Inserisci i dati del prenotante, poi prosegui alla scelta dei tavoli.";
- desc.classList.toggle("hidden", isIngresso);
- }
+ if (desc) desc.classList.add("hidden");
  const gdtBlock = document.getElementById("reg-gdt-block");
  if (gdtBlock) gdtBlock.classList.toggle("hidden", !isIngresso);
  const note = document.getElementById("reg-dati-gdt-note");
@@ -5043,8 +5109,19 @@ function regApplyWizardModeForEvento(ev, sessOpt) {
  if (lblEmail) lblEmail.textContent = "Email *";
  const btnNext = document.getElementById("reg-s3-next");
  const btnGdt = document.getElementById("reg-gdt-submit");
- if (btnNext) btnNext.classList.toggle("hidden", isIngresso);
+ // Dati: stesso passo per GDR e GDT. "Continua" resta sempre; l'invio GDT è nel passo 3.
+ if (btnNext) btnNext.classList.remove("hidden");
  if (btnGdt) btnGdt.classList.toggle("hidden", !isIngresso);
+ const s2Next = document.getElementById("reg-s2-next");
+ if (s2Next) s2Next.classList.toggle("hidden", isIngresso);
+ // Passo 3 per area GDT: niente griglia tavoli né lista d'attesa, solo persone/fasce/giochi.
+ document.getElementById("reg-tav-grid")?.classList.toggle("hidden", isIngresso);
+ if (isIngresso) document.getElementById("reg-attesa-overlay")?.classList.add("hidden");
+ document.querySelector("#reg-s2 .reg-step-desc")?.classList.toggle("hidden", isIngresso);
+ document.getElementById("reg-s4-desc")?.classList.toggle("hidden", isIngresso);
+ document.getElementById("reg-s4-gdt-note")?.classList.toggle("hidden", !isIngresso);
+ document.getElementById("reg-owner-wrap")?.classList.toggle("hidden", isIngresso);
+ document.getElementById("reg-partecipanti-wrap")?.classList.toggle("hidden", isIngresso);
  const sessWrap = document.getElementById("reg-gdt-sess-wrap");
  if (sessWrap && regTipoMisto) {
  const wantGdt = regTipoMisto === "gdt";
@@ -5074,6 +5151,7 @@ function regGdtCambiaQty(delta) {
  const el = document.getElementById("reg-gdt-num-val");
  if (el) el.textContent = String(regGdtNumPersone);
  regGdtAggiornaCapienzaUI();
+ _aggiornaRiepilogoGlobale();
 }
 
 /** Abilita/disabilita controlli GDT finché non arriva lo stato posti. */
@@ -5145,6 +5223,27 @@ function chiudiRegGdtGiochiPopup() {
  hide("reg-gdt-giochi-overlay");
 }
 
+/** Barra e testo posti come sulle card GDR (stessi colori e soglie). */
+function regGdtRenderBarraPosti(sess, illimitata) {
+ const fill = document.getElementById("reg-gdt-bar-fill");
+ const txt = document.getElementById("reg-gdt-posti-txt");
+ if (!fill || !txt) return;
+ if (illimitata) {
+ fill.style.width = "0%";
+ txt.textContent = "🟢 Posti illimitati";
+ return;
+ }
+ const max = parseInt(sess?.maxPosti || 0, 10) || 0;
+ const lib = Math.max(0, Math.min(max, regGdtLiberi));
+ const occ = max - lib;
+ const pct = max > 0 ? Math.round(occ / max * 100) : 0;
+ const pieno = lib <= 0;
+ fill.style.width = pct + "%";
+ fill.style.background = pieno ? "#c62828" : pct >= 70 ? "#e65100" : "#2e7d32";
+ txt.className = pieno ? "rtc-posti-zero" : lib <= 2 ? "rtc-posti-few" : "rtc-posti-ok";
+ txt.textContent = pieno ? "🔴 Pieno" : lib === 1 ? "🟠 1 posto libero" : `🟢 ${lib} liberi`;
+}
+
 function regGdtAggiornaCapienzaUI() {
  const capEl = document.getElementById("reg-gdt-capienza");
  const warnEl = document.getElementById("reg-gdt-limite-warn");
@@ -5156,6 +5255,8 @@ function regGdtAggiornaCapienzaUI() {
  capEl.innerHTML = sessBits
  ? `⏳ Caricamento posti disponibili… · ${sessBits}`
  : "⏳ Caricamento posti disponibili…";
+ const txtEl = document.getElementById("reg-gdt-posti-txt");
+ if (txtEl) txtEl.textContent = "⏳ Caricamento…";
  if (warnEl) {
  warnEl.innerHTML = "";
  warnEl.classList.add("hidden");
@@ -5187,8 +5288,9 @@ function regGdtAggiornaCapienzaUI() {
  }
  }
  regGdtRenderGiochiDisponibili(sess);
+ regGdtRenderBarraPosti(sess, illimitata);
  const btn = document.getElementById("reg-gdt-submit");
- if (btn) btn.textContent = inAttesa ? "Entra in lista d'attesa →" : "Invia Informazioni →";
+ if (btn) btn.textContent = "Continua ai partecipanti →";
  regGdtSetControlliAbilitati(true);
 }
 
@@ -5222,6 +5324,7 @@ function regGdtRenderFasce() {
  cb.checked = !cb.checked;
  lbl.classList.toggle("on", cb.checked);
  regGdtFasciaEta = getFasce(chips);
+ _aggiornaRiepilogoGlobale();
  document.getElementById("reg-gdt-fasce-req")?.classList.toggle("visible", !String(regGdtFasciaEta || "").trim());
  });
  chips.appendChild(lbl);
@@ -5256,6 +5359,50 @@ function regGdtCaricaCapienza(evId, sessId) {
  regGdtAggiornaCapienzaUI();
  })
  .getTavoliPerSessione(evId, sessId);
+}
+
+/** Esito: box con codice, evento e tavolo, più il link personale da copiare (stile Stitch). */
+function _mostraCodiceOk(res, tavoloTxt) {
+ const okBox = document.getElementById("reg-ok");
+ if (okBox) okBox.classList.toggle("is-attesa", !!(res && res.listaAttesa));
+ const ev = regEvSelezionato;
+ const gruppi = typeof _sessioniDaInviare === "function" ? _sessioniDaInviare() : [];
+ const sess = gruppi.length > 1 ? null : (gruppi[0]?.meta || regSessSelezionata);
+ const dataOra = sess ? [labelDataSessione(sess, ev), sess.orario].filter(Boolean).join(" · ") : "";
+ const quando = sess ? (sess.nome || "") + (dataOra ? (sess.nome ? " (" + dataOra + ")" : dataOra) : "") : "";
+ const evTxt = [ev?.nome, quando].filter(Boolean).join(" · ");
+ if (!tavoloTxt) {
+ const nome = String(document.getElementById("r-nome")?.value || "").trim();
+ const entries = gruppi.length ? gruppi.reduce((a, g) => a.concat(g.entries), []) : Object.values(regTavoliSelezionati || {});
+ tavoloTxt = regAttesaSelezionata ? "Lista d'attesa"
+ : entries.map(t => `${t.gioco} · ${t.num} post${t.num === 1 ? "o" : "i"}`).join(", ") + (entries.length === 1 && entries[0].num === 1 && nome ? ` (${nome})` : "");
+ }
+ const righe = [];
+ if (res && res.codicePrenotazione) righe.push(`<div class="reg-ok-riga reg-ok-riga-codice"><span>Codice prenotazione</span><strong>${escapeHtml(String(res.codicePrenotazione))}</strong></div>`);
+ if (evTxt) righe.push(`<div class="reg-ok-riga"><span>Evento</span><b>${escapeHtml(evTxt)}</b></div>`);
+ if (tavoloTxt) righe.push(`<div class="reg-ok-riga"><span>${res && res.listaAttesa ? "Stato" : "Tavolo assegnato"}</span><b>${escapeHtml(tavoloTxt)}</b></div>`);
+ const box = document.getElementById("reg-ok-codice");
+ if (box) { box.innerHTML = righe.join(""); box.classList.toggle("hidden", !righe.length); }
+ const copia = document.getElementById("reg-ok-copia");
+ const link = res && res.uuid ? _buildPublicUtenteUrl(res.uuid) : "";
+ if (copia) { copia.dataset.link = link; copia.classList.toggle("hidden", !link); }
+}
+
+function _messaggioOkEmail(email) {
+ const t = document.querySelector("#reg-ok h2");
+ const p = document.getElementById("reg-ok-msg");
+ if (t) t.textContent = "Prenotazione confermata!";
+ if (p) p.innerHTML = email
+ ? `Abbiamo registrato il tuo posto e inviato il riepilogo via email a <strong>${escapeHtml(email)}</strong>.<br>Conserva il link personale per gestire o modificare la prenotazione.`
+ : `Abbiamo registrato il tuo posto.<br>Conserva il link personale per gestire o modificare la prenotazione.`;
+}
+
+function regOkCopiaLink(btn) {
+ const link = btn?.dataset.link || "";
+ if (!link) return;
+ const fatto = () => showNotifyPopup("Link copiato.", "ok");
+ if (navigator.clipboard?.writeText) navigator.clipboard.writeText(link).then(fatto, () => window.prompt("Copia il link:", link));
+ else window.prompt("Copia il link:", link);
 }
 
 function inviaRegGdt() {
@@ -5337,12 +5484,12 @@ function inviaRegGdt() {
  if (isAttesa) {
  okP.innerHTML = `Abbiamo raggiunto il <strong>limite dei posti</strong>. Ti abbiamo messo in lista d'attesa<br>e ti avviseremo via <strong>email</strong> se se ne liberano.`;
  } else if (email) {
- okP.innerHTML = `Grazie! Ti arriva un'<strong>email</strong> con il riepilogo<br>e un link personale per gestire i tuoi dati.`;
+ _messaggioOkEmail(email);
  } else {
  okP.innerHTML = `Grazie! Abbiamo registrato <strong>${num} post${num === 1 ? "o" : "i"}</strong> per questa serata.<br>Non hai lasciato un'email: i dati restano anonimi.`;
  }
  }
- _presenzaSegnaEsito("confermata"); show("reg-ok");
+ _mostraCodiceOk(res, isAttesa ? "Lista d'attesa" : `Gioco libero · ${num} post${num === 1 ? "o" : "i"}`); _presenzaSegnaEsito("confermata"); show("reg-ok");
  show("reg-recupera-link");
  return;
  }
@@ -5364,12 +5511,12 @@ function inviaRegGdt() {
  } else {
  if (okTitle) okTitle.textContent = "Iscrizione confermata";
  if (okP) {
- if (email) okP.innerHTML = `Grazie! Ti arriva un'<strong>email</strong> con il riepilogo<br>e un link personale per gestire i tuoi dati.`;
+ if (email) _messaggioOkEmail(email);
  else okP.innerHTML = `Grazie! Abbiamo registrato <strong>${num} post${num === 1 ? "o" : "i"}</strong> per questa serata.<br>Non hai lasciato un'email: i dati restano anonimi.`;
  }
  showNotifyPopup("Iscrizione confermata.", "ok");
  }
- _presenzaSegnaEsito("confermata"); show("reg-ok");
+ _mostraCodiceOk(res, inAttesa ? "Lista d'attesa" : `Gioco libero · ${num} post${num === 1 ? "o" : "i"}`); _presenzaSegnaEsito("confermata"); show("reg-ok");
  show("reg-recupera-link");
  })
  .registraPrenotazioneMulti(Object.assign({}, payloadReg, { _build: APP_CONFIG.buildId }));
@@ -5382,7 +5529,7 @@ let regAttesaSelezionata = false;
 let regAttesaNumPersone = 1;
 let regAttesaFasciaEta = "";
 let regAttesaPreferenze = [];
-let regPartecipanti = [];
+let regPartTavolo = {};
 let regPrenotantePartecipa = true;
 
 function _regFormCtxEmailNome() {
@@ -5427,72 +5574,118 @@ function _postiTotaliRegCorrenti() {
  return Math.max(1, entries.reduce((s, t) => s + (parseInt(t?.num || 1, 10) || 1), 0));
 }
 
-function _maxAltriPartecipantiReg() {
- if (!PARTECIPANTI_MULTI_ENABLED) return 0;
- const ownerSlots = regPrenotantePartecipa ? 1 : 0;
- if (regAttesaSelezionata) return Math.max(0, regAttesaNumPersone - ownerSlots);
- const entries = Object.values(regTavoliSelezionati || {});
- if (!entries.length) return 0;
- // Un record per tavolo: slot partecipanti = posti_tavolo − (1 se prenotante partecipa)
- return entries.reduce((s, t) => s + Math.max(0, (parseInt(t?.num || 1, 10) || 1) - ownerSlots), 0);
+/** Gruppi del passo 4: un gruppo per tavolo prenotato (o uno per la lista d'attesa). */
+function _gruppiPartecipanti() {
+ if (regAttesaSelezionata) return [{ key: "attesa", gioco: "Lista d'attesa", num: regAttesaNumPersone, fasciaEta: regAttesaFasciaEta }];
+ return Object.values(regTavoliSelezionati).map(t => ({
+  key: String(t.id || ""), gioco: t.gioco || "Tavolo", num: parseInt(t.num || 1, 10) || 1, fasciaEta: t.fasciaEta || ""
+ }));
+}
+
+/** Allinea le righe di ogni tavolo ai posti: altri = posti − (1 se il prenotante partecipa). */
+function _syncPartTavolo() {
+ const next = {};
+ _gruppiPartecipanti().forEach(g => {
+  const slots = Math.max(0, g.num - (regPrenotantePartecipa ? 1 : 0));
+  const old = regPartTavolo[g.key];
+  const altri = (old?.altri || []).slice(0, slots);
+  while (altri.length < slots) altri.push({ nome: "", email: "", fasciaEta: "", esperienzaGioco: "" });
+  next[g.key] = { altri, owner: { esperienzaGioco: old?.owner?.esperienzaGioco || regEspUltima || "" } };
+ });
+ regPartTavolo = next;
+}
+
+/** Fascia già indicata per la stessa email in un altro posto della prenotazione. */
+function _fasciaDaEmail(email, keyEsclusa, idxEscluso) {
+ const em = String(email || "").trim().toLowerCase();
+ if (em.indexOf("@") < 1) return "";
+ for (const k of Object.keys(regPartTavolo)) {
+  const righe = regPartTavolo[k].altri || [];
+  for (let i = 0; i < righe.length; i++) {
+   if (k === keyEsclusa && i === idxEscluso) continue;
+   if (righe[i].fasciaEta && String(righe[i].email || "").trim().toLowerCase() === em) return righe[i].fasciaEta;
+  }
+ }
+ return "";
+}
+
+function _htmlFasciaSelect(key, i, cur) {
+ const id = fasciaId(cur);
+ const opts = [`<option value="">Fascia d'età…</option>`].concat(FASCE_ETA.map(f =>
+  `<option value="${escapeHtml(f.id)}"${f.id === id ? " selected" : ""}>${escapeHtml(f.label)}</option>`
+ )).join("");
+ return `<select data-k="${escapeHtml(key)}" data-i="${i}" data-f="fasciaEta" onchange="regPartSetDa(this)">${opts}</select>`;
+}
+
+function _htmlEspChips(key, i, cur) {
+ const nome = `part-esp-${escapeHtml(key)}-${i}`;
+ const chips = ESP_OPZIONI.map(o =>
+  `<label class="esp-chip"><input type="radio" name="${nome}" value="${escapeHtml(o)}" data-k="${escapeHtml(key)}" data-i="${i}" data-f="esperienzaGioco" onchange="regPartSetDa(this)"${cur === o ? " checked" : ""}><span>${escapeHtml(o)}</span></label>`
+ ).join("");
+ return `<div class="esp-chips">${chips}</div>`;
+}
+
+function _htmlRigaOwnerPart(g, owner, nomeOwner, emailOwner) {
+ const fascia = FASCE_ETA.find(f => f.id === fasciaId(g.fasciaEta));
+ return `<div class="part-riga part-riga-owner">
+ <div class="part-owner-info"><strong>${escapeHtml(nomeOwner || "Tu")}</strong>${emailOwner ? ` <span class="hint">· ${escapeHtml(emailOwner)}</span>` : ""}${fascia ? ` <span class="hint">· fascia ${escapeHtml(fascia.label)}</span>` : ""}</div>
+ ${_htmlEspChips(g.key, "owner", owner.esperienzaGioco)}
+ </div>`;
+}
+
+function _htmlRigaPart(g, i, p, amici, mostraRubrica) {
+ const k = escapeHtml(g.key);
+ const rubrica = mostraRubrica ? `<div class="part-rubrica">
+ <select>
+ <option value="">Dalla rubrica…</option>
+ ${amici.map(a => {
+  const fid = escapeHtml(String(a?.friendId || ""));
+  const nm = String(a?.nome || "").trim();
+  const em = String(a?.email || "").trim();
+  return `<option value="${fid}">${escapeHtml(`${nm || em}${em ? " — " + em : ""}`)}</option>`;
+ }).join("")}
+ </select>
+ <button type="button" class="btn btn-o btn-sm" data-k="${k}" data-i="${i}" onclick="compilaPartecipanteDaAmicoReg(this)">Compila</button>
+ </div>` : "";
+ return `<div class="part-riga">
+ ${rubrica}
+ <div class="part-campi">
+ <input type="text" placeholder="Nome o nickname" autocomplete="off" value="${escapeHtml(p.nome || "")}" data-k="${k}" data-i="${i}" data-f="nome" oninput="regPartSetDa(this)">
+ <input type="email" placeholder="Email (facoltativa)" autocomplete="email" value="${escapeHtml(p.email || "")}" data-k="${k}" data-i="${i}" data-f="email" onchange="regPartSetDa(this)">
+ ${_htmlFasciaSelect(g.key, i, p.fasciaEta)}
+ </div>
+ ${_htmlEspChips(g.key, i, p.esperienzaGioco)}
+ </div>`;
 }
 
 function renderPartecipantiReg() {
  const wrap = document.getElementById("reg-partecipanti-wrap");
  const list = document.getElementById("reg-partecipanti-list");
  const count = document.getElementById("reg-partecipanti-count");
+ const hint = document.getElementById("reg-partecipanti-hint");
+ if (!wrap || !list) return;
+ const gruppi = _gruppiPartecipanti();
+ wrap.classList.toggle("hidden", !gruppi.length);
+ if (!gruppi.length) { list.innerHTML = ""; if (count) count.textContent = ""; return; }
+ _syncPartTavolo();
  const amici = Array.isArray(datiUtente?.amicizie) ? datiUtente.amicizie : [];
  const mostraRubrica = !!(UUID && amici.length);
- const max = _maxAltriPartecipantiReg();
- const hint = document.getElementById("reg-partecipanti-hint");
- if (!wrap || !list || !count) return;
- wrap.classList.toggle("hidden", max <= 0);
+ const nomeOwner = String(document.getElementById("r-nome")?.value || "").trim();
+ const emailOwner = String(document.getElementById("r-email")?.value || "").trim();
  if (hint) {
- hint.innerHTML = regPrenotantePartecipa
- ? `Nome o nickname per ogni co-prenotante (in ordine: prima i posti del primo tavolo, poi del secondo, e così via).<br>Se inserisci anche l'email riceveranno l'invito e potranno gestire insieme a te la prenotazione.`
- : `Hai indicato che non partecipi: inserisci i nomi dei partecipanti effettivi (es. tuo figlio).<br>Se inserisci anche l'email riceveranno l'invito e potranno gestire insieme a te la prenotazione.`;
+  hint.innerHTML = regPrenotantePartecipa
+   ? `Per ogni tavolo indica fascia d'età ed esperienza di gioco tua e di ciascun partecipante.<br>L'email è facoltativa: serve solo per inviare l'invito.`
+   : `Hai indicato che non partecipi: per ogni posto indica nome o nickname, fascia d'età ed esperienza di gioco.<br>L'email è facoltativa: serve solo per inviare l'invito.`;
  }
- if (max <= 0) {
- regPartecipanti = [];
- return;
- }
-
- if (regPartecipanti.length > max) regPartecipanti = regPartecipanti.slice(0, max);
- while (regPartecipanti.length < max) regPartecipanti.push({ nome: "", email: "", emailEnabled: false });
- list.innerHTML = "";
- regPartecipanti.forEach((p, idx) => {
- const emailEnabled = !!p?.emailEnabled;
- const friendOptions = amici.map(a => {
- const fid = escapeHtml(String(a?.friendId || ""));
- const nm = String(a?.nome || "").trim();
- const em = String(a?.email || "").trim();
- const label = escapeHtml(`${nm || em}${em ? " — " + em : ""}`);
- return `<option value="${fid}">${label}</option>`;
+ let totAltri = 0;
+ list.innerHTML = gruppi.map(g => {
+  const st = regPartTavolo[g.key];
+  totAltri += st.altri.length;
+  const owner = regPrenotantePartecipa ? _htmlRigaOwnerPart(g, st.owner, nomeOwner, emailOwner) : "";
+  const righe = st.altri.map((p, i) => _htmlRigaPart(g, i, p, amici, mostraRubrica)).join("");
+  return `<div class="part-tavolo"><div class="part-tavolo-hdr">🎲 ${escapeHtml(g.gioco)} · ${g.num} ${g.num === 1 ? "posto" : "posti"}</div>${owner}${righe}</div>`;
  }).join("");
- const row = document.createElement("div");
- row.style.display = "flex";
- row.style.flexDirection = "column";
- row.style.gap = "8px";
- row.innerHTML = `
- ${mostraRubrica ? `
- <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
- <select id="reg-part-friend-${idx}" style="flex:1;min-width:220px">
- <option value="">Seleziona amico dalla rubrica</option>
- ${friendOptions}
- </select>
- <button type="button" class="btn btn-o btn-sm" onclick="compilaPartecipanteDaAmicoReg(${idx})">Compila da rubrica</button>
- </div>` : ""}
- <div style="display:grid;grid-template-columns:${emailEnabled ? "1.15fr 1fr auto" : "1fr auto"};gap:8px">
- <input type="text" placeholder="Nome o nickname partecipante ${idx + 1}" autocomplete="nickname" value="${escapeHtml(p?.nome || "")}" oninput="regPartecipanti[${idx}].nome=this.value">
- ${emailEnabled
- ? `<input type="email" placeholder="nome.cognome@email.it" autocomplete="email" value="${escapeHtml(p?.email || "")}" oninput="regPartecipanti[${idx}].email=this.value">`
- : ""}
- <button type="button" class="btn btn-o btn-sm" title="${emailEnabled ? "Rimuovi email" : "Aggiungi email"}" onclick="toggleEmailPartecipanteReg(${idx})">${emailEnabled ? "✉️" : "➕✉️"}</button>
- </div>
- `;
- list.appendChild(row);
- });
- count.textContent = `${regPartecipanti.length}/${max} ${regPrenotantePartecipa ? "co-prenotanti" : "partecipanti"}`;
+ if (count) count.textContent = `${totAltri} ${regPrenotantePartecipa ? "altri partecipanti" : "partecipanti"} da indicare`;
 }
 
 function regTogglePrenotantePartecipa() {
@@ -5503,39 +5696,57 @@ function regTogglePrenotantePartecipa() {
  renderRegRiepilogo();
 }
 
-function aggiungiPartecipanteReg() {
- // Non usato nella UI: i campi vengono creati automaticamente in base ai posti selezionati.
- const max = _maxAltriPartecipantiReg();
- if (regPartecipanti.length >= max) return;
- regPartecipanti.push({ nome: "", email: "", emailEnabled: false });
- renderPartecipantiReg();
+/** Salva un campo del passo 4 (nome, email, fascia, esperienza) dal suo input. */
+function regPartSetDa(el) {
+ const key = String(el.dataset.k || "");
+ const f = el.dataset.f;
+ const st = regPartTavolo[key];
+ if (!st || !f) return;
+ if (el.dataset.i === "owner") { st.owner[f] = el.value; return; }
+ const idx = parseInt(el.dataset.i, 10);
+ const riga = st.altri[idx];
+ if (!riga) return;
+ riga[f] = f === "email" ? String(el.value || "").trim().toLowerCase() : el.value;
+ if (f === "email") {
+  const trovata = _fasciaDaEmail(riga.email, key, idx);
+  if (trovata && !riga.fasciaEta) { riga.fasciaEta = trovata; renderPartecipantiReg(); }
+ }
 }
 
-function rimuoviPartecipanteReg(idx) {
- regPartecipanti.splice(idx, 1);
- renderPartecipantiReg();
-}
-
-function toggleEmailPartecipanteReg(idx) {
- if (!regPartecipanti[idx]) return;
- const enabled = !regPartecipanti[idx].emailEnabled;
- regPartecipanti[idx].emailEnabled = enabled;
- if (!enabled) regPartecipanti[idx].email = "";
- renderPartecipantiReg();
-}
-
-function compilaPartecipanteDaAmicoReg(idx) {
- if (!regPartecipanti[idx]) return;
- const sel = document.getElementById("reg-part-friend-" + idx);
- const friendId = String(sel?.value || "").trim();
- if (!friendId) return;
- const amici = Array.isArray(datiUtente?.amicizie) ? datiUtente.amicizie : [];
- const amico = amici.find(a => String(a?.friendId || "").trim() === friendId);
+/** Compila nome, email e fascia (se nota) da un amico della rubrica. */
+function compilaPartecipanteDaAmicoReg(btn) {
+ const key = String(btn.dataset.k || "");
+ const idx = parseInt(btn.dataset.i, 10);
+ const riga = regPartTavolo[key]?.altri?.[idx];
+ const friendId = String(btn.parentElement?.querySelector("select")?.value || "").trim();
+ if (!riga || !friendId) return;
+ const amico = (Array.isArray(datiUtente?.amicizie) ? datiUtente.amicizie : []).find(a => String(a?.friendId || "").trim() === friendId);
  if (!amico) return;
- regPartecipanti[idx].nome = String(amico.nome || "").trim();
- regPartecipanti[idx].email = String(amico.email || "").trim();
- regPartecipanti[idx].emailEnabled = !!regPartecipanti[idx].email;
+ riga.nome = String(amico.nome || "").trim();
+ riga.email = String(amico.email || "").trim().toLowerCase();
+ riga.fasciaEta = riga.fasciaEta || _fasciaDaEmail(riga.email, key, idx);
  renderPartecipantiReg();
+}
+
+/** Primo errore del passo 4 (posto incompleto), oppure stringa vuota. */
+function _validaPartecipantiReg() {
+ for (const g of _gruppiPartecipanti()) {
+  const st = regPartTavolo[g.key];
+  if (!st) continue;
+  if (regPrenotantePartecipa && !ESP_OPZIONI.includes(st.owner.esperienzaGioco)) {
+   return `⚠️ Indica la tua esperienza di gioco per "${g.gioco}".`;
+  }
+  for (let i = 0; i < st.altri.length; i++) {
+   const p = st.altri[i];
+   const n = i + 1;
+   if (!String(p.nome || "").trim()) return `⚠️ Inserisci nome o nickname del partecipante ${n} per "${g.gioco}".`;
+   if (!etichettaPartecipanteRegOk(p.nome)) return `⚠️ Nome o nickname non valido per il partecipante ${n} (max 120 caratteri).`;
+   if (!p.fasciaEta) return `⚠️ Seleziona la fascia d'età del partecipante ${n} per "${g.gioco}".`;
+   if (!ESP_OPZIONI.includes(p.esperienzaGioco)) return `⚠️ Indica l'esperienza di gioco del partecipante ${n} per "${g.gioco}".`;
+   if (p.email && p.email.indexOf("@") < 1) return `⚠️ Email non valida per il partecipante ${n} per "${g.gioco}".`;
+  }
+ }
+ return "";
 }
 
 /** Etichetta co-prenotante: nome, nickname o label (non vuota). */
@@ -5805,7 +6016,7 @@ function renderRegEventi() {
  const ctaText = linkEsterno
  ? `<span>Prenota in fiera <span style="font-size:14px">→</span></span>`
  : (inApertura
- ? `<span style="color:var(--ash);font-style:italic">Prenotazioni in apertura</span>`
+ ? `<span class="rec-soon-pill">Non ancora aperto</span>`
  : `<span>Prenota <span style="font-size:14px">→</span></span>`);
  const cardKey = linkEsterno
  ? ` tabindex="0" role="link" onkeydown="if(event.key==='Enter'){event.preventDefault();chiediUscitaPortale(this.getAttribute('data-portale'))}"`
@@ -5819,8 +6030,9 @@ function renderRegEventi() {
  <div class="reg-ev-card${inApertura ? " disabled" : ""}${locUrl ? " has-locandina" : ""}${nSess > 3 ? " many-sess" : ""}"${cardOnclick}${cardKey} style="animation-delay:${Math.min(i, 6)*.04}s">
  ${locHtml}
  <div class="rec-body">
- <div class="rec-nome">${ev.nome}</div>
+ <div class="rec-nome">${ev.nome}${inApertura ? ` <span class="rec-soon-tag">Prossimamente</span>` : ""}</div>
  ${regHtmlTipiTavolo(ev.tipiTavolo)}
+ ${inApertura ? `<div class="rec-soon-strip">🔒 Questo evento non è tra quelli aperti</div>` : ""}
  <div class="rec-info">
  ${dataEvLbl ? `<div class="rec-info-row">📅 <span>${escapeHtml(dataEvLbl)}</span></div>` : ""}
  ${ev.luogo ? `<div class="rec-info-row">📍 <span>${formatLuogoConACapo(ev.luogo)}</span></div>` : ""}
@@ -6270,10 +6482,13 @@ function regSelezionaEvento(evId) {
    : "Scegli uno o più tavoli in ordine di preferenza: proveremo ad assegnarti il primo disponibile. Se non ci sono posti, entrerai in lista d'attesa con le preferenze indicate.";
  }
 
+ // Evento misto: prima si sceglie GDR o GDT (regScegliTipoMisto), poi si va ai dati.
  if (misto) {
  regTipoMisto = "";
- regMostraSceltaMisto();
  logRegForm("evento_scelto", regEvSelezionato.nome, { eventId: evId, misto: true });
+ hide("reg-s1-lista"); hide("reg-s3-dati"); hide("reg-s3-actions"); hide("reg-s2"); hide("reg-s3"); hide("reg-s4");
+ show("reg-misto-scelta"); show("reg-s1");
+ setRegStep(1);
  return;
  }
 
@@ -6284,7 +6499,7 @@ function regSelezionaEvento(evId) {
  const cambiaTipo = document.getElementById("reg-misto-cambia");
  if (cambiaTipo) cambiaTipo.classList.add("hidden");
 
- const primaS = sessioni[0] || { sessioneId: "", nome: "" };
+ const primaS = _primaSessioneDisponibile(sessioni) || { sessioneId: "", nome: "" };
  regSessSelezionata = primaS;
  const isIngresso = sessioneSenzaTavoli(primaS);
 
@@ -6298,21 +6513,21 @@ function regSelezionaEvento(evId) {
  });
 
  // Solo ingresso multi: pill sullo step dati. Solo tavoli multi: pill sullo step tavoli.
- if (isIngresso && sessioni.length > 1) {
+ if (isIngresso && sessioni.length > 1 && !misto) {
  const pillsEl = document.getElementById("reg-gdt-sess-pills");
- if (pillsEl) pillsEl.innerHTML = sessioni.map((s, i) => _regHtmlSessionePill(s, i === 0)).join("");
- _aggiornaTitoloSelezioneSessione();
+ if (pillsEl) pillsEl.innerHTML = sessioni.map(s => _regHtmlSessionePill(s, s === primaS)).join("");
  show("reg-gdt-sess-wrap");
  hide("reg-sess-wrap");
- } else if (!isIngresso && sessioni.length > 1) {
+ } else if ((!isIngresso || misto) && sessioni.length > 1) {
  const pillsEl = document.getElementById("reg-sess-pills");
  if (pillsEl) {
  pillsEl.innerHTML = sortSessioniPerDataOra(sessioni).map((s, i) => {
  const dS = labelDataSessione(s, regEvSelezionato);
  const meta = [dS, s.orario].filter(Boolean).join(" · ");
- return `<button class="mappa-sess-btn${i===0?" active":""}"
+ const passata = _sessioneGiaPassata(s);
+ return `<button class="mappa-sess-btn${!passata && s === primaS ? " active" : ""}"${passata ? ' disabled title="Sessione già passata"' : ""}
  onclick="regSelezionaSessione('${String(s.sessioneId || "").replace(/'/g, "\\'")}',this)">
- 🧭 ${escapeHtml(s.nome||s.sessioneId)}${meta?` <span style="opacity:.8">| 🕑 ${escapeHtml(meta)}</span>`:""}
+ ${escapeHtml(s.nome||s.sessioneId)}${meta?` <span style="opacity:.8">| ${escapeHtml(meta)}</span>`:""}
  </button>`;
  }).join("");
  }
@@ -6380,8 +6595,8 @@ function regScegliTipoMisto(tipo) {
  if (cambia) cambia.classList.remove("hidden");
  const pillsEl = document.getElementById("reg-gdt-sess-pills");
  if (wantGdt && sessioni.length > 1 && pillsEl) {
- pillsEl.innerHTML = sessioni.map((s, i) => _regHtmlSessionePill(s, i === 0)).join("");
- _aggiornaTitoloSelezioneSessione();
+ const primaS = _primaSessioneDisponibile(sessioni);
+ pillsEl.innerHTML = sessioni.map(s => _regHtmlSessionePill(s, s === primaS)).join("");
  show("reg-gdt-sess-wrap");
  } else {
  hide("reg-gdt-sess-wrap");
@@ -6389,19 +6604,20 @@ function regScegliTipoMisto(tipo) {
  if (!wantGdt && sessioni.length > 1) {
  // GDR multi-sessione: la sessione si sceglie nello step tavoli (vedi regPreparaSessioniGdrTavoli).
  regSessSelezionata = null;
- regApplyWizardModeForEvento(regEvSelezionato, sessioni[0]);
+ regApplyWizardModeForEvento(regEvSelezionato, _primaSessioneDisponibile(sessioni));
  hide("reg-s2"); show("reg-s3");
  regPrecompilaDatiUtente();
  return;
  }
- regApplicaSessioneWizard(sessioni[0].sessioneId);
+ regApplicaSessioneWizard(_primaSessioneDisponibile(sessioni).sessioneId);
 }
 
 /** Pill sessione nello step tavoli (GDR su evento misto). */
 function _regPillSessioneTavoli(s, active) {
  const dS = labelDataSessione(s, regEvSelezionato);
  const meta = [dS, s.orario].filter(Boolean).join(" · ");
- return `<button class="mappa-sess-btn${active ? " active" : ""}" onclick="regSelezionaSessioneTavoli('${String(s.sessioneId || "").replace(/'/g, "\\'")}',this)">
+ const passata = _sessioneGiaPassata(s);
+ return `<button class="mappa-sess-btn${active && !passata ? " active" : ""}"${passata ? ' disabled title="Sessione già passata"' : ""} onclick="regSelezionaSessioneTavoli('${String(s.sessioneId || "").replace(/'/g, "\\'")}',this)">
  🧭 ${escapeHtml(s.nome || s.sessioneId)}${meta ? ` <span style="opacity:.8">| 🕑 ${escapeHtml(meta)}</span>` : ""}
  </button>`;
 }
@@ -6412,7 +6628,7 @@ function regPreparaSessioniGdrTavoli() {
  const sessioni = sortSessioniPerDataOra((regEvSelezionato?.sessioni || []).filter(s => !sessioneSenzaTavoli(s)));
  if (!sessioni.length) return;
  const corrente = regSessSelezionata?.sessioneId;
- const sel = sessioni.some(s => s.sessioneId === corrente) ? corrente : sessioni[0].sessioneId;
+ const sel = (sessioni.find(s => s.sessioneId === corrente && !_sessioneGiaPassata(s)) || _primaSessioneDisponibile(sessioni)).sessioneId;
  const pillsEl = document.getElementById("reg-sess-pills");
  if (sessioni.length > 1 && pillsEl) {
  pillsEl.innerHTML = sessioni.map(s => _regPillSessioneTavoli(s, s.sessioneId === sel)).join("");
@@ -6470,7 +6686,8 @@ function _memorizzaSelezioneSessione() {
  if (!sid) return;
  const tavoli = {};
  Object.keys(regTavoliSelezionati || {}).forEach(k => { tavoli[k] = regTavoliSelezionati[k]; });
- if (!Object.keys(tavoli).length && !regAttesaSelezionata) {
+ const gdtScelto = !!regGdtFasciaEta && sessioneSenzaTavoli(regSessSelezionata);
+ if (!Object.keys(tavoli).length && !regAttesaSelezionata && !gdtScelto) {
  delete regSelezioniPerSessione[sid];
  } else {
  regSelezioniPerSessione[sid] = {
@@ -6478,7 +6695,8 @@ function _memorizzaSelezioneSessione() {
  attesa: !!regAttesaSelezionata,
  attesaNum: regAttesaNumPersone,
  attesaFascia: regAttesaFasciaEta,
- attesaPref: (regAttesaPreferenze || []).slice()
+ attesaPref: (regAttesaPreferenze || []).slice(),
+ gdt: gdtScelto ? { num: regGdtNumPersone || 1, fasciaEta: regGdtFasciaEta } : null
  };
  }
  _segnaPillSessioniScelte();
@@ -6575,7 +6793,8 @@ function caricaTavoliRegNew(evId, sessId) {
 function renderRegTavoli(evId, sessId, tavoli) {
  const grid = document.getElementById("reg-tav-grid");
  const sKey = "reg_"+sl(evId)+"_"+sl(sessId);
- const tuttoPieno = tavoli.every(t => t.liberi <= 0);
+ // La lista d'attesa è disponibile appena c'è un tavolo pieno (anche se altri hanno posti).
+ const algunoPieno = tavoli.some(t => t.liberi <= 0);
  const richiedeFascia = (tipo) => {
  const t = String(tipo || "").trim().toUpperCase();
  return !(t === "PANEL" || t === "GIOCO_LIBERO");
@@ -6587,20 +6806,28 @@ function renderRegTavoli(evId, sessId, tavoli) {
  if (!tavoli.length) {
  grid.classList.remove("single");
  grid.innerHTML = `<div style="grid-column:1/-1">${emptyStateHtml("🎲", "Nessun tavolo disponibile per questa sessione.")}</div>`;
- hide("reg-attesa-row");
  aggiornaRegSummary();
  return;
  }
  grid.classList.toggle("single", tavoli.length === 1);
 
+ // Evento → Sessione → Area → Tavolo: se la sessione ha più aree, ogni area ha la sua intestazione.
+ const areeMiste = new Set(tavoli.map(t => t.area || "GDR")).size > 1;
+ const nomiArea = { GDR: "Area GDR · tavoli", GDT: "Area GDT · giochi da tavolo", SESSIONE: "Sessione" };
+ let areaPrec = null;
+
  grid.innerHTML = tavoli.map((t, i) => {
+ const areaHdr = (areeMiste && (t.area || "GDR") !== areaPrec)
+ ? `<div class="reg-area-hdr" style="grid-column:1/-1">${nomiArea[t.area || "GDR"]}</div>`
+ : "";
+ areaPrec = t.area || "GDR";
  const occ = Math.min(t.occupati, t.max);
  const pct = t.max > 0 ? Math.round(occ / t.max * 100) : 0;
  const lib = Math.max(0, t.max - occ);
  const pieno = lib <= 0;
  const barCol = pieno ? '#c62828' : pct >= 70 ? '#e65100' : '#2e7d32';
  const postiCls = pieno ? 'rtc-posti-zero' : lib <= 2 ? 'rtc-posti-few' : 'rtc-posti-ok';
- const postiTxt = pieno ? '🔴 Pieno' : lib === 1 ? '🟠 1 posto libero' : `🟢 ${lib} liberi`;
+ const postiTxt = pieno ? 'Pieno · lista d\'attesa' : lib === 1 ? '1 posto libero' : `${lib} liberi`;
  const giocoEsc = t.gioco.replace(/'/g,"\\'").replace(/"/g,'&quot;');
  const fasceArr = Array.isArray(t.fasce) ? t.fasce.filter(Boolean) : [];
  const fasceEsistenti = richiedeFascia(t.tipo)
@@ -6621,10 +6848,10 @@ function renderRegTavoli(evId, sessId, tavoli) {
  const masterLine = (t.mostraMaster && t.master)
  ? `<div class="rtc-master" style="font-size:12px;color:var(--ash);margin-top:4px">🧙 Master: ${escapeHtml(String(t.master))}</div>`
  : "";
- const cardTitle = pieno ? " title=\"Tavolo pieno. Usa la lista d'attesa per questo gioco.\"" : "";
- const cardOnclick = pieno ? "" : ` onclick="regToggleTavolo('${t.id}','${giocoEsc}',${lib},${t.max})"`;
- return `
- <div class="reg-tav-card${pieno?" pieno":""}" id="rtc-${sKey}-${t.id}" data-tipo="${String(t.tipo||"").replace(/"/g,'&quot;')}" style="animation-delay:${i*.05}s" role="button" tabindex="${pieno?-1:0}"${cardTitle}${cardOnclick}>
+ const cardTitle = pieno ? " title=\"Tavolo pieno: clicca per entrare nella lista d'attesa di questo tavolo.\"" : "";
+ const cardOnclick = pieno ? ` onclick="regToggleAttesaTavolo('${t.id}')"` : ` onclick="regToggleTavolo('${t.id}','${giocoEsc}',${lib},${t.max})"`;
+ return `${areaHdr}
+ <div class="reg-tav-card${pieno?" pieno":""}" id="rtc-${sKey}-${t.id}" data-tav-id="${t.id}" data-tipo="${String(t.tipo||"").replace(/"/g,'&quot;')}" style="animation-delay:${i*.05}s" role="button" tabindex="0"${cardTitle}${cardOnclick}>
  <div class="rtc-head">
  <div class="rtc-nome">${t.gioco}</div>
  </div>
@@ -6640,6 +6867,7 @@ function renderRegTavoli(evId, sessId, tavoli) {
  <div class="rtc-footer">
  <span class="${postiCls}">${postiTxt}</span>
  <button type="button" class="rtc-detail-btn" onclick="event.stopPropagation();apriDettaglioTavolo('${t.id}')">Dettaglio</button>
+ ${pieno ? `<button type="button" class="btn btn-o btn-sm" onclick="event.stopPropagation();regToggleAttesaTavolo('${t.id}')">Preferenze lista</button>` : ''}
  ${pieno ? '' : `
  <div class="rtc-qty-wrap hidden" id="qty-${sKey}-${t.id}" onclick="event.stopPropagation()">
  <button class="qty-btn" onclick="regCambiaQty('${t.id}',${lib},-1)">−</button>
@@ -6651,16 +6879,15 @@ function renderRegTavoli(evId, sessId, tavoli) {
  ${pieno || !richiedeFascia(t.tipo) ? '' : `
  <div class="tav-fasce-note" hidden>Fasce età del gruppo</div>
  <div class="tav-fasce-inline hidden" id="fasce-inline-${sKey}-${t.id}" onclick="event.stopPropagation()">
- <div class="lbl-fasce" id="fasce-lbl-${sKey}-${t.id}">🎯 Fasce età del gruppo</div>
+ <div class="lbl-fasce" id="fasce-lbl-${sKey}-${t.id}">Fasce età del gruppo *</div>
+ <p class="tav-fasce-help">Puoi selezionare più fasce se prenoti per più partecipanti.</p>
  <div class="fasce-grid" id="fasce-chips-${sKey}-${t.id}"></div>
  <div class="tav-fasce-req" id="fasce-req-${sKey}-${t.id}">⚠ Seleziona almeno una fascia età</div>
  </div>`}
  </div>`;
  }).join('');
 
- if (tuttoPieno) {
- show("reg-attesa-row");
- renderRegAttesaPreferenze(tavoli);
+ if (algunoPieno) {
  if (!window._regAttesaLastHWired) {
  window._regAttesaLastHWired = true;
  const chkLast = document.getElementById("reg-attesa-last-chk");
@@ -6676,8 +6903,6 @@ function renderRegTavoli(evId, sessId, tavoli) {
  }
  });
  }
- } else {
- hide("reg-attesa-row");
  }
 
  _dipingiSelezioneTavoli(evId, sessId);
@@ -6705,16 +6930,16 @@ function renderRegAttesaPreferenze(tavoli) {
  if (regAttesaSelezionata) refreshRegAttesaFasceChips();
  return;
  }
- // Più di un tavolo pieno: mostra selezione con priorità
- regAttesaPreferenze = [];
+ // Più di un tavolo pieno: mostra selezione con priorità (conserva le scelte ancora valide)
+ regAttesaPreferenze = regAttesaPreferenze.filter(id => pieni.some(t => t.id === id));
  prefEl.innerHTML = "";
  pieni.forEach(t => {
  const lbl = document.createElement("label");
- lbl.className = "fchip";
+ lbl.className = "fchip" + (regAttesaPreferenze.includes(t.id) ? " on" : "");
  const usePriority = WAITLIST_PRIORITY_ENABLED;
  lbl.innerHTML = usePriority
- ? `<input type="checkbox" value="${t.id}"><span class="cdot"></span>${t.gioco}<span class="pref-rank" data-id="${t.id}"></span>`
- : `<input type="checkbox" value="${t.id}"><span class="cdot"></span>${t.gioco}`;
+ ? `<input type="checkbox" value="${t.id}"${regAttesaPreferenze.includes(t.id) ? " checked" : ""}><span class="cdot"></span>${t.gioco}<span class="pref-rank" data-id="${t.id}"></span>`
+ : `<input type="checkbox" value="${t.id}"${regAttesaPreferenze.includes(t.id) ? " checked" : ""}><span class="cdot"></span>${t.gioco}`;
  lbl.addEventListener("click", () => {
  const cb = lbl.querySelector("input");
  cb.checked = !cb.checked;
@@ -6803,7 +7028,6 @@ function regToggleTavolo(id, gioco, liberi, max) {
  logRegForm("tavolo_selezionato", `${gioco} · 1 posto`, { eventId: evId, sessioneId: sessId, tavolo: id });
  }
 
- document.getElementById("rtc-attesa")?.classList.remove("selected");
  regAttesaSelezionata = false;
 
  _memorizzaSelezioneSessione();
@@ -6816,7 +7040,7 @@ function renderFasceInlineIn(container, tavId, sKey, minLabel) {
  const lbl = document.getElementById(`fasce-lbl-${sKey}-${tavId}`);
  if (lbl) {
  if (String(minLabel || "").trim()) {
- lbl.innerHTML = `🎯 Fasce età del gruppo <span style="margin-left:8px;font-size:11px;color:var(--ash);font-weight:500">Età minima tavolo:</span> <span class="tipo-badge t-gdt" style="margin-left:4px">${escapeHtml(labelFascia(minLabel))}</span>`;
+ lbl.innerHTML = `Fasce età del gruppo * <span style="margin-left:8px;font-size:11px;color:var(--ash);font-weight:500">Età minima:</span> <span class="tipo-badge t-gdt" style="margin-left:4px">${escapeHtml(labelFascia(minLabel))}</span>`;
  } else {
  lbl.textContent = "🎯 Fasce età del gruppo";
  }
@@ -6869,22 +7093,31 @@ function regCambiaQty(id, liberi, delta) {
 
 /** Card globale "La tua prenotazione finora": tutte le sessioni scelte, non legata alla sessione attiva. */
 function _aggiornaRiepilogoGlobale() {
+ _memorizzaSelezioneSessione();
+ _renderRiepilogoGlobale();
+}
+
+/** Riepilogo di tutte le sessioni scelte. Non cambia con la sessione attiva: solo con le scelte. */
+function _renderRiepilogoGlobale() {
  const next = document.getElementById("reg-s2-next");
- if (!next || !next.parentElement) return;
  let card = document.getElementById("reg-riepilogo-globale");
  if (!card) {
  card = document.createElement("div");
  card.id = "reg-riepilogo-globale";
  card.className = "reg-riepilogo-globale hidden";
- next.parentElement.insertBefore(card, next);
+ const ancora = document.getElementById("reg-sess-wrap");
+ if (ancora && ancora.parentElement) ancora.parentElement.insertBefore(card, ancora);
+ else if (next && next.parentElement) next.parentElement.insertBefore(card, next);
+ else return;
  }
- _memorizzaSelezioneSessione();
  const sessioni = (regEvSelezionato && regEvSelezionato.sessioni) || [];
- const righe = Object.keys(regSelezioniPerSessione || {}).map(function (sid) {
+ const ordine = (sid) => { const i = sessioni.findIndex(function (s) { return String(s.sessioneId) === sid; }); return i < 0 ? 999 : i; };
+ const righe = Object.keys(regSelezioniPerSessione || {}).sort(function (a, b) { return ordine(a) - ordine(b); }).map(function (sid) {
  const sel = regSelezioniPerSessione[sid];
  const meta = sessioni.find(function (s) { return String(s.sessioneId) === sid; }) || {};
  const nome = escapeHtml(meta.nome || sid);
  if (sel.attesa) return `<div class="reg-rg-riga"><strong>${nome}</strong> · ⏳ lista d'attesa</div>`;
+ if (sel.gdt) return `<div class="reg-rg-riga"><strong>${nome}</strong> · 🎲 Giochi da tavolo · 👥 ${sel.gdt.num} · 🎯 ${escapeHtml(labelsFasciaCsv(sel.gdt.fasciaEta) || "–")}</div>`;
  const tavoli = Object.values(sel.tavoli || {});
  if (!tavoli.length) return "";
  const persone = tavoli.reduce(function (s, t) { return s + (parseInt(t.num, 10) || 0); }, 0);
@@ -6927,9 +7160,21 @@ function aggiornaRegSummary() {
  });
  const sceltaValida = correnteValida || (altreValide && (!hasScelta || correnteValida));
  const nextBtn = document.getElementById("reg-s2-next");
- if (nextBtn) nextBtn.disabled = !sceltaValida;
+ // Con un tavolo scelto il bottone resta attivo: la fascia mancante si segnala al click (stile Stitch).
+ if (nextBtn) nextBtn.disabled = !(sceltaValida || hasScelta);
+ if (nextBtn) {
+ let hint = document.getElementById("reg-s2-hint");
+ if (!hint) {
+ hint = document.createElement("p");
+ hint.id = "reg-s2-hint";
+ hint.className = "reg-cta-hint";
+ nextBtn.insertAdjacentElement("afterend", hint);
+ }
+ hint.textContent = sceltaValida ? "" : (hasScelta ? "Indica la fascia d'età di ogni tavolo selezionato." : "Seleziona almeno un tavolo per continuare.");
+ hint.classList.toggle("hidden", sceltaValida || sessioneSenzaTavoli(regSessSelezionata)); // GDT: non si scelgono tavoli
+ }
  const submitBtn = document.getElementById("r-submit");
- if (submitBtn) submitBtn.disabled = !sceltaValida;
+ if (submitBtn) submitBtn.disabled = sessioneSenzaTavoli(regSessSelezionata) ? false : !sceltaValida; // GDT: la scelta è già validata allo step 3
 
  const summaryEl = document.getElementById("reg-sel-summary");
  const textEl = document.getElementById("reg-sel-text");
@@ -7013,42 +7258,57 @@ function regAggiornaCampiIscrizione() {
  if (!box) return;
  const nuova = regIscrizioneNuova();
  box.classList.toggle("hidden", !nuova);
- document.getElementById("reg-esperienza-wrap")?.classList.toggle("hidden", regIsGdtEvento());
 }
 function regDatiIscrizione() {
  const nuova = regIscrizioneNuova();
- const esp = document.querySelector('input[name="r-esperienza"]:checked');
  return {
   utenteDaArea: !nuova,
-  esperienzaGioco: !regIsGdtEvento() && esp ? esp.value : "",
   consensoNewsletter: nuova && !!document.getElementById("r-newsletter")?.checked,
   consensoImmagine: nuova && !!document.getElementById("r-consenso-immagine")?.checked
  };
 }
-function regValidaCampiIscrizione() {
- const esp = document.getElementById("reg-esperienza-wrap");
- if (!esp || esp.classList.contains("hidden")) return true;
- if (document.querySelector('input[name="r-esperienza"]:checked')) return true;
- popupErrorePrenotazione("⚠️ Seleziona la tua esperienza di gioco.");
- return false;
+/** Esperienza del prenotante per un tavolo (solo se partecipa). */
+function _espOwnerPer(key) {
+ if (!regPrenotantePartecipa) return "";
+ return regPartTavolo[key]?.owner?.esperienzaGioco || "";
+}
+/** Prima esperienza del prenotante tra i tavoli: il server la controlla a livello di richiesta. */
+function _espOwnerPrimo() {
+ const g = _gruppiPartecipanti().find(x => _espOwnerPer(x.key));
+ return g ? _espOwnerPer(g.key) : "";
+}
+
+/** Step dati: evidenzia i campi mancanti (stile Stitch) e ritorna true se sono tutti validi. */
+function regValidaDatiMostraErrori() {
+ const valori = { "r-nome": String(document.getElementById("r-nome")?.value || "").trim(), "r-email": String(document.getElementById("r-email")?.value || "").trim(), "r-cell": String(document.getElementById("r-cell")?.value || "").trim() };
+ const errori = { "r-nome": !valori["r-nome"] ? "Inserisci nome e cognome." : "", "r-email": valori["r-email"].indexOf("@") < 0 ? "Inserisci un'email valida (deve contenere @)." : "", "r-cell": !valori["r-cell"] ? "Campo obbligatorio." : "" };
+ let ok = true;
+ Object.keys(errori).forEach((id) => {
+  const inp = document.getElementById(id);
+  const msg = document.getElementById("err-" + id);
+  if (inp) inp.classList.toggle("is-err", !!errori[id]);
+  if (msg) { msg.textContent = errori[id]; msg.classList.toggle("hidden", !errori[id]); }
+  if (errori[id]) ok = false;
+ });
+ document.getElementById("reg-s3-banner")?.classList.toggle("hidden", ok);
+ return ok;
 }
 
 function regPassaStep3() {
- if (regIsGdtEvento()) {
- inviaRegGdt();
- return;
- }
  const nome = String(document.getElementById("r-nome")?.value || "").trim();
  const email = String(document.getElementById("r-email")?.value || "").trim();
- if (!nome) { logRegForm("validazione_fallita", "Nome mancante (fase dati)"); popupErrorePrenotazione("⚠️ Inserisci nome e cognome."); return; }
- if (!email || email.indexOf("@") < 0) { logRegForm("validazione_fallita", "Email non valida (fase dati)"); popupErrorePrenotazione("⚠️ L'indirizzo email deve contenere @."); return; }
- if (!String(document.getElementById("r-cell")?.value || "").trim()) { logRegForm("validazione_fallita", "Cellulare mancante (fase dati)"); popupErrorePrenotazione("⚠️ Inserisci il cellulare."); return; }
- if (!regValidaCampiIscrizione()) return;
+ if (!regValidaDatiMostraErrori()) {
+  logRegForm("validazione_fallita", "Dati prenotante incompleti (fase dati)");
+  document.getElementById("reg-s3-banner")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  return;
+ }
 
  logRegForm("fase_dati_ok", "Continua alla scelta tavoli", { email, nome });
  setRegStep(3);
  hide("reg-s3"); show("reg-s2");
- if (regTipoMisto === "gdr" && eventoSessioniMiste(regEvSelezionato)) {
+ if (regIsGdtEvento()) {
+ regGdtCaricaCapienza(regEvSelezionato?.eventId, regSessSelezionata?.sessioneId || "");
+ } else if (regTipoMisto === "gdr" && eventoSessioniMiste(regEvSelezionato)) {
  regPreparaSessioniGdrTavoli();
  } else {
  caricaTavoliRegNew(regEvSelezionato?.eventId, regSessSelezionata?.sessioneId || "");
@@ -7218,7 +7478,7 @@ function regConfermaWarningStep34(onDecision) {
 
 function regSetStep3Lock(locked) {
  const isLocked = !!locked;
- const ids = ["reg-sess-wrap", "reg-tav-grid", "reg-attesa-row"];
+ const ids = ["reg-sess-wrap", "reg-tav-grid"];
  ids.forEach(id => {
  const el = document.getElementById(id);
  if (!el) return;
@@ -7288,8 +7548,7 @@ function regPrecompilaDatiUtente() {
  // Esperienza di gioco: precompilata con l'ultima risposta, ma modificabile.
  const espUltima = String(datiUtente.ultimaEsperienzaGioco || "").trim();
  if (espUltima) {
-  const radioEsp = document.querySelector('input[name="r-esperienza"][value="' + espUltima.replace(/"/g, "") + '"]');
-  if (radioEsp) radioEsp.checked = true;
+  regEspUltima = espUltima;
  }
  regAggiornaCampiIscrizione();
  if (rFonte) rFonte.disabled = true;
@@ -7303,6 +7562,7 @@ function regEmailInserita() {
 
 function regAggiornaBloccoEmail() {
  regAggiornaCampiIscrizione();
+ if (!document.getElementById("reg-s3-banner")?.classList.contains("hidden")) regValidaDatiMostraErrori();
  const email = regEmailInserita();
  const senzaChiocciola = !!email && email.indexOf("@") < 0;
  const hint = document.getElementById("r-email-format");
@@ -7310,20 +7570,10 @@ function regAggiornaBloccoEmail() {
  const ingresso = sessioneSenzaTavoli(regSessSelezionata);
  const next = document.getElementById("reg-s3-next");
  const gdt = document.getElementById("reg-gdt-submit");
+ // Il bottone resta attivo: i campi mancanti si evidenziano al click (stile Stitch).
  if (next) {
- if (ingresso) {
  next.disabled = false;
  next.title = "";
- } else {
- const emailOkDati = email.indexOf("@") >= 0;
- const nomeOkDati = String(document.getElementById("r-nome")?.value || "").trim().length > 0;
- const cellOkDati = String(document.getElementById("r-cell")?.value || "").trim().length > 0;
- const espWrapDati = document.getElementById("reg-esperienza-wrap");
- const espOkDati = !espWrapDati || espWrapDati.classList.contains("hidden") || !!document.querySelector('input[name="r-esperienza"]:checked');
- const ok = emailOkDati && nomeOkDati && cellOkDati && espOkDati;
- next.disabled = !ok;
- next.title = ok ? "" : (!nomeOkDati ? "Inserisci nome e cognome" : !emailOkDati ? "Inserisci un indirizzo email con @" : !cellOkDati ? "Inserisci il cellulare" : "Indica la tua esperienza di gioco");
- }
  }
  if (gdt && ingresso) {
  const nomeOk = String(document.getElementById("r-nome")?.value || "").trim().length > 0;
@@ -7392,7 +7642,7 @@ function renderRegRiepilogo() {
  return `<div class="rrep-item"><div class="rrep-lbl">🧭 Sessione</div><div class="rrep-val">${escapeHtml(nomeS)}${quando ? " · " + escapeHtml(quando) : ""}<div style="font-size:12px;color:var(--smoke)">${tavoli}</div></div></div>`;
  }).join("") : (sess?.nome ? `<div class="rrep-item">
  <div class="rrep-lbl">🧭 Sessione</div>
- <div class="rrep-val">${sess.nome}${sess.orario?" · "+sess.orario:""}</div>
+ <div class="rrep-val">${escapeHtml(sess.nome)}${[labelDataSessione(sess, ev), sess.orario].filter(Boolean).map(x => " · " + escapeHtml(x)).join("")}</div>
  </div>` : "")}
  ${gruppi.length > 1 ? "" : tavoloHtml}
  ${regPrenotantePartecipa ? "" : `<div class="rrep-item">
@@ -7417,13 +7667,19 @@ function regRenderEventoInfo(ev) {
  return testo ? `<span class="rec-pill ev-sess">🕐 ${escapeHtml(testo)}</span>` : "";
  }).join("");
  const meta = [dataEv ? "📅 " + dataEv : "", ev.luogo ? "📍 " + ev.luogo : ""].filter(Boolean).map(escapeHtml).join(" &nbsp;·&nbsp; ");
- box.innerHTML = `<div style="font-family:var(--font-d);font-size:18px;color:var(--ink)">📜 ${escapeHtml(ev.nome || "")}</div>`
- + (meta ? `<div style="margin-top:4px;font-size:13px;color:var(--smoke)">${meta}</div>` : "")
- + (pillole ? `<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${pillole}</div>` : "");
+ box.innerHTML = `<div class="reg-evb">
+ <div class="reg-evb-main">
+ <div class="reg-evb-title">${escapeHtml(ev.nome || "")} ${regHtmlTipiTavolo(ev.tipiTavolo)}</div>
+ ${meta ? `<div class="reg-evb-meta">${meta}</div>` : ""}
+ ${pillole ? `<div class="reg-evb-sess">${pillole}</div>` : ""}
+ </div>
+ <button type="button" class="btn btn-o btn-sm" onclick="regTornaStep1()">← Cambia evento</button>
+ </div>`;
  show("reg-evento-info");
 }
 
 function regTornaStep1() {
+ hide("reg-esaurito");
  _presenzaFerma();
  logRegForm("indietro", "Torna a scelta evento (fase 1)");
  hide("reg-evento-info");
@@ -7433,7 +7689,7 @@ function regTornaStep1() {
  regAttesaSelezionata = false;
  regAttesaNumPersone = 1;
  regAttesaFasciaEta = "";
- regPartecipanti = [];
+ regPartTavolo = {};
  regPrenotantePartecipa = true;
  regGdtNumPersone = 1;
  regGdtLiberi = 0;
@@ -7468,7 +7724,97 @@ function regTornaStep2() {
  regPrecompilaDatiUtente();
 }
 
+/** GDT: dal passo 3 (posti e fasce) si passa a Partecipanti, senza nominativi, poi alla conferma. */
+function regGdtPassaStep4() {
+ const nome = String(document.getElementById("r-nome")?.value || "").trim();
+ if (!nome || regEmailInserita().indexOf("@") < 0) return;
+ if (!regGdtCapienzaPronta) { popupErrorePrenotazione("⏳ Attendi il caricamento dei posti disponibili."); return; }
+ if (!regConsensoMinoriOk()) return;
+ const chips = document.getElementById("reg-gdt-fasce-chips");
+ regGdtFasciaEta = chips ? getFasce(chips) : (regGdtFasciaEta || "");
+ if (!String(regGdtFasciaEta || "").trim()) {
+ document.getElementById("reg-gdt-fasce-req")?.classList.add("visible");
+ popupErrorePrenotazione("⚠️ Seleziona almeno una fascia età del gruppo.");
+ return;
+ }
+ const num = Math.max(1, Math.min(50, regGdtNumPersone || 1));
+ const inAttesa = !regGdtSessioneIllimitata() && (regGdtLiberi < 1 || num > regGdtLiberi);
+ if (inAttesa && regEmailInserita().indexOf("@") <= 0) {
+ popupErrorePrenotazione("⚠️ Limite posti raggiunto: lascia un'email per entrare in lista d'attesa e ricevere l'avviso se si liberano posti.");
+ return;
+ }
+ setRegStep(4);
+ hide("reg-s2"); show("reg-s4");
+}
+
+/** Riepilogo GDT allo step 5: sessione, posti e fasce (nessun tavolo, nessun nominativo). */
+function renderGdtRiepilogo() {
+ const ev = regEvSelezionato;
+ const sess = regSessSelezionata;
+ const num = Math.max(1, Math.min(50, regGdtNumPersone || 1));
+ const quando = sess ? [labelDataSessione(sess, ev), sess.orario].filter(Boolean).join(" · ") : "";
+ document.getElementById("reg-riepilogo").innerHTML = `
+ <div class="rrep-item"><div class="rrep-lbl">📜 Evento</div><div class="rrep-val">${escapeHtml(ev?.nome || "–")}</div></div>
+ <div class="rrep-item"><div class="rrep-lbl">🧭 Sessione</div><div class="rrep-val">${escapeHtml(sess?.nome || "–")}${quando ? " · " + escapeHtml(quando) : ""}</div></div>
+ <div class="rrep-item"><div class="rrep-lbl">🎲 Giochi da tavolo</div><div class="rrep-val">${num} ${num === 1 ? "posto" : "posti"}</div></div>
+ <div class="rrep-item"><div class="rrep-lbl">Fasce età</div><div class="rrep-val" style="font-size:12px;color:var(--smoke)">${escapeHtml(labelsFasciaCsv(regGdtFasciaEta) || "–")}</div></div>`;
+ document.getElementById("reg-conferma-dettaglio").innerHTML = "";
+}
+
+/** Passo 4 → 5: valida i partecipanti e mostra il riepilogo completo. */
+function regPassaStep5() {
+ if (sessioneSenzaTavoli(regSessSelezionata)) {
+ setRegStep(5);
+ hide("reg-s4"); show("reg-s5");
+ document.getElementById("r-submit").disabled = false;
+ renderGdtRiepilogo();
+ return;
+ }
+ const err = _validaPartecipantiReg();
+ if (err) { logRegForm("validazione_fallita", err); popupErrorePrenotazione(err); return; }
+ logRegForm("fase_partecipanti_ok", `Partecipanti per ${_gruppiPartecipanti().length} tavoli`);
+ setRegStep(5);
+ hide("reg-s4"); show("reg-s5");
+ renderRegRiepilogo();
+ renderRegConferma();
+}
+
+function regTornaStep4() {
+ logRegForm("indietro", "Torna ai partecipanti (fase 4)");
+ setRegStep(4);
+ hide("reg-s5"); show("reg-s4");
+}
+
+/** Riepilogo finale: prenotante e, per ogni tavolo, ogni posto con i suoi dati. */
+function renderRegConferma() {
+ const el = document.getElementById("reg-conferma-dettaglio");
+ if (!el) return;
+ const nome = String(document.getElementById("r-nome")?.value || "").trim();
+ const email = String(document.getElementById("r-email")?.value || "").trim();
+ const cell = String(document.getElementById("r-cell")?.value || "").trim();
+ const nuova = regIscrizioneNuova();
+ const riga = (lbl, val) => `<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--vellum);font-size:14px"><span style="min-width:150px;color:var(--ash)">${escapeHtml(lbl)}</span><span style="color:var(--ink2)">${val}</span></div>`;
+ const si = (v) => (v ? "Sì" : "No");
+ const prenotante = `<div style="font-size:15px;font-weight:600;margin-bottom:6px">👤 Prenotante</div>`
+  + riga("Nome", escapeHtml(nome || "–"))
+  + riga("Email", escapeHtml(email || "–"))
+  + riga("Cellulare", escapeHtml(cell || "–"))
+  + riga("Partecipa anche tu", regPrenotantePartecipa ? "Sì" : "No, prenoto per altri")
+  + (nuova ? riga("Newsletter", si(document.getElementById("r-newsletter")?.checked))
+   + riga("Consenso immagine", si(document.getElementById("r-consenso-immagine")?.checked)) : "");
+ const blocchi = _gruppiPartecipanti().map(g => {
+  const st = regPartTavolo[g.key] || { altri: [], owner: {} };
+  const owner = regPrenotantePartecipa
+   ? `<div class="part-riga part-riga-owner" style="font-size:14px"><strong>${escapeHtml(nome || "Tu")}</strong> <span class="hint">· prenotante</span> — esperienza: ${escapeHtml(st.owner.esperienzaGioco || "–")}${g.fasciaEta ? ` — fascia tavolo: ${escapeHtml(labelsFasciaCsv(g.fasciaEta) || "–")}` : ""}</div>`
+   : "";
+  const altri = st.altri.map(p => `<div class="part-riga" style="font-size:14px"><strong>${escapeHtml(p.nome || "–")}</strong>${p.email ? ` <span class="hint">· ${escapeHtml(p.email)}</span>` : ""} — fascia: ${escapeHtml(labelsFasciaCsv(p.fasciaEta) || "–")} — esperienza: ${escapeHtml(p.esperienzaGioco || "–")}</div>`).join("");
+  return `<div class="part-tavolo"><div class="part-tavolo-hdr">🎲 ${escapeHtml(g.gioco)} · ${g.num} ${g.num === 1 ? "posto" : "posti"}</div>${owner}${altri}</div>`;
+ }).join("");
+ el.innerHTML = `<div style="border:1px solid var(--vellum);border-radius:10px;padding:12px 14px;margin-bottom:12px">${prenotante}</div><div style="display:grid;gap:10px">${blocchi}</div>`;
+}
+
 function regTornaStep3() {
+ hide("reg-esaurito");
  logRegForm("indietro", "Torna ai tavoli (fase 3)");
  setRegStep(3);
  hide("reg-s4"); show("reg-s2");
@@ -7518,8 +7864,31 @@ function initRegSwipe() {
  }, { passive: true });
 }
 
+/** Ad ogni cambio passo: torna in cima alla registrazione e porta il focus al primo campo da compilare. */
+function regScrollInizioPasso(n) {
+ const panel = document.getElementById("reg-panel");
+ if (panel) {
+  const top = panel.getBoundingClientRect().top + window.scrollY - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+ }
+ let target = null;
+ if (n === 2) {
+  const nome = document.getElementById("r-nome");
+  if (nome && !nome.value.trim()) target = nome;
+ } else if (n === 3) {
+  const s2 = document.getElementById("reg-s2");
+  if (s2 && !s2.classList.contains("hidden")) {
+   target = document.querySelector("#reg-s2 .mappa-sess-btn.active")
+    || document.querySelector("#reg-s2 #reg-gdt-qty-plus:not([disabled])")
+    || document.querySelector("#reg-s2 .reg-tav-card:not(.pieno)");
+  }
+ }
+ if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
+}
+
 function setRegStep(n) {
- [1,2,3,4].forEach(i => {
+ requestAnimationFrame(() => regScrollInizioPasso(n));
+ [1,2,3,4,5].forEach(i => {
  const el = document.getElementById("rs-"+i);
  const ln = document.querySelectorAll(".rs-line")[i-1];
  if (!el) return;
@@ -7535,7 +7904,19 @@ function setRegStep(n) {
 }
 
 // ── Submit ──────────────────────────────────
+/** Schermata "Posti non più disponibili" (stile Stitch): sostituisce il riepilogo. */
+function mostraRegEsaurito(nomeTavolo) {
+ hide("reg-s1"); hide("reg-s2"); hide("reg-s3"); hide("reg-s4"); hide("reg-s5");
+ hide("reg-ok");
+ const t = document.getElementById("reg-esaurito-tavolo");
+ if (t) t.textContent = nomeTavolo || "il tavolo";
+ show("reg-esaurito");
+ document.getElementById("reg-esaurito")?.scrollIntoView({ behavior: "smooth", block: "center" });
+ document.getElementById("r-submit") && (document.getElementById("r-submit").disabled = false);
+}
+
 function inviaReg() {
+ if (sessioneSenzaTavoli(regSessSelezionata)) return inviaRegGdt();
  const nome = document.getElementById("r-nome").value.trim();
  const email = document.getElementById("r-email").value.trim();
  const cell = document.getElementById("r-cell").value.trim();
@@ -7572,7 +7953,7 @@ function inviaReg() {
  const ore = Math.max(1, Math.min(24, parseInt(inpLast?.value || "6", 10) || 6));
  tavoloVal += ` | LastH: ${ore}`;
  }
- prenotazioni = [{ tavolo: tavoloVal, numPersone: regAttesaNumPersone, fasciaEta: regAttesaFasciaEta.trim() }];
+ prenotazioni = [{ tavolo: tavoloVal, numPersone: regAttesaNumPersone, fasciaEta: regAttesaFasciaEta.trim(), esperienzaGioco: _espOwnerPer("attesa") }];
  } else {
  // Ultima validazione fasce
  const richiedeFascia = (t) => {
@@ -7588,7 +7969,7 @@ function inviaReg() {
  prenotazioni = entries.map(t => ({
  tavolo: `${t.id} – ${t.gioco}`,
  numPersone: t.num,
- fasciaEta: t.fasciaEta
+ fasciaEta: t.fasciaEta, esperienzaGioco: _espOwnerPer(String(t.id || ""))
  }));
  }
 
@@ -7602,63 +7983,41 @@ function inviaReg() {
  : prenotazioni.map(p => p.tavolo).join(" | ");
  logRegForm("invio_avviato", detInvio, { eventId: evId, sessioneId: sessId, email, nome });
 
- const payloadReg = { nome, email, cellulare: cell, eventId: evId, sessioneId: sessId, fonte, prenotazioni, prenotantePartecipa: regPrenotantePartecipa, consensoMinori: !!document.getElementById("reg-minori-ok-gdr")?.checked, ...regDatiIscrizione() };
+ const payloadReg = { nome, email, cellulare: cell, eventId: evId, sessioneId: sessId, fonte, prenotazioni, prenotantePartecipa: regPrenotantePartecipa, consensoMinori: !!document.getElementById("reg-minori-ok-gdr")?.checked, ...regDatiIscrizione(), esperienzaGioco: _espOwnerPrimo() };
  if (typeof UUID !== "undefined" && UUID && String(UUID).trim()) {
  payloadReg.uuid = String(UUID).trim();
  }
  if (PARTECIPANTI_MULTI_ENABLED) {
- const maxPartecipantiSlot = _maxAltriPartecipantiReg();
- const partecipantiRaw = regPartecipanti
- .slice(0, maxPartecipantiSlot)
- .map(p => ({
- nome: String(p?.nome || "").trim().replace(/\s+/g, " "),
- email: String(p?.email || "").trim().toLowerCase(),
- emailEnabled: !!p?.emailEnabled
- }));
- for (let i = 0; i < partecipantiRaw.length; i++) {
- const p = partecipantiRaw[i];
- if (!p.nome) {
+ const errPart = _validaPartecipantiReg();
+ if (errPart) {
  show("reg-panel"); hide("loader");
  document.body.classList.remove("reg-sending");
- popupErrorePrenotazione(`⚠️ Inserisci un nome o nickname per il partecipante #${i + 1}.`);
+ popupErrorePrenotazione(errPart);
  document.getElementById("r-submit").disabled = false;
  return;
  }
- if (!etichettaPartecipanteRegOk(p.nome)) {
- show("reg-panel"); hide("loader");
- document.body.classList.remove("reg-sending");
- popupErrorePrenotazione(`⚠️ Nome o nickname non valido per il partecipante #${i + 1} (max 120 caratteri).`);
- document.getElementById("r-submit").disabled = false;
- return;
- }
- if ((p.emailEnabled || p.email) && !p.email.includes("@")) {
- show("reg-panel"); hide("loader");
- document.body.classList.remove("reg-sending");
- popupErrorePrenotazione(`⚠️ Inserisci un'email valida per il partecipante #${i + 1}.`);
- document.getElementById("r-submit").disabled = false;
- return;
- }
- }
- const partecipantiPuliti = partecipantiRaw
- .filter(p => p.nome)
- .map(p => ({ nome: p.nome, email: p.email && p.email.includes("@") ? p.email : "" }));
- if (!regPrenotantePartecipa && partecipantiPuliti.length === 0) {
- show("reg-panel"); hide("loader");
- document.body.classList.remove("reg-sending");
- popupErrorePrenotazione("⚠️ Hai indicato che non partecipi: inserisci almeno un partecipante (es. nome del figlio).");
- document.getElementById("r-submit").disabled = false;
- return;
- }
+ const partecipantiPuliti = [];
+ _gruppiPartecipanti().forEach(g => {
+ (regPartTavolo[g.key]?.altri || []).forEach(p => {
+ partecipantiPuliti.push({
+ tavoloId: g.key,
+ nome: String(p.nome || "").trim().replace(/\s+/g, " "),
+ email: p.email && p.email.includes("@") ? p.email : "",
+ fasciaEta: p.fasciaEta,
+ esperienzaGioco: p.esperienzaGioco
+ });
+ });
+ });
  if (partecipantiPuliti.length) payloadReg.partecipanti = partecipantiPuliti;
- }
+}
  const payloads = gruppiInvio.map(g => {
  let prenG;
  if (g.sel.attesa) {
  const sessNome = g.meta.nome || g.sid;
  const baseTav = `Lista d'attesa – ${regEvSelezionato?.nome||evId} – ${sessNome}`;
- prenG = [{ tavolo: `${baseTav} | Pref: ${(g.sel.attesaPref || []).join(", ")}`, numPersone: g.sel.attesaNum || 1, fasciaEta: String(g.sel.attesaFascia || "").trim() }];
+ prenG = [{ tavolo: `${baseTav} | Pref: ${(g.sel.attesaPref || []).join(", ")}`, numPersone: g.sel.attesaNum || 1, fasciaEta: String(g.sel.attesaFascia || "").trim(), esperienzaGioco: _espOwnerPer("attesa") }];
  } else {
- prenG = g.entries.map(t => ({ tavolo: `${t.id} – ${t.gioco}`, numPersone: t.num, fasciaEta: t.fasciaEta }));
+ prenG = g.entries.map(t => ({ tavolo: `${t.id} – ${t.gioco}`, numPersone: t.num, fasciaEta: t.fasciaEta, esperienzaGioco: _espOwnerPer(String(t.id || "")) }));
  }
  return Object.assign({}, payloadReg, { sessioneId: g.sid, prenotazioni: prenG });
  });
@@ -7694,6 +8053,11 @@ function _inviaPayloadsInSerie(payloads, idx, warnsAll) {
  hide("loader");
  document.body.classList.remove("reg-sending");
  show("reg-panel");
+ if (/posti esauriti|posti insufficienti/i.test(errTxt)) {
+  const tav = Object.values(regTavoliSelezionati).map(t => t.gioco).filter(Boolean).join(", ");
+  mostraRegEsaurito(tav);
+  return;
+ }
  setRegStep(4);
  hide("reg-s1"); hide("reg-s2"); hide("reg-s3"); show("reg-s4");
  show("reg-recupera-link");
@@ -7714,7 +8078,8 @@ function _inviaPayloadsInSerie(payloads, idx, warnsAll) {
  if (res?.ritardoEmail) warns.push(MSG_RITARDO_MAIL);
  regShowSuccessWarnings(warns);
  show("reg-recupera-link");
- _presenzaSegnaEsito("confermata"); show("reg-ok");
+ _messaggioOkEmail(email);
+ _mostraCodiceOk(res); _presenzaSegnaEsito("confermata"); show("reg-ok");
  if (warns.length) showNotifyPopup(warns.join(" "), "info");
  })
  .withFailureHandler(err => {
@@ -7724,31 +8089,30 @@ function _inviaPayloadsInSerie(payloads, idx, warnsAll) {
  document.body.classList.remove("reg-sending");
  document.getElementById("r-submit").disabled = false;
  show("reg-recupera-link");
- _presenzaSegnaEsito("confermata"); show("reg-ok");
+ _messaggioOkEmail(email);
+ _mostraCodiceOk(res); _presenzaSegnaEsito("confermata"); show("reg-ok");
  showNotifyPopup("Prenotazione confermata.", "ok");
  })
  .registraPrenotazioneMulti(Object.assign({}, payloadReg, { _build: APP_CONFIG.buildId }));
 }
 
-function regToggleAttesa() {
- regAttesaSelezionata = !regAttesaSelezionata;
- logRegForm(regAttesaSelezionata ? "lista_attesa_on" : "lista_attesa_off", regAttesaSelezionata ? "Iscrizione lista attesa" : "Annullata lista attesa");
- const el = document.getElementById("rtc-attesa");
- const datiEl = document.getElementById("reg-attesa-dati");
- if (regAttesaSelezionata) {
+/** Apre il popup lista d'attesa; cliccando un tavolo pieno lo aggiunge alle preferenze. */
+function apriAttesaPopup(tavId) {
+ if (!regAttesaSelezionata) {
+ regAttesaSelezionata = true;
  regTavoliSelezionati = {};
  regAttesaNumPersone = 1;
  regAttesaFasciaEta = "";
- document.getElementById("reg-attesa-num-val").textContent = "1";
+ regAttesaPreferenze = [];
  document.querySelectorAll(".reg-tav-card").forEach(c => {
- c.classList.remove("selected");
  c.querySelectorAll(".rtc-qty-wrap").forEach(q => q.classList.add("hidden"));
  c.querySelectorAll(".tav-fasce-inline").forEach(f => f.classList.add("hidden"));
  });
- el?.classList.add("selected");
- datiEl?.classList.remove("hidden");
+ }
+ if (tavId && !regAttesaPreferenze.includes(tavId)) regAttesaPreferenze.push(tavId);
+ document.getElementById("reg-attesa-num-val").textContent = regAttesaNumPersone;
+ renderRegAttesaPreferenze(regTavoliCorrenti);
  const chipsContainer = document.getElementById("reg-attesa-fasce-chips");
- refreshRegAttesaFasceChips();
  if (!window._regAttesaFasceWired && chipsContainer) {
  window._regAttesaFasceWired = true;
  chipsContainer.addEventListener("click", function() {
@@ -7758,11 +8122,37 @@ function regToggleAttesa() {
  aggiornaRegSummary();
  });
  }
- } else {
- el?.classList.remove("selected");
- datiEl?.classList.add("hidden");
+ refreshRegAttesaFasceChips();
+ document.getElementById("reg-attesa-fasce-req")?.classList.remove("visible");
+ document.getElementById("reg-attesa-pref-req")?.classList.remove("visible");
+ document.querySelectorAll(".reg-tav-card.pieno").forEach(c => c.classList.toggle("selected", regAttesaPreferenze.includes(c.dataset.tavId)));
+ document.getElementById("reg-attesa-overlay")?.classList.remove("hidden");
+ logRegForm("lista_attesa_on", "Apertura lista attesa");
+}
+
+/** modo: "conferma" valida e chiude; "annulla" scarta; "chiudi" (✕ o sfondo) tiene la scelta solo se valida. */
+function chiudiRegAttesaPopup(modo) {
+ const fasciaOk = String(regAttesaFasciaEta || "").trim() !== "";
+ const prefOk = regAttesaPreferenze.length > 0;
+ if (modo === "conferma") {
+ document.getElementById("reg-attesa-fasce-req")?.classList.toggle("visible", !fasciaOk);
+ document.getElementById("reg-attesa-pref-req")?.classList.toggle("visible", !prefOk);
+ if (!fasciaOk || !prefOk) return;
+ } else if (modo === "annulla" || !(fasciaOk && prefOk)) {
+ regAttesaSelezionata = false;
+ regAttesaPreferenze = [];
+ regAttesaFasciaEta = "";
+ regAttesaNumPersone = 1;
+ logRegForm("lista_attesa_off", "Annullata lista attesa");
  }
+ document.getElementById("reg-attesa-overlay")?.classList.add("hidden");
+ document.querySelectorAll(".reg-tav-card.pieno").forEach(c => c.classList.toggle("selected", regAttesaSelezionata && regAttesaPreferenze.includes(c.dataset.tavId)));
  aggiornaRegSummary();
+}
+
+/** Tavolo pieno: cliccandolo apre il popup con questo tavolo tra le preferenze. */
+function regToggleAttesaTavolo(tavId) {
+ apriAttesaPopup(tavId);
 }
 
 function regAttesaCambiaQty(delta) {
@@ -10502,6 +10892,14 @@ function caricaMappaAccoglienza() {
    </div>
   </div>
   <div class="acc-sess-tabs" id="acc-sess-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"></div>
+  <div class="mappa-sess-subtabs acc-steps" role="tablist">
+   <button type="button" class="sess-subtab" data-acc-passo="evento" onclick="accSwitchPasso('evento', this)">1 · Evento</button>
+   <button type="button" class="sess-subtab" data-acc-passo="tavoli" onclick="accSwitchPasso('tavoli', this)">2 · Avventure e tavoli</button>
+   <button type="button" class="sess-subtab" data-acc-passo="arrivi" onclick="accSwitchPasso('arrivi', this)">3 · Partecipanti e arrivi</button>
+  </div>
+  <div id="acc-panel-evento" class="acc-panel hidden"><div id="acc-evento-info"></div></div>
+  <div id="acc-panel-tavoli" class="acc-panel hidden"><div id="acc-tavoli-list"></div></div>
+  <div id="acc-panel-arrivi" class="acc-panel">
   <div class="mev-stats" id="acc-stats"></div>
   <div class="acc-filtri">
    <button type="button" class="mappa-sess-btn" data-f="da_arrivare" onclick="accSetFiltro('da_arrivare')">Devono arrivare</button>
@@ -10512,12 +10910,63 @@ function caricaMappaAccoglienza() {
    <button type="button" class="mappa-sess-btn" data-v="elenco" onclick="accSetVista('elenco')">☰ Elenco</button>
   </div>
   <input type="search" class="acc-cerca" placeholder="Cerca per nome, email o cellulare" value="${escapeHtml(ACC_UI.q)}" oninput="accCerca(this.value)" aria-label="Cerca">
-  <div id="acc-lista" class="acc-lista"></div>`;
+  <div id="acc-lista" class="acc-lista"></div>
+  </div>`;
 
  _accRenderSessTabs(ACC_UI.evId);
+ _accRenderEventoInfo(ev);
+ _accRenderTavoliSessione(ev.eventId);
  if (!_presenzaStaffTimer) presenzaStaffAvvia();
  container.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("active", b.dataset.f === ACC_UI.filtro));
  _accRenderLista();
+ // Default: arrivi (uso principale all'ingresso); l'utente può tornare a Evento o Tavoli.
+ const passo = ACC_UI.passo || "arrivi";
+ const btn = container.querySelector(`[data-acc-passo="${passo}"]`);
+ accSwitchPasso(passo, btn);
+}
+
+function accSwitchPasso(passo, btn) {
+ ACC_UI.passo = passo;
+ ["evento", "tavoli", "arrivi"].forEach(p => document.getElementById("acc-panel-" + p)?.classList.toggle("hidden", p !== passo));
+ document.querySelectorAll(".acc-steps .sess-subtab").forEach(b => b.classList.toggle("active", b.dataset.accPasso === passo));
+}
+
+/** Passo 1 Accoglienza: riepilogo evento con le presenze già arrivate. */
+function _accRenderEventoInfo(ev) {
+ const el = document.getElementById("acc-evento-info");
+ if (!el || !ev) return;
+ const pren = _accPrenotazioniEvento(ev.eventId);
+ const arrivati = pren.filter(p => p.checkin).length;
+ const sessioni = _accSessioniEvento(ev.eventId);
+ el.innerHTML = `
+  <div class="mappa-evento-card">
+   <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Data</span>${ev.data ? escapeHtml(formatDataItaliana(ev.data)) : "—"}</div>
+   <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Luogo</span>${escapeHtml(ev.luogo || "—")}</div>
+   <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Sessioni</span><span>${sessioni.length ? sessioni.map(s => escapeHtml((s.nome || s.sessioneId) + (s.orario ? " · " + s.orario : ""))).join(" &nbsp;•&nbsp; ") : "Nessuna sessione"}</span></div>
+   <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Arrivi</span><strong>${arrivati}/${pren.length} prenotazioni</strong></div>
+  </div>`;
+}
+
+/** Passo 2 Accoglienza: tavoli della sessione selezionata, con chi è arrivato. */
+function _accRenderTavoliSessione(evId) {
+ const el = document.getElementById("acc-tavoli-list");
+ if (!el) return;
+ const righe = _accPrenotazioniEvento(evId).filter(p => _accInFiltro(evId, p));
+ if (!righe.length) { el.innerHTML = `<div class="mev-empty"><span class="empty-icon">🎲</span>Nessun tavolo in questa sessione.</div>`; return; }
+ const gruppi = {};
+ righe.forEach(p => {
+ const k = String(p.tavolo || "").trim() || "Gioco libero";
+ (gruppi[k] = gruppi[k] || []).push(p);
+ });
+ el.innerHTML = Object.keys(gruppi).map(k => {
+ const ps = gruppi[k];
+ const persone = ps.reduce((s, p) => s + (parseInt(p.numPersone, 10) || 1), 0);
+ const arr = ps.filter(p => p.checkin).length;
+ return `<div class="sede-part-riga">
+ <div><strong>${escapeHtml(k)}</strong></div>
+ <div class="presenza-meta">👥 ${persone} · arrivati ${arr}/${ps.length} prenotazioni</div>
+ </div>`;
+ }).join("");
 }
 
 function _accEventoCardHtml(ev, i) {
@@ -10810,6 +11259,11 @@ function caricaOrg(scope) {
  renderOrgDash();
  setOrgDashboardHeader(true);
  show("org-main");
+ if (!_orgTabIniziale) { // primo caricamento: attiva la sottopagina Monitoraggio (pannelli impilati)
+ _orgTabIniziale = true;
+ const monBtn = document.querySelector('#org-tabs .tab-btn[data-tab="t-mon"]');
+ if (monBtn) switchTab("t-mon", monBtn);
+ }
  if (res.revision != null) noteLiveRevision(res.revision);
  startLiveSync("org");
  if (!_presenzaStaffTimer) presenzaStaffAvvia();
@@ -11169,7 +11623,7 @@ function renderOrgDash() {
  hcStatsEl.innerHTML = [
  { n: hcMismatch, l: "Mismatch occupati", s: "Tavoli.occupati vs Risposte" },
  { n: hcAnomalie, l: "Prenotazioni anomale", s: "Righe con dati strani / mancanti", id: "org-hc-anomalie-n" },
- { n: "⏱", l: "Ultima esecuzione", s: `${hcWhen} · ${hcReportInviato}` }
+ { n: hc ? hcWhen : "—", l: "Ultima esecuzione", s: hc ? hcReportInviato : "Health check non ancora eseguito" }
  ].map((x, i) => `
  <div class="stat-c" style="animation-delay:${i*.07}s">
  <div class="stat-n"${x.id ? ` id="${x.id}"` : ""}>${x.n}</div>
@@ -12730,8 +13184,8 @@ function _applyMappaModeForSessione(sess) {
  const senzaTav = sessioneSenzaTavoli(sess);
  const tabMain = document.getElementById("sess-subtab-main");
  const tabPren = document.getElementById("sess-subtab-pren");
- if (tabMain) tabMain.textContent = senzaTav ? "Iscrizioni" : "Tavoli";
- if (tabPren) tabPren.textContent = senzaTav ? "Elenco" : "Prenotazioni";
+ if (tabMain) tabMain.textContent = senzaTav ? "2 · Iscrizioni" : "2 · Avventure e tavoli";
+ if (tabPren) tabPren.textContent = senzaTav ? "3 · Elenco" : "3 · Partecipanti";
  const legend = document.querySelector("#mappa-lv2 .mappa-legend") || document.querySelector(".mappa-legend");
  if (legend) {
  legend.style.display = senzaTav ? "none" : "";
@@ -12825,53 +13279,57 @@ function copiaLinkEvento(eventId) {
 /** Solo bottoni azione (niente ripetizione nome/sessione/capienza). */
 function _renderMappaActionPanel() {
  const actionsEl = document.getElementById("mappa-action-actions");
+ const infoEl = document.getElementById("mappa-evento-info");
  if (!actionsEl) return;
- if (!mappaEvSelezionato) {
- actionsEl.innerHTML = "";
- return;
- }
-
- const ev = _mappaEventoCorrente();
+ const ev = mappaEvSelezionato ? _mappaEventoCorrente() : null;
  if (!ev) {
- actionsEl.innerHTML = `<button type="button" class="btn btn-o btn-sm" onclick="caricaOrg()">↺ Aggiorna dati</button>`;
+ actionsEl.innerHTML = mappaEvSelezionato ? `<button type="button" class="btn btn-o btn-sm" onclick="caricaOrg()">↺ Aggiorna dati</button>` : "";
+ if (infoEl) infoEl.innerHTML = "";
  return;
  }
  const nomeEvEsc = String(ev.nome || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
  const sess = _mappaSessioneCorrente(ev);
+ const sessIdEsc = String((sess || sortSessioniPerDataOra(ev.sessioni || [])[0] || {}).sessioneId || "").replace(/'/g, "\\'");
  const btnStatoEv = ev.attivo === false
  ? `<button type="button" class="btn btn-o btn-sm" onclick="attivaEv('${ev.eventId}')">Attiva</button>`
  : `<button type="button" class="btn btn-d btn-sm" onclick="disattivaEv('${ev.eventId}')">Disattiva</button>`;
-
  const btnModifica = `<button type="button" class="btn btn-o btn-sm" onclick="apriModificaEventoDaMappa('${ev.eventId}')">Modifica</button>`;
  const btnCopiaLink = `<button type="button" class="btn btn-o btn-sm" onclick="copiaLinkEvento('${ev.eventId}')">Copia link</button>`;
+ const btnAvviso = `<button type="button" class="btn btn-o btn-sm" onclick="apriAvvisoEventoPopup('${ev.eventId}', '${nomeEvEsc}')">Avviso</button>`;
+ const btnCsv = EXPORT_CSV_EVENTO_ENABLED ? `<button type="button" class="btn btn-o btn-sm" onclick="esportaCsvEvento('${ev.eventId}')">CSV</button>` : "";
 
- if (!sess) {
- actionsEl.innerHTML = `
- ${btnModifica}
- ${btnCopiaLink}
- <button type="button" class="btn btn-o btn-sm" onclick="apriAvvisoEventoPopup('${ev.eventId}', '${nomeEvEsc}')">Avviso</button>
- ${btnStatoEv}
- ${EXPORT_CSV_EVENTO_ENABLED ? `<button type="button" class="btn btn-o btn-sm" onclick="esportaCsvEvento('${ev.eventId}')">CSV</button>` : ""}
- `;
- return;
+ // Passo 1 · Evento: dati, sessioni e gestione generale
+ if (infoEl) {
+ const sessioniOrd = sortSessioniPerDataOra(ev.sessioni || []);
+ const stato = ev.attivo === false ? "Inattivo" : (eventoEPassato(ev) ? "Passato" : "Attivo");
+ infoEl.innerHTML = `
+ <div class="mappa-evento-card">
+ <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Stato</span><strong>${stato}</strong></div>
+ <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Data</span>${ev.data ? escapeHtml(formatDataItaliana(ev.data)) : "—"}</div>
+ <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Luogo</span>${escapeHtml(ev.luogo || "—")}</div>
+ <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Sessioni</span><span>${sessioniOrd.length ? sessioniOrd.map(s => escapeHtml((s.nome || s.sessioneId) + (s.orario ? " · " + s.orario : ""))).join(" &nbsp;•&nbsp; ") : "Nessuna sessione"}</span></div>
+ <div class="mappa-evento-azioni">${btnModifica}<button type="button" class="btn btn-o btn-sm" onclick="apriModificaSessioniDaMappa('${ev.eventId}','${sessIdEsc}')">Sessioni</button>${btnCopiaLink}${btnAvviso}${btnStatoEv}${btnCsv}</div>
+ </div>`;
  }
 
+ // Passi 2 e 3: azioni sulla sessione selezionata
+ if (!sess) {
+ actionsEl.innerHTML = "";
+ return;
+ }
  const senzaTav = sessioneSenzaTavoli(sess);
  const btnAggiungiTavolo = senzaTav
  ? ""
- : `<button type="button" class="btn btn-s btn-sm" onclick="apriAggiungiTavoloDaMappa('${ev.eventId}','${String(sess.sessioneId || "").replace(/'/g, "\\'")}')">+ Tavolo</button>`;
+ : `<button type="button" class="btn btn-s btn-sm" onclick="apriAggiungiTavoloDaMappa('${ev.eventId}','${sessIdEsc}')">+ Tavolo</button>`;
  const btnAggiungiIscritto = senzaTav
- ? `<button type="button" class="btn btn-s btn-sm" onclick="apriOrgAggiungiIscritto('${String(ev.eventId || "").replace(/'/g,"\\'")}','${String(sess.sessioneId || "").replace(/'/g,"\\'")}','SESSIONE_LIBERA')">+ Iscrizione</button>`
+ ? `<button type="button" class="btn btn-s btn-sm" onclick="apriOrgAggiungiIscritto('${String(ev.eventId || "").replace(/'/g,"\\'")}','${sessIdEsc}','SESSIONE_LIBERA')">+ Iscrizione</button>`
  : "";
- actionsEl.innerHTML = `
- ${btnModifica}
- <button type="button" class="btn btn-o btn-sm" onclick="apriModificaSessioniDaMappa('${ev.eventId}','${String(sess.sessioneId || "").replace(/'/g, "\\'")}')">Sessioni</button>
- ${btnAggiungiTavolo}
- ${btnAggiungiIscritto}
- ${btnCopiaLink}
- <button type="button" class="btn btn-o btn-sm" onclick="apriAvvisoEventoPopup('${ev.eventId}', '${nomeEvEsc}')">Avviso</button>
- ${btnStatoEv}
- `;
+ actionsEl.innerHTML = `${btnAggiungiTavolo}${btnAggiungiIscritto}`;
+}
+
+/** Riporta il dettaglio evento al primo passo (Evento). */
+function _mappaVaiPassoEvento() {
+ switchSessView("sess-panel-evento", document.getElementById("sess-subtab-evento"));
 }
 
 function _syncMappaShellState() {
@@ -12981,10 +13439,12 @@ function apriMappaEvento(evId) {
  if (!ev) return;
 
  const sessioni = sortSessioniPerDataOra(ev.sessioni || []);
+ // Tab sempre cliccabili (serve lo storico); la preselezione va alla prima sessione futura.
+ const primaS = _primaSessioneDisponibile(sessioni);
  const tabsEl = document.getElementById("mappa-sess-tabs");
  if (tabsEl) {
- tabsEl.innerHTML = sessioni.map((s, i) =>
- `<button class="mappa-sess-btn${i===0?' active':''}"
+ tabsEl.innerHTML = sessioni.map(s =>
+ `<button class="mappa-sess-btn${s === primaS ? ' active' : ''}"
  onclick="selezionaMappaSess('${evId}','${s.sessioneId}','${(s.nome||s.sessioneId).replace(/'/g,"\\'")}',this)">
  ${escapeHtml(s.nome || s.sessioneId)}${s.orario ? '<span class="mappa-sess-orario">'+escapeHtml(s.orario)+'</span>' : ''}
  </button>`
@@ -12995,13 +13455,14 @@ function apriMappaEvento(evId) {
  _renderMappaDetailHead();
 
  if (sessioni.length > 0) {
- mappaSessSelezionata = sessioni[0].sessioneId;
- _applyMappaModeForSessione(sessioni[0]);
- renderMappaTavoli(evId, sessioni[0].sessioneId, sessioni[0].nome || sessioni[0].sessioneId);
+ mappaSessSelezionata = primaS.sessioneId;
+ _applyMappaModeForSessione(primaS);
+ renderMappaTavoli(evId, primaS.sessioneId, primaS.nome || primaS.sessioneId);
  } else {
  mappaSessSelezionata = null;
  }
  _renderMappaActionPanel();
+ _mappaVaiPassoEvento();
  refreshMappaContesto(true);
  window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -15594,7 +16055,7 @@ if (document.getElementById("ev-tipo-sessioni")) document.getElementById("ev-tip
  : "Modifica: " + ev.nome);
  document.getElementById("sessioni-list").innerHTML = "";
  sortSessioniPerDataOra(ev.sessioni||[])
- .forEach(s => aggiungiSessione(s.sessioneId, s.nome, s.orario, s.maxPosti, s.tipoSessione, s.fasciaEtaMinima, s.giochiDisponibili, s.dataIso || s.data));
+ .forEach(s => aggiungiSessione(s.sessioneId, s.nome, s.orario, s.maxPosti, s.tipoSessione, s.fasciaEtaMinima, s.giochiDisponibili, s.dataIso || s.data, s.postiGdt));
  if (!ev.sessioni?.length) aggiungiSessione();
  _syncEvDataDaSessioni();
  document.getElementById("tavoli-form-list").innerHTML = "";
@@ -15733,10 +16194,11 @@ function _parseGiochiDisponibiliUI(raw) {
  .filter(Boolean);
 }
 
-function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMinima, giochiDisponibili, data) {
+function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMinima, giochiDisponibili, data, postiGdt) {
  const div = document.createElement("div");
  div.className = "ev-acc-item sess-item";
  const maxPostiNum = parseInt(maxPosti || 0, 10) || 0;
+ const postiGdtNum = parseInt(postiGdt || 0, 10) || 0;
  // GIOCO_LIBERO legacy → selezionato come Gioco Libero (GDT)
  const tipoSess = normalizzaTipoSessione(tipoSessione);
  const senzaTav = _isTipoSessioneFormSenzaTavoli(tipoSess);
@@ -15783,6 +16245,11 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <label class="lbl">Capienza massima</label>
  <input type="number" class="sess-maxposti" min="0" max="500" value="${noMax ? 0 : (maxPostiNum || (senzaTav ? 40 : 0))}">
  <div class="hint">Numero massimo di persone per questa sessione.</div>
+ </div>
+ <div class="field first${senzaTav ? " hidden" : ""} sess-postigdt-wrap">
+ <label class="lbl">Area GDT (posti)</label>
+ <input type="number" class="sess-postigdt" min="0" max="500" value="${postiGdtNum}">
+ <div class="hint">Area di gioco libero nella stessa sessione. Compare in prenotazione come tavolo solo se la sessione ha anche tavoli GDR. 0 = nessuna area.</div>
  </div>
  <div class="field first">
  <label class="lbl">Tipo sessione</label>
@@ -15983,6 +16450,7 @@ function salvaEventoForm() {
  const senza = _isTipoSessioneFormSenzaTavoli(tipoSessione);
  const noMax = senza && !!s.querySelector(".sess-nomax")?.checked;
  const maxRaw = parseInt(s.querySelector(".sess-maxposti")?.value || 0, 10) || 0;
+ const postiGdt = senza ? 0 : (parseInt(s.querySelector(".sess-postigdt")?.value || 0, 10) || 0);
  const dataSess = String(s.querySelector(".sess-data")?.value || "").trim();
  return {
  sessioneId: s.querySelector(".sess-id").value.trim() || "",
@@ -15991,6 +16459,7 @@ function salvaEventoForm() {
  data: dataSess,
  attivo: true,
  maxPosti: (senza && noMax) ? 0 : maxRaw,
+ postiGdt,
  tipoSessione,
  fasciaEtaMinima: senza
  ? String(s.querySelector(".sess-fascia-min")?.value || "").trim()
