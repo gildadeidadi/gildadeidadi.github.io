@@ -8321,3 +8321,17 @@ body.mode-org #utente-detail-content .card-meta-row strong,body.mode-org #utente
 #ev-form-panel .ev-form-section + .ev-form-section{border-top:1px solid #DEC0B6;border-radius:0}
 #ev-form-panel .ev-form-footer{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:8px;background:#fff}
 #ev-form-panel #ev-form-save-btn{background:#1E6C2E;color:#fff;box-shadow:none}
+
+/* Testata come lo Stitch: legno caldo #6F4B33 quasi pieno, i dadi appena visibili sotto un velo quasi pieno. */
+header,
+header.header-org{
+  background-color:#6F4B33;
+  background-image:
+    linear-gradient(rgba(111,75,51,.92), rgba(111,75,51,.92)),
+    url("../img/dice-parchment.jpg");
+  border-bottom:1px solid #DEC0B6;
+}
+#app-header::after,
+header.header-org::after{background:#6F4B33}
+body::after{background:#6F4B33}
+body{background-image:linear-gradient(#6F4B33, #6F4B33)}

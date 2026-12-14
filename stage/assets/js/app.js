@@ -8230,6 +8230,12 @@ function renderUtente(r) {
  setTesto("u-email", r.persona.email||"–");
  setTesto("u-cell", r.persona.cellulare||"–");
  setTesto("h-title", "👋 Ciao, " + nomeParts.split(" ")[0] + "!");
+ // Come nello Stitch: logo a sinistra, saluto a destra (stesso layout delle aree master e co-organizzatore).
+ document.getElementById("app-header")?.classList.add("header-org");
+ const brandRow = document.getElementById("h-brand-row");
+ if (brandRow) brandRow.style.justifyContent = "flex-start";
+ pinOrgHeaderFlush();
+ requestAnimationFrame(syncOrgHeaderOffset);
 
  const nav = document.getElementById("u-ev-nav");
  if (nav) nav.innerHTML = "";
