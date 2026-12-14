@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="../assets/img/logo-mark-96.png">
 <link rel="apple-touch-icon" href="../assets/img/logo-touch-192.png">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=5c21bee">
-<script src="../assets/js/config.js?v=5c21bee" defer></script>
-<script src="../assets/js/environment.js?v=5c21bee" defer></script>
-<script src="../assets/js/api-client.js?v=5c21bee" defer></script>
-<script src="../assets/js/bootstrap.js?v=5c21bee" defer></script>
-<script src="../assets/js/app.js?v=5c21bee" defer></script>
-<script src="../assets/js/session.js?v=5c21bee" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=288d2ac">
+<script src="../assets/js/config.js?v=288d2ac" defer></script>
+<script src="../assets/js/environment.js?v=288d2ac" defer></script>
+<script src="../assets/js/api-client.js?v=288d2ac" defer></script>
+<script src="../assets/js/bootstrap.js?v=288d2ac" defer></script>
+<script src="../assets/js/app.js?v=288d2ac" defer></script>
+<script src="../assets/js/session.js?v=288d2ac" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -150,7 +150,43 @@
  </div>
  </div>
 
+ <div id="sede-main" class="hidden">
+ <div id="sede-fa"></div>
+ <div class="card sede-profile-card">
+ <div class="card-head">
+ <div class="card-head-icon">🤝</div>
+ <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0">
+ <h2 id="s-nome" style="margin:0">Area Co-organizzatore</h2>
+ <div id="s-referente" style="font-size:12px;font-weight:600;color:rgba(255,255,255,.88)"></div>
  </div>
+ </div>
+ <div class="card-body">
+ <div class="sede-profile-meta" id="s-profile-meta">—</div>
+ </div>
+ </div>
+
+ <!-- STEP 1: griglia eventi -->
+ <div id="sede-lv1">
+ <div class="coorg-events-head">
+ <div class="sec-title">📅 I tuoi eventi</div>
+ <p class="org-tab-desc">Eventi in cui sei luogo ospitante oppure co-organizzatore. Apri un evento per gestire tavoli e iscrizioni.</p>
+ </div>
+ <div id="s-eventi-grid" class="mappa-ev-grid"></div>
+ </div>
+
+ <!-- STEP 2: dettaglio evento -->
+ <div id="sede-step2" class="hidden">
+ <div class="coorg-event-panel">
+ <div class="coorg-event-top">
+ <button type="button" class="btn btn-o btn-sm sede-det-back" onclick="sedeChiudiEvento()">← Eventi</button>
+ <div class="sede-det-bar">
+ <div class="sede-det-bar-left">
+ <div id="sede-det-title"></div>
+ <div id="sede-det-meta"></div>
+ </div>
+ </div>
+ </div>
+ <div class="coorg-sess-bar" id="sede-sess-bar">
  <div class="coorg-sess-label">Sessione</div>
  <div id="sede-sess-tabs" class="coorg-sess-tabs" role="tablist" aria-label="Sessioni evento"></div>
  </div>
@@ -208,6 +244,7 @@
  <div class="field first">
  <label class="lbl" for="s-isc-fascia">Fascia età</label>
  <select id="s-isc-fascia"></select>
+ </div>
  </div>
  <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">
  <input type="checkbox" id="s-isc-email-send">
@@ -1083,6 +1120,7 @@
  </div>
 
  <!-- OVERLAY DETTAGLIO TAVOLO (registrazione) -->
+ <div id="tavolo-detail-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiDettaglioTavolo()">
  <div class="dialog user-detail-dialog" onclick="event.stopPropagation()">
  <div class="card-head user-detail-head">
  <div class="card-head-icon">🧩</div>

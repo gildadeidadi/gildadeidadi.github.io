@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="assets/img/logo-mark-96.png">
 <link rel="apple-touch-icon" href="assets/img/logo-touch-192.png">
 <link rel="preload" as="image" href="assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="assets/css/app.css?v=5c21bee">
-<script src="assets/js/config.js?v=5c21bee" defer></script>
-<script src="assets/js/environment.js?v=5c21bee" defer></script>
-<script src="assets/js/api-client.js?v=5c21bee" defer></script>
-<script src="assets/js/bootstrap.js?v=5c21bee" defer></script>
-<script src="assets/js/app.js?v=5c21bee" defer></script>
-<script src="assets/js/session.js?v=5c21bee" defer></script>
+<link rel="stylesheet" href="assets/css/app.css?v=288d2ac">
+<script src="assets/js/config.js?v=288d2ac" defer></script>
+<script src="assets/js/environment.js?v=288d2ac" defer></script>
+<script src="assets/js/api-client.js?v=288d2ac" defer></script>
+<script src="assets/js/bootstrap.js?v=288d2ac" defer></script>
+<script src="assets/js/app.js?v=288d2ac" defer></script>
+<script src="assets/js/session.js?v=288d2ac" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -429,60 +429,10 @@
  <button id="reg-ok-copia" class="btn btn-o hidden" type="button" onclick="regOkCopiaLink(this)">🔗 Copia link prenotazione</button>
  <button class="btn btn-s" type="button" onclick="hide('reg-ok');regTornaStep1()">📅 Torna agli eventi</button>
  </div>
- <!-- riga tenuta per le ancore di dev/scripts/pagine-web.js (blocco Utente da 1655) -->
  </div>
  </div>
  </div>
  </div><!-- /reg-main -->
-
- <!-- ═══ GESTIONE UTENTE (UUID) ═══ -->
- <div id="user-main" class="hidden">
- <div id="user-fa"></div>
-
- <!-- Intro per utente già iscritto -->
- <p id="user-intro" class="user-intro hidden">Qui puoi modificare o cancellare le prenotazioni e aggiungere altre aree. <br><strong>Consiglio:</strong> salva questa pagina nei preferiti per tornare quando vuoi.</p>
-
- <!-- Info persona -->
- <div class="card">
- <div class="card-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
- <div style="display:flex;align-items:center;gap:8px">
- <div class="card-head-icon">👤</div><h2 id="u-nome">–</h2>
- </div>
- <div id="u-edit-actions" style="display:flex;align-items:center;justify-content:flex-end;gap:10px">
- <button type="button" class="btn btn-s btn-sm" onclick="apriPreferenzeEmail()">📩 Preferenze email</button>
- <button type="button" class="btn btn-o btn-sm" onclick="apriModificaDatiUtente()">✏️ Modifica i miei dati</button>
- </div>
- </div>
- <div class="card-body">
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px">
- <div>
- <div class="lbl" style="margin-bottom:4px">Email</div>
- <div id="u-email" style="font-weight:600;font-size:15px">–</div>
- </div>
- <div>
- <div class="lbl" style="margin-bottom:4px">Cellulare</div>
- <div id="u-cell" style="font-weight:600;font-size:15px">–</div>
- </div>
- </div>
- <div id="u-edit-form" class="hidden" style="margin-top:14px;border-top:1px solid var(--vellum);padding-top:12px">
- <div class="row2">
- <div class="field first">
- <label class="lbl">Nome</label>
- <input type="text" id="u-edit-nome" placeholder="Il tuo nome e cognome">
- </div>
- <div class="field first">
- <label class="lbl">Cellulare</label>
- <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">
- <input type="checkbox" id="s-isc-email-send">
- Invia email di conferma (solo se c’è email)
- </label>
- </div>
- <footer class="modifica-dialog-footer">
- <button type="button" class="btn btn-o btn-sm" onclick="chiudiSedeIscriviPopup()">Annulla</button>
- <button type="button" class="btn btn-s btn-sm" id="s-isc-submit" onclick="confermaSedeIscrivi()">Salva iscrizione</button>
- </footer>
- </div>
- </div>
  <!-- OVERLAY CONFIRM -->
  <div id="overlay" class="overlay hidden">
  <div class="dialog">
@@ -1346,6 +1296,7 @@
  </div>
 
  <!-- OVERLAY DETTAGLIO TAVOLO (registrazione) -->
+ <div id="tavolo-detail-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiDettaglioTavolo()">
  <div class="dialog user-detail-dialog" onclick="event.stopPropagation()">
  <div class="card-head user-detail-head">
  <div class="card-head-icon">🧩</div>

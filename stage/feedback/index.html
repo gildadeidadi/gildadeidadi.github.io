@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="../assets/img/logo-mark-96.png">
 <link rel="apple-touch-icon" href="../assets/img/logo-touch-192.png">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=5c21bee">
-<script src="../assets/js/config.js?v=5c21bee" defer></script>
-<script src="../assets/js/environment.js?v=5c21bee" defer></script>
-<script src="../assets/js/api-client.js?v=5c21bee" defer></script>
-<script src="../assets/js/bootstrap.js?v=5c21bee" defer></script>
-<script src="../assets/js/app.js?v=5c21bee" defer></script>
-<script src="../assets/js/session.js?v=5c21bee" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=288d2ac">
+<script src="../assets/js/config.js?v=288d2ac" defer></script>
+<script src="../assets/js/environment.js?v=288d2ac" defer></script>
+<script src="../assets/js/api-client.js?v=288d2ac" defer></script>
+<script src="../assets/js/bootstrap.js?v=288d2ac" defer></script>
+<script src="../assets/js/app.js?v=288d2ac" defer></script>
+<script src="../assets/js/session.js?v=288d2ac" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -94,19 +94,8 @@
 
  <div id="no-uuid" class="hidden"></div>
 
- </div>
- </div>
- <div class="coorg-sess-bar" id="sede-sess-bar">
- <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">
- <input type="checkbox" id="s-isc-email-send">
- Invia email di conferma (solo se c’è email)
- </label>
- </div>
- <footer class="modifica-dialog-footer">
- <button type="button" class="btn btn-o btn-sm" onclick="chiudiSedeIscriviPopup()">Annulla</button>
- <button type="button" class="btn btn-s btn-sm" id="s-isc-submit" onclick="confermaSedeIscrivi()">Salva iscrizione</button>
- </footer>
- </div>
+ <div id="feedback-main" class="hidden">
+ <div id="feedback-root" class="feedback-wrap"></div>
  </div>
  <!-- OVERLAY CONFIRM -->
  <div id="overlay" class="overlay hidden">
@@ -971,6 +960,7 @@
  </div>
 
  <!-- OVERLAY DETTAGLIO TAVOLO (registrazione) -->
+ <div id="tavolo-detail-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiDettaglioTavolo()">
  <div class="dialog user-detail-dialog" onclick="event.stopPropagation()">
  <div class="card-head user-detail-head">
  <div class="card-head-icon">🧩</div>
