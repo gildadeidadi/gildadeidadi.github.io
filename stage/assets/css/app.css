@@ -8335,3 +8335,9 @@ header.header-org{
 header.header-org::after{background:#6F4B33}
 body::after{background:#6F4B33}
 body{background-image:linear-gradient(#6F4B33, #6F4B33)}
+/* Anche con la foto di testata da Config (Apps Script): stesso velo dello Stitch. */
+header.header-bg-image{
+  background:
+    linear-gradient(rgba(111,75,51,.92), rgba(111,75,51,.92)),
+    #6F4B33 var(--header-bg-image) center / cover no-repeat;
+}
