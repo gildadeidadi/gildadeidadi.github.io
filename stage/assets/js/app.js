@@ -5388,10 +5388,15 @@ function _mostraCodiceOk(res, tavoloTxt) {
  if (copia) { copia.dataset.link = link; copia.classList.toggle("hidden", !link); }
 }
 
-function _messaggioOkEmail(email) {
+function _nomeTavoloPref(id) {
+ const t = (regTavoliCorrenti || []).find(x => String(x.id) === String(id));
+ return t ? t.gioco : id;
+}
+
+function _messaggioOkEmail(email, attesa) {
  const t = document.querySelector("#reg-ok h2");
  const p = document.getElementById("reg-ok-msg");
- if (t) t.textContent = "Prenotazione confermata!";
+ if (t) t.textContent = attesa ? "Sei in lista d'attesa!" : "Prenotazione confermata!";
  if (p) p.innerHTML = email
  ? `Abbiamo registrato il tuo posto e inviato il riepilogo via email a <strong>${escapeHtml(email)}</strong>.<br>Conserva il link personale per gestire o modificare la prenotazione.`
  : `Abbiamo registrato il tuo posto.<br>Conserva il link personale per gestire o modificare la prenotazione.`;
@@ -6478,8 +6483,8 @@ function regSelezionaEvento(evId) {
    return acc;
   }, []).length >= 2);
   descS2.innerHTML = piuDate
-   ? "I tavoli sono prenotabili su tutte le sessioni che vedi qua sotto. Scegli uno o più tavoli in ordine di preferenza: proveremo ad assegnarti il primo disponibile. Se non ci sono posti, entrerai in lista d'attesa con le preferenze indicate."
-   : "Scegli uno o più tavoli in ordine di preferenza: proveremo ad assegnarti il primo disponibile. Se non ci sono posti, entrerai in lista d'attesa con le preferenze indicate.";
+   ? "I tavoli sono prenotabili su tutte le sessioni che vedi qua sotto. Scegli un tavolo per sessione. Se non ci sono posti, puoi entrare in lista d'attesa indicando più tavoli in ordine di preferenza."
+   : "Scegli un tavolo. Se non ci sono posti, puoi entrare in lista d'attesa indicando più tavoli in ordine di preferenza.";
  }
 
  // Evento misto: prima si sceglie GDR o GDT (regScegliTipoMisto), poi si va ai dati.
@@ -7179,7 +7184,7 @@ function aggiornaRegSummary() {
  const fasceOk = regAttesaFasciaEta && regAttesaFasciaEta.trim() !== "";
  const prefsOk = regAttesaPreferenze && regAttesaPreferenze.length > 0;
  const prefsText = prefsOk
- ? ` · <span style="color:var(--smoke);font-style:italic;font-size:12px">🎲 Tavoli preferiti: ${regAttesaPreferenze.join(", ")}</span>`
+ ? ` · <span style="color:var(--smoke);font-style:italic;font-size:12px">🎲 Tavoli preferiti: ${regAttesaPreferenze.map(_nomeTavoloPref).join(", ")}</span>`
  : ` · <span style="color:var(--err);font-size:11px">⚠ Seleziona almeno un tavolo preferito</span>`;
  textEl.innerHTML = `⏳ <strong>Lista d'attesa</strong> · <span style="font-family:var(--font-m);color:var(--ember)">${regAttesaNumPersone} person${regAttesaNumPersone===1?"a":"e"}</span>` +
  (fasceOk ? ` · <span style="color:var(--smoke);font-style:italic;font-size:12px">🎯 ${regAttesaFasciaEta}</span>` : ` · <span style="color:var(--err);font-size:11px">⚠ Seleziona fascia età</span>`) +
@@ -7608,7 +7613,7 @@ function renderRegRiepilogo() {
  ? `<div class="rrep-item"><div class="rrep-lbl">🎲 Tavolo</div><div class="rrep-val">⏳ Lista d'attesa</div></div>
  <div class="rrep-item"><div class="rrep-lbl">Persone</div><div class="rrep-val">${regAttesaNumPersone}</div></div>
  <div class="rrep-item"><div class="rrep-lbl">Fasce età</div><div class="rrep-val" style="font-size:12px;color:var(--smoke)">${labelsFasciaCsv(regAttesaFasciaEta) || "–"}</div></div>
- <div class="rrep-item"><div class="rrep-lbl">Tavoli preferiti</div><div class="rrep-val" style="font-size:12px;color:var(--smoke)">${(regAttesaPreferenze||[]).join(", ") || "–"}</div></div>`
+ <div class="rrep-item"><div class="rrep-lbl">Tavoli preferiti</div><div class="rrep-val" style="font-size:12px;color:var(--smoke)">${(regAttesaPreferenze||[]).map(_nomeTavoloPref).join(", ") || "–"}</div></div>`
  : entries.map(t => `
  <div class="rrep-item">
  <div class="rrep-lbl">🎲 Tavolo</div>
@@ -8071,7 +8076,7 @@ function _inviaPayloadsInSerie(payloads, idx, warnsAll) {
  if (res?.ritardoEmail) warns.push(MSG_RITARDO_MAIL);
  regShowSuccessWarnings(warns);
  show("reg-recupera-link");
- _messaggioOkEmail(email);
+ _messaggioOkEmail(email, !!(res?.listaAttesa || regAttesaSelezionata));
  _mostraCodiceOk(res); _presenzaSegnaEsito("confermata"); show("reg-ok");
  if (warns.length) showNotifyPopup(warns.join(" "), "info");
  })
@@ -8082,7 +8087,7 @@ function _inviaPayloadsInSerie(payloads, idx, warnsAll) {
  document.body.classList.remove("reg-sending");
  document.getElementById("r-submit").disabled = false;
  show("reg-recupera-link");
- _messaggioOkEmail(email);
+ _messaggioOkEmail(email, !!regAttesaSelezionata);
  _mostraCodiceOk(res); _presenzaSegnaEsito("confermata"); show("reg-ok");
  showNotifyPopup("Prenotazione confermata.", "ok");
  })
