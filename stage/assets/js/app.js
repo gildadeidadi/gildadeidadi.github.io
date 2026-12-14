@@ -32,7 +32,7 @@ const APP_CONFIG = window.GILDA_CONFIG || {};
  document.addEventListener("visibilitychange", () => { if (!document.hidden) controlla(); });
 })();
 // Funzioni riservate all'organizzazione: su GAS passano da gildaInvocaOrg (verifica la sessione lato server).
-const GILDA_ORG_METODI = new Set(["getDatiOrganizzatore", "getDatiRevision", "getProfiloGiocatoreOrg", "salvaOpzioniConfig", "salvaEvento", "disattivaEvento", "attivaEvento", "aggiornaDatiPersona", "salvaHashPassword", "setupFogliConfig", "verificaStruttura", "eseguiMigrazioni", "inviaEmailTest", "getLogAzioni", "annullaListeAttesaPerTavolo", "inviaPromemoriaListaAttesa", "orgAggiungiIscrittoTavolo", "assegnaDaListaAttesa", "orgConfermaPresenza", "orgAggiungiSede", "orgImpostaPasswordSede", "orgImpostaPasswordMaster", "orgInviaInvitoMaster", "apriSessioneMasterDaOrg", "apriSessioneSedeDaOrg", "apriSessioneUtenteDaOrg", "orgModificaPrenotazione", "orgImpostaAttivoSede", "orgAggiungiMaster", "orgAggiungiUtente", "orgAggiornaTavoloInfo", "orgGetAvventurePerMaster", "orgResolveTavoloAdventureMaster", "orgRicostruisciAvventureDaTavoliLegacy", "orgSetTavoloVisibilePrenotazioni", "salvaLuogoConfig", "getLuoghiConfig", "aggiungiSistemaGiocoConfig", "getSistemiGiocoConfig", "aggiungiFasciaEtaConfig", "getModuloFeedbackAdmin", "salvaModuloFeedbackAdmin", "creaModuloFeedbackEvento", "eliminaModuloFeedbackEvento", "inviaModuloFeedback", "inviaNotificaNuovoEvento", "getDettaglioAvvisoEvento", "inviaAvvisoEventoAnnullato", "orgAnteprimaNonPresentati", "orgInviaMailNonPresentati", "anteprimaAvvisoNuoviTavoli", "anteprimaAvvisoNuoviGiochi", "elencaAnomaliePrenotazioni", "risolviAnomaliaPrenotazione", "ripristinaPrenotazioniStoricheCancellate", "esportaCsvEvento", "eseguiBackupFogliManuale", "getStatoBackupFogli", "ricostruisciFoglioMastersJob", "ricostruisciFoglioUtentiJob", "getStatoEmailOrganizzatore", "azioneCodaEmail","getStatoTriggerSchedulati", "installaTriggerBackupGiornaliero", "installaTriggerHealthCheckGiornaliero", "installaTriggerCodaEmailOgni30Min", "processaCodaEmailSchedulato", "archiviaLogAzioniVecchi", "purgaLogFormAzioni", "healthCheckFogliSchedulato", "resetFogliSetup", "verificaAvventureGiaGiocatePerEmailPreview", "sincronizzaEventoWordPress", "presenzaDettagli", "presenzaDettagliTutti", "orgConfermaPresenzaPartecipante", "orgConfermaTuttiPrenotazione"]);
+const GILDA_ORG_METODI = new Set(["getDatiOrganizzatore", "getDatiRevision", "getProfiloGiocatoreOrg", "salvaOpzioniConfig", "salvaEvento", "disattivaEvento", "attivaEvento", "salvaHashPassword", "setupFogliConfig", "verificaStruttura", "eseguiMigrazioni", "inviaEmailTest", "getLogAzioni", "annullaListeAttesaPerTavolo", "inviaPromemoriaListaAttesa", "orgAggiungiIscrittoTavolo", "assegnaDaListaAttesa", "orgConfermaPresenza", "orgAggiungiSede", "orgImpostaPasswordSede", "orgImpostaPasswordMaster", "orgInviaInvitoMaster", "apriSessioneMasterDaOrg", "apriSessioneSedeDaOrg", "apriSessioneUtenteDaOrg", "orgModificaPrenotazione", "orgImpostaAttivoSede", "orgAggiungiMaster", "orgAggiungiUtente", "orgAggiornaTavoloInfo", "orgGetAvventurePerMaster", "orgResolveTavoloAdventureMaster", "orgRicostruisciAvventureDaTavoliLegacy", "orgSetTavoloVisibilePrenotazioni", "salvaLuogoConfig", "getLuoghiConfig", "aggiungiSistemaGiocoConfig", "getSistemiGiocoConfig", "aggiungiFasciaEtaConfig", "getModuloFeedbackAdmin", "salvaModuloFeedbackAdmin", "creaModuloFeedbackEvento", "eliminaModuloFeedbackEvento", "inviaModuloFeedback", "inviaNotificaNuovoEvento", "getDettaglioAvvisoEvento", "inviaAvvisoEventoAnnullato", "orgAnteprimaNonPresentati", "orgInviaMailNonPresentati", "anteprimaAvvisoNuoviTavoli", "anteprimaAvvisoNuoviGiochi", "elencaAnomaliePrenotazioni", "risolviAnomaliaPrenotazione", "ripristinaPrenotazioniStoricheCancellate", "esportaCsvEvento", "eseguiBackupFogliManuale", "getStatoBackupFogli", "ricostruisciFoglioMastersJob", "ricostruisciFoglioUtentiJob", "getStatoEmailOrganizzatore", "azioneCodaEmail","getStatoTriggerSchedulati", "installaTriggerBackupGiornaliero", "installaTriggerHealthCheckGiornaliero", "installaTriggerCodaEmailOgni30Min", "processaCodaEmailSchedulato", "archiviaLogAzioniVecchi", "purgaLogFormAzioni", "healthCheckFogliSchedulato", "resetFogliSetup", "verificaAvventureGiaGiocatePerEmailPreview", "sincronizzaEventoWordPress", "presenzaDettagli", "presenzaDettagliTutti", "orgConfermaPresenzaPartecipante", "orgConfermaTuttiPrenotazione"]);
 function gildaRun() {
  const base = google.script.run;
  if (!(window.gildaApi && window.gildaApi.transport && window.gildaApi.transport() === "gas")) return base;
@@ -8486,7 +8486,7 @@ function salvaDatiUtente() {
  endActionOverlay();
  flash("user-fa","❌ Errore: " + _messaggioErroreServer(err),"err");
  })
- .aggiornaDatiPersona(UUID, { nome, cellulare });
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "aggiornaDatiPersona", [UUID, { nome, cellulare }]);
 }
 
 function switchUserTab(panelId, btn) {
@@ -9156,10 +9156,8 @@ function _collectSessioniAggiungiTabs(prenotazioni, sessioniAggiungibili) {
  const block = sessioniAggiungibili[evId];
  if (!block || !Array.isArray(block.sessioni) || !block.sessioni.length) return;
  const sample = (prenotazioni || []).find(p => p.eventId === evId);
- const eventData = sample?.eventData || "";
- if (eventData && isDataPassata(eventData)) return;
  const evNome = sample?.eventNome || block.ev?.nome || evId;
- block.sessioni.forEach(s => {
+ block.sessioni.filter(s => !_sessioneGiaPassata(s)).forEach(s => {
  rows.push(Object.assign({}, s, { _addEvId: evId, _addEvNome: evNome }));
  });
  });
@@ -9299,7 +9297,7 @@ function renderListaPren(prenotazioni, filtroEvId, sessioniAggiungibili, filtroS
  const eventoNonPassato = !eventDataPren || !isDataPassata(eventDataPren) || !!(rangeLbl && !isDataPassata(rangeLbl.split("–")[1] || rangeLbl));
  if (eventoNonPassato) {
  aggiungibili = sessioniAggiungibili[evIdSel];
- addSessioni = (aggiungibili.sessioni || []).map(s => Object.assign({}, s, { _addEvId: evIdSel, _addEvNome: sampleEv?.eventNome || aggiungibili.ev?.nome || evIdSel }));
+ addSessioni = (aggiungibili.sessioni || []).filter(s => !_sessioneGiaPassata(s)).map(s => Object.assign({}, s, { _addEvId: evIdSel, _addEvNome: sampleEv?.eventNome || aggiungibili.ev?.nome || evIdSel }));
  }
  }
  if (sessNav) {
@@ -10447,7 +10445,7 @@ function reinviaInvitoBooking(bookingId, participantId) {
  else flash("user-fa", "⚠️ " + (res?.errore || "Errore reinvio invito."), "err");
  })
  .withFailureHandler(err => flash("user-fa", "❌ " + _messaggioErroreServer(err), "err"))
- .reinviaInvitoPartecipante(UUID, bookingId, participantId);
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "reinviaInvitoPartecipante", [UUID, bookingId, participantId]);
 }
 
 function rimuoviPartecipanteBooking(bookingId, participantId) {
@@ -15969,7 +15967,7 @@ function eventoEPassato(ev) {
 /** True se l'utente può modificare o cancellare la prenotazione (solo per eventi attivi e non passati). */
 function puoModificarePrenotazione(p) {
  if (!p || !p.eventId) return false;
- if (isDataPassata(p.eventData)) return false;
+ if (isDataPassata(p.dataSessioneIso || p.eventData)) return false;
  return true;
 }
 
