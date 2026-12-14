@@ -6811,16 +6811,9 @@ function renderRegTavoli(evId, sessId, tavoli) {
  }
  grid.classList.toggle("single", tavoli.length === 1);
 
- // Evento → Sessione → Area → Tavolo: se la sessione ha più aree, ogni area ha la sua intestazione.
- const areeMiste = new Set(tavoli.map(t => t.area || "GDR")).size > 1;
- const nomiArea = { GDR: "Area GDR · tavoli", GDT: "Area GDT · giochi da tavolo", SESSIONE: "Sessione" };
- let areaPrec = null;
-
+ // Tavoli GDR e card GDT nella stessa griglia, senza intestazioni di area (Stitch).
  grid.innerHTML = tavoli.map((t, i) => {
- const areaHdr = (areeMiste && (t.area || "GDR") !== areaPrec)
- ? `<div class="reg-area-hdr" style="grid-column:1/-1">${nomiArea[t.area || "GDR"]}</div>`
- : "";
- areaPrec = t.area || "GDR";
+ const areaHdr = "";
  const occ = Math.min(t.occupati, t.max);
  const pct = t.max > 0 ? Math.round(occ / t.max * 100) : 0;
  const lib = Math.max(0, t.max - occ);
@@ -8231,10 +8224,12 @@ function renderUtente(r) {
  gestisciOptOutDaUrl();
 
  const nomeParts = (r.persona.nome||"Partecipante");
- document.getElementById("u-nome").textContent = nomeParts;
- document.getElementById("u-email").textContent = r.persona.email||"–";
- document.getElementById("u-cell").textContent = r.persona.cellulare||"–";
- document.getElementById("h-title").textContent = "👋 Ciao, " + nomeParts.split(" ")[0] + "!";
+ // La pagina utente/ di GitHub Pages non ha tutti questi campi: si scrive solo in quelli presenti.
+ const setTesto = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+ setTesto("u-nome", nomeParts);
+ setTesto("u-email", r.persona.email||"–");
+ setTesto("u-cell", r.persona.cellulare||"–");
+ setTesto("h-title", "👋 Ciao, " + nomeParts.split(" ")[0] + "!");
 
  const nav = document.getElementById("u-ev-nav");
  if (nav) nav.innerHTML = "";
@@ -8472,9 +8467,9 @@ function salvaDatiUtente() {
  email: persona.email || (datiUtente.persona?.email || ""),
  cellulare: persona.cellulare || cellulare
  };
- document.getElementById("u-nome").textContent = datiUtente.persona.nome || "Partecipante";
- document.getElementById("u-cell").textContent = datiUtente.persona.cellulare || "–";
- document.getElementById("h-title").textContent = "👋 Ciao, " + (datiUtente.persona.nome || "Partecipante").split(" ")[0] + "!";
+ [["u-nome", datiUtente.persona.nome || "Partecipante"], ["u-cell", datiUtente.persona.cellulare || "–"],
+  ["h-title", "👋 Ciao, " + (datiUtente.persona.nome || "Partecipante").split(" ")[0] + "!"]]
+  .forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.textContent = v; });
  chiudiModificaDatiUtente();
  flash("user-fa","Dati aggiornati.","ok");
  } else {

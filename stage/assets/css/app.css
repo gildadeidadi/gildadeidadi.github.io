@@ -6817,7 +6817,6 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
 .part-rubrica{display:flex;gap:8px;flex-wrap:wrap}
 .part-rubrica select{flex:1;min-width:200px}
 @media (max-width: 640px){.part-campi{grid-template-columns:1fr}}
-.reg-area-hdr{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ash);margin-top:6px;padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,.08)}
 .reg-tav-card.pieno{
  opacity:.5;
  cursor:pointer; /* tavolo pieno: cliccabile per la lista d'attesa */
