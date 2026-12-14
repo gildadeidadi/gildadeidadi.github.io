@@ -1859,7 +1859,7 @@ function avviaAccessoDaLink(uuid) {
  setAppTitle("Le mie prenotazioni");
  const stOrg = String(new URLSearchParams(window.location.search).get("st") || "").trim();
  if (stOrg && id) { _entraUtenteConSessioneOrg(id, stOrg); return; }
- if (_otpSessioneOk(id)) {
+ if (_otpSessioneOk(id) || _utenteSessionGet(id)) {
  setHSub("Gestisci la tua prenotazione");
  caricaUtente();
  return;
@@ -5842,7 +5842,7 @@ mostraFallbackCaricamentoUtente(_erroreRispostaVuota());
  }
  if (r.ok === false && r.code === "SESSIONE") {
  // Link scaduto o già usato: si chiede subito un codice nuovo, senza pagina d'errore.
- try { sessionStorage.removeItem("gilda_otp_ok"); } catch (_e) {}
+ try { sessionStorage.removeItem("gilda_otp_ok"); localStorage.removeItem(UTENTE_SESSION_KEY); } catch (_e) {}
  hide("no-uuid"); // via il messaggio del watchdog "Caricamento non completato"
  avviaAccessoDaLink(UUID);
  return;
