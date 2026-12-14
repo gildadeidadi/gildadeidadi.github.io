@@ -8324,7 +8324,7 @@ function confermaUnificaNomeUtente() {
  if (btn) btn.disabled = false;
  flash("user-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .consolidaNomeUtente(UUID, nome);
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "consolidaNomeUtente", [UUID, nome]);
 }
 
 let _optOutUrlHandled = false;
@@ -8359,7 +8359,7 @@ function salvaPreferenzeEmail() {
  if (chk) chk.disabled = false;
  flash("user-fa", "❌ Errore: " + _messaggioErroreServer(err), "err");
  })
- .setPreferenzeEmail(UUID, { optOutNewEvent });
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "setPreferenzeEmail", [UUID, { optOutNewEvent }]);
 }
 
 function gestisciOptOutDaUrl() {
@@ -8408,7 +8408,7 @@ function gestisciOptOutDaUrl() {
  window.history.replaceState({}, "", url.toString());
  } catch (e) {}
  })
- .setPreferenzeEmail(UUID, { optOutNewEvent: true });
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "setPreferenzeEmail", [UUID, { optOutNewEvent: true }]);
 }
 
 function apriPreferenzeEmail() {
@@ -8569,7 +8569,7 @@ function salvaAmiciziaUtente() {
  chiudiFormAmicizia();
  })
  .withFailureHandler(err => flash("user-fa", "❌ " + _messaggioErroreServer(err), "err"))
- .salvaAmiciziaUtente(UUID, payload);
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "salvaAmiciziaUtente", [UUID, payload]);
 }
 
 function eliminaAmiciziaUtente(friendId) {
@@ -8584,7 +8584,7 @@ function eliminaAmiciziaUtente(friendId) {
  flash("user-fa", "✅ Amicizia eliminata.", "ok");
  })
  .withFailureHandler(err => flash("user-fa", "❌ " + _messaggioErroreServer(err), "err"))
- .eliminaAmiciziaUtente(UUID, friendId);
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "eliminaAmiciziaUtente", [UUID, friendId]);
  });
 }
 
@@ -8782,7 +8782,7 @@ function rimuoviMeDaBooking(bookingId) {
  }
  })
  .withFailureHandler(err => flash("user-fa", "❌ " + _messaggioErroreServer(err), "err"))
- .rimuoviMeDaPrenotazione(UUID, bookingId);
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "rimuoviMeDaPrenotazione", [UUID, bookingId]);
  });
 }
 
@@ -10218,7 +10218,7 @@ function salvaModifica(p, sKey) {
  doCambio();
  })
  .withFailureHandler(err => flash("user-fa", "❌ " + _messaggioErroreServer(err), "err"))
- .salvaPartecipantiPrenotazione(UUID, p.bookingId, partList, true);
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "salvaPartecipantiPrenotazione", [UUID, p.bookingId, partList, true]);
  } else {
  doCambio();
  }
@@ -10437,7 +10437,7 @@ function persistPartecipantiLista(bookingId, list, onOk) {
  .withFailureHandler(err => {
  flash("user-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .salvaPartecipantiPrenotazione(UUID, bookingId, list, true);
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "salvaPartecipantiPrenotazione", [UUID, bookingId, list, true]);
 }
 
 function reinviaInvitoBooking(bookingId, participantId) {
@@ -10458,7 +10458,7 @@ function rimuoviPartecipanteBooking(bookingId, participantId) {
  else flash("user-fa", "⚠️ " + (res?.errore || _erroreRispostaVuota()), "err");
  })
  .withFailureHandler(err => flash("user-fa", "❌ " + _messaggioErroreServer(err), "err"))
- .rimuoviPartecipanteDaPrenotazione(UUID, bookingId, participantId);
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "rimuoviPartecipanteDaPrenotazione", [UUID, bookingId, participantId]);
  });
 }
 
@@ -10474,7 +10474,7 @@ function trasferisciProprietaBooking(bookingId, newOwnerUuid) {
  }
  })
  .withFailureHandler(err => flash("user-fa", "❌ " + _messaggioErroreServer(err), "err"))
- .trasferisciProprietaPrenotazione(UUID, bookingId, newOwnerUuid);
+ .gildaInvocaUtente(_utenteSessionGet(UUID), "trasferisciProprietaPrenotazione", [UUID, bookingId, newOwnerUuid]);
  });
 }
 
