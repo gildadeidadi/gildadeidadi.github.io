@@ -17,7 +17,21 @@ const APP_CONFIG = window.GILDA_CONFIG || {};
  try { if (window.top && window.top !== window) window.top.postMessage({ type: "gilda-reload" }, "*"); } catch (_e) {}
  setTimeout(() => location.reload(), 1500);
  };
+ const nuovaVersione = () => bloccaPerRilascio("È stata pubblicata una nuova versione", "Ricarica la pagina per continuare. Nel frattempo le operazioni sono sospese.");
+ // Sito statico (build "web-…"): il rilascio cambia environment.js, non il build del server. Lo rileggiamo senza cache.
+ function controllaWeb() {
+ const src = document.querySelector('script[src*="environment.js"]')?.src;
+ if (!src || typeof fetch !== "function") return;
+ fetch(src.split("?")[0] + "?t=" + Date.now(), { cache: "no-store" })
+ .then(r => (r.ok ? r.text() : ""))
+ .then(t => {
+ const b = (String(t).match(/"buildId"\s*:\s*"([^"]+)"/) || [])[1];
+ if (b && b !== APP_CONFIG.buildId) nuovaVersione();
+ })
+ .catch(() => {});
+ }
  function controlla() {
+ if (/^web-/.test(APP_CONFIG.buildId)) controllaWeb();
  try {
  gildaRun()
  .withSuccessHandler(b => {

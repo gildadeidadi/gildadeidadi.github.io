@@ -8400,6 +8400,9 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 }
 
 /* Card tavolo: contatore posti in alto a destra, accanto al nome */
-.reg-tav-card .rtc-head .rtc-qty-wrap{flex:0 0 auto;margin-left:auto;padding:3px 8px;gap:10px;box-shadow:0 2px 8px rgba(74,44,17,.12)}
+/* Assoluto: così l'altezza del contatore non allunga la testata e non spinge giù i badge. */
+.reg-tav-card{position:relative}
+.reg-tav-card .rtc-head .rtc-qty-wrap{position:absolute;top:10px;right:10px;z-index:1;padding:3px 8px;gap:10px;box-shadow:0 2px 8px rgba(74,44,17,.12)}
+.reg-tav-card .rtc-head:has(.rtc-qty-wrap:not(.hidden)) .rtc-nome{padding-right:110px}
 .reg-tav-card .rtc-head .qty-btn{width:28px;height:28px;font-size:17px}
 .reg-tav-card .rtc-head .qty-val{font-size:16px;min-width:20px}
