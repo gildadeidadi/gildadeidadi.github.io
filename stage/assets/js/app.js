@@ -11647,6 +11647,8 @@ function renderOrgDash() {
  const sf = document.getElementById("f-evento");
  const te = document.getElementById("tav-ev");
  const fe = document.getElementById("fasce-ev");
+ // I refresh in background ricostruiscono i menu: conserva l'evento già scelto.
+ const scelte = [sf, te, fe].map(s => (s ? s.value : ""));
  sf.innerHTML = `<option value="">— Tutti gli eventi —</option>`;
  if (te) { te.innerHTML = ""; }
  fe.innerHTML = `<option value="">— Tutti gli eventi —</option>`;
@@ -11655,6 +11657,9 @@ function renderOrgDash() {
  if (s) s.insertAdjacentHTML("beforeend",`<option value="${e.eventId}">${e.nome}</option>`);
  });
  if (te) te.insertAdjacentHTML("beforeend",`<option value="${e.eventId}">${e.nome}</option>`);
+ });
+ [sf, te, fe].forEach((s, i) => {
+ if (s && scelte[i] && [...s.options].some(o => o.value === scelte[i])) s.value = scelte[i];
  });
  if (te) aggiornaSessTav();
  renderTabella();
@@ -11814,13 +11819,13 @@ function ripristinaVistaMappaSelezionata() {
 
  // Ricostruisce sempre la vista evento aperto usando i dati appena ricaricati.
  const sessPreferita = mappaSessSelezionata;
+ // apriMappaEvento torna al passo "1 · Evento": dopo il refresh si riapre il passo che l'utente aveva scelto.
+ const passoAttivo = document.querySelector(".sess-subtab.active");
  apriMappaEvento(mappaEvSelezionato);
- if (!sessPreferita) return;
 
  const sessioni = sortSessioniPerDataOra(ev.sessioni || []);
- const sess = sessioni.find(s => String(s.sessioneId) === String(sessPreferita));
- if (!sess) return;
-
+ const sess = sessPreferita ? sessioni.find(s => String(s.sessioneId) === String(sessPreferita)) : null;
+ if (sess) {
  const tabs = Array.from(document.querySelectorAll("#mappa-sess-tabs .mappa-sess-btn"));
  const idxSess = sessioni.findIndex(s => String(s.sessioneId) === String(sess.sessioneId));
  const btn = (idxSess >= 0 && tabs[idxSess]) ? tabs[idxSess] : null;
@@ -11830,6 +11835,10 @@ function ripristinaVistaMappaSelezionata() {
  // Fallback: aggiorna comunque i dati della sessione selezionata.
  mappaSessSelezionata = sess.sessioneId;
  renderMappaTavoli(mappaEvSelezionato, sess.sessioneId, sess.nome || sess.sessioneId);
+ }
+ }
+ if (passoAttivo && passoAttivo.isConnected && passoAttivo.dataset.sessPanel) {
+ switchSessView(passoAttivo.dataset.sessPanel, passoAttivo);
  }
 }
 
