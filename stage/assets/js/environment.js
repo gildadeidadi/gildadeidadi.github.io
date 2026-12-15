@@ -2,7 +2,7 @@
 window.GILDA_CONFIG = Object.assign(window.GILDA_CONFIG || {}, {
   "apiUrl": "https://script.google.com/macros/s/AKfycbxkdONO4DADk1wuutI6Qe8krUQdfqnaRo_MSUfC2O6NZb2zlct6YeHjAsCpKQjbXWMhlg/exec",
   "transport": "fetch",
-  "buildId": "web-7ec4193",
+  "buildId": "web-073e232",
   "webappUrlPrenotazioni": "https://www.wakeupvanzago.it/gilda-dei-dadi/stage-prenotazioni/",
   "webappUrlUtente": "https://www.wakeupvanzago.it/gilda-dei-dadi/stage-prenotazioni/utente/",
   "webappUrlMaster": "https://www.wakeupvanzago.it/gilda-dei-dadi/stage-prenotazioni/master/",

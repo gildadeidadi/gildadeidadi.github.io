@@ -83,6 +83,14 @@ const FEEDBACK_PARAMS = APP_CONFIG.feedbackParams || { evento: "", sessione: "" 
 const MASTER_ID = String(APP_CONFIG.masterId || "");
 const SEDE_ID = String(APP_CONFIG.sedeId || "");
 const BUILD_ID = String(APP_CONFIG.buildId || "");
+// Versione in fondo alla pagina: "web-<commit>" sulle pagine pubblicate, nulla in locale.
+(function mostraVersione() {
+ const el = document.getElementById("site-versione");
+ const m = BUILD_ID.match(/^web-([0-9a-f]{7,})$/);
+ if (!el || !m) return;
+ el.textContent = "Versione " + m[1].slice(0, 7);
+ el.hidden = false;
+})();
 const ORG_NOME = String(APP_CONFIG.orgNome || "Gilda dei Dadi");
 const WEBAPP_URL_UTENTE = String(APP_CONFIG.webappUrlUtente || (location.origin + location.pathname));
 const WEBAPP_URL_MASTER = String(APP_CONFIG.webappUrlMaster || (location.origin + location.pathname));
