@@ -18017,3 +18017,10 @@ function runResetFogliSetup(mode) {
  })
  .resetFogliSetup(m, "RESET_CONFERMATO");
 }
+
+// Misura l'altezza reale dell'header dopo il caricamento dei font e a ogni cambio di dimensione (iframe WordPress): altrimenti il contenuto, e il loader, finiscono sotto l'header.
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncOrgHeaderOffset);
+if (typeof ResizeObserver !== "undefined") {
+ const hdrEl = document.getElementById("app-header");
+ if (hdrEl) new ResizeObserver(() => syncOrgHeaderOffset()).observe(hdrEl);
+}
