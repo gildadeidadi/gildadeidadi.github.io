@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="../assets/img/logo-mark-96.png">
 <link rel="apple-touch-icon" href="../assets/img/logo-touch-192.png">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=b72bf78">
-<script src="../assets/js/config.js?v=b72bf78" defer></script>
-<script src="../assets/js/environment.js?v=b72bf78" defer></script>
-<script src="../assets/js/api-client.js?v=b72bf78" defer></script>
-<script src="../assets/js/bootstrap.js?v=b72bf78" defer></script>
-<script src="../assets/js/app.js?v=b72bf78" defer></script>
-<script src="../assets/js/session.js?v=b72bf78" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=88628d1">
+<script src="../assets/js/config.js?v=88628d1" defer></script>
+<script src="../assets/js/environment.js?v=88628d1" defer></script>
+<script src="../assets/js/api-client.js?v=88628d1" defer></script>
+<script src="../assets/js/bootstrap.js?v=88628d1" defer></script>
+<script src="../assets/js/app.js?v=88628d1" defer></script>
+<script src="../assets/js/session.js?v=88628d1" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -290,6 +290,14 @@
  <div id="mappa-tavoli-grid" class="mappa-tav-grid"></div>
  </div>
  <div id="sess-panel-pren" class="sess-panel hidden">
+ <div class="part-vista-toggle" role="group" aria-label="Vista partecipanti">
+ <button type="button" class="btn btn-s btn-sm" id="part-vista-btn-mappa" aria-pressed="true" onclick="switchPartVista('mappa')">Mappa tavoli</button>
+ <button type="button" class="btn btn-o btn-sm" id="part-vista-btn-elenco" aria-pressed="false" onclick="switchPartVista('elenco')">Elenco</button>
+ </div>
+ <div id="part-vista-mappa">
+ <div id="mappa-part-grid" class="mappa-tav-grid"></div>
+ </div>
+ <div id="part-vista-elenco" class="hidden">
  <div id="mappa-pren-section">
  <div class="tbl-wrap">
  <table class="pren pren-mappa">
@@ -304,6 +312,7 @@
  <div class="mappa-attesa-head">Lista d'attesa</div>
  <div id="mappa-attesa-grid" class="mappa-attesa-grid"></div>
  <div id="mappa-attesa-empty" class="hidden mappa-attesa-empty">Nessuno in lista d'attesa per questa sessione.</div>
+ </div>
  </div>
  </div>
  </div>

@@ -8341,3 +8341,6 @@ header.header-bg-image{
     linear-gradient(rgba(111,75,51,.92), rgba(111,75,51,.92)),
     #6F4B33 var(--header-bg-image) center / cover no-repeat;
 }
+
+/* Punto 3 dettaglio evento: scelta tra mappa tavoli ed elenco partecipanti */
+.part-vista-toggle{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}

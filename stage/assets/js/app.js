@@ -11296,12 +11296,17 @@ function mergeOrgStatsIntoDatiOrg(res) {
  if (datiOrg.eventiConSessioni) sortEventiPerDataEOra(datiOrg.eventiConSessioni);
 }
 
+// Aggiornamenti in corso: evita richieste doppie quando si cambia scheda più volte di fila.
+const _orgRefreshInCorso = { stats: false, tavoli: false };
+
 function ensureOrgStatsData() {
- if (!datiOrg) return;
- beginActionOverlay("Aggiornamento dati…");
+ if (!datiOrg || _orgRefreshInCorso.stats) return;
+ _orgRefreshInCorso.stats = true;
+ // I dati sono già a schermo: aggiorna in background, senza overlay che blocca i clic.
+ const fine = () => { _orgRefreshInCorso.stats = false; };
  gildaRun()
  .withSuccessHandler(res => {
- endActionOverlay();
+ fine();
  if (!res || !res.ok) {
  flash("org-fa", "⚠️ " + (res && res.errore ? res.errore : _erroreRispostaVuota()), "err");
  return;
@@ -11327,7 +11332,7 @@ function ensureOrgStatsData() {
  if (mailPanel && mailPanel.classList.contains("active")) aggiornaStatoMailOrg();
  })
  .withFailureHandler(err => {
- endActionOverlay();
+ fine();
  segnalaErroreOrgClient("getDatiOrganizzatore:stats", null, "Refresh stats organizzatore.", err.message || String(err));
  flash("org-fa", _messaggioErroreServer(err), "err");
  })
@@ -11335,11 +11340,18 @@ function ensureOrgStatsData() {
 }
 
 function ensureOrgTavoliData() {
- if (!datiOrg) return;
- beginActionOverlay("Aggiornamento tavoli e capacità…");
+ if (!datiOrg || _orgRefreshInCorso.tavoli) return;
+ _orgRefreshInCorso.tavoli = true;
+ // Overlay solo al primo caricamento; dopo, i tavoli si aggiornano in background senza bloccare i clic.
+ const conOverlay = !ORG_LAZY.tavoli;
+ if (conOverlay) beginActionOverlay("Aggiornamento tavoli e capacità…");
+ const fine = () => {
+ _orgRefreshInCorso.tavoli = false;
+ if (conOverlay) endActionOverlay();
+ };
  gildaRun()
  .withSuccessHandler(res => {
- endActionOverlay();
+ fine();
  if (!res || !res.ok) {
  flash("org-fa", "⚠️ " + (res && res.errore ? res.errore : _erroreRispostaVuota()), "err");
  return;
@@ -11355,7 +11367,7 @@ function ensureOrgTavoliData() {
  if (typeof _renderMappaActionPanel === "function") _renderMappaActionPanel();
  })
  .withFailureHandler(err => {
- endActionOverlay();
+ fine();
  segnalaErroreOrgClient("getDatiOrganizzatore:eventi", null, "Slice tavoli organizzatore.", err.message || String(err));
  flash("org-fa", _messaggioErroreServer(err), "err");
  })
@@ -13200,8 +13212,10 @@ function _applyMappaModeForSessione(sess) {
  const senzaTav = sessioneSenzaTavoli(sess);
  const tabMain = document.getElementById("sess-subtab-main");
  const tabPren = document.getElementById("sess-subtab-pren");
- if (tabMain) tabMain.textContent = senzaTav ? "2 · Iscrizioni" : "2 · Avventure e tavoli";
- if (tabPren) tabPren.textContent = senzaTav ? "3 · Elenco" : "3 · Partecipanti";
+ if (tabMain) tabMain.textContent = senzaTav ? "2 · Sessione" : "2 · Avventure e tavoli";
+ if (tabPren) tabPren.textContent = senzaTav ? "3 · Iscrizioni" : "3 · Partecipanti";
+ const btnMappa = document.getElementById("part-vista-btn-mappa");
+ if (btnMappa) btnMappa.textContent = senzaTav ? "Riepilogo" : "Mappa tavoli";
  const legend = document.querySelector("#mappa-lv2 .mappa-legend") || document.querySelector(".mappa-legend");
  if (legend) {
  legend.style.display = senzaTav ? "none" : "";
@@ -14149,7 +14163,11 @@ function renderMappaIscrizioniSessione(evId, sessId, sessNome, sessMeta) {
  : `<div style="font-size:13px;color:var(--ash);font-style:italic;padding:10px 4px">Nessuna iscrizione ancora</div>`;
 
  if (grid) {
- grid.innerHTML = `
+ grid.innerHTML = `<div class="mev-empty" style="grid-column:1/-1"><span class="empty-icon">🎲</span>Sessione senza tavoli: non ci sono avventure né master da gestire. ${sessIllimitata ? "Posti illimitati." : `Posti: ${totPersone} / ${maxPostiSess}.`} Le iscrizioni sono nel punto 3.</div>`;
+ }
+ const partGrid = document.getElementById("mappa-part-grid");
+ if (partGrid) {
+ partGrid.innerHTML = `
  <div class="mtav-card" style="grid-column:1/-1">
  <div class="mtav-head">
  <div>
@@ -14255,8 +14273,10 @@ function renderMappaIscrizioniSessione(evId, sessId, sessNome, sessMeta) {
 /** Finché i tavoli dell'evento non sono caricati mostra il caricamento, poi ridisegna la griglia da sola. */
 let _mappaTavoliTentativi = 0;
 function _mappaTavoliInCaricamento(evId, sessId, sessNome) {
- const grid = document.getElementById("mappa-tavoli-grid");
+ ["mappa-tavoli-grid", "mappa-part-grid"].forEach(id => {
+ const grid = document.getElementById(id);
  if (grid) grid.innerHTML = `<div style="grid-column:1/-1">${loaderHtml("Caricamento tavoli…")}</div>`;
+ });
  if (_mappaTavoliTentativi === 0) ensureOrgTavoliData();
  if (_mappaTavoliTentativi >= 60) { _mappaTavoliTentativi = 0; return; }
  _mappaTavoliTentativi++;
@@ -14277,6 +14297,8 @@ function renderMappaTavoli(evId, sessId, sessNome) {
  }
  const tavoli = (tavoliPerEvento[evId] || {})[sessId] || [];
  const grid = document.getElementById("mappa-tavoli-grid");
+ const partGrid = document.getElementById("mappa-part-grid");
+ const cardsPartecipanti = [];
 
  const prenSess = prenotazioni.filter(p => p.eventId === evId && _normSessJS(p.sessione) === _normSessJS(sessId));
  const prenConfermate = prenSess.filter(p => !p.isListaAttesa);
@@ -14290,7 +14312,7 @@ function renderMappaTavoli(evId, sessId, sessNome) {
  if (!tavoli.length) {
  grid.innerHTML = `<div class="mev-empty" style="grid-column:1/-1"><span class="empty-icon">🎲</span>Nessun tavolo configurato per questa sessione.</div>`;
  } else {
- grid.innerHTML = `<div style="grid-column:1/-1;display:flex;justify-content:flex-end;margin-bottom:6px">${_orgFeedbackBtnHtml(evId, sessId, "GDR")}</div>` + tavoli.map((t, i) => {
+ grid.innerHTML = tavoli.map((t, i) => {
  const prenTav = prenSess.filter(p => {
  const idTav = _resolveTavoloIdPerMappa(p.tavolo, tavoli);
  return idTav === t.id && !p.isListaAttesa;
@@ -14444,34 +14466,60 @@ function renderMappaTavoli(evId, sessId, sessNome) {
  </div>`
  : '';
 
- return `
- <div class="mtav-card" style="animation-delay:${i*.05}s" title="${escapeHtml(tavIdFull)}">
+ const jsE = String(evId || "").replace(/'/g,"\\'");
+ const jsS = String(sessId || "").replace(/'/g,"\\'");
+ const jsT = String(t.id || "").replace(/'/g,"\\'");
+ const testa = (conVisibilita) => `
  <div class="mtav-head">
  <div>
  <div class="mtav-nome">${escapeHtml(t.gioco || t.id || "Tavolo")}</div>
  <div class="mtav-id"><span class="tipo-badge ${t.tipo==='GDR'?'t-gdr':'t-gdt'}">${escapeHtml(t.tipo||'GDR')}</span></div>
- <label class="mtav-vis" onclick="event.stopPropagation()">
- <input type="checkbox" ${t.attivo === false ? "" : "checked"} onchange="orgToggleTavoloVisibilitaPrenotazioni('${String(evId || "").replace(/'/g,"\\'")}','${String(sessId || "").replace(/'/g,"\\'")}','${String(t.id || "").replace(/'/g,"\\'")}', this.checked, this)">
+ ${conVisibilita ? `<label class="mtav-vis" onclick="event.stopPropagation()">
+ <input type="checkbox" ${t.attivo === false ? "" : "checked"} onchange="orgToggleTavoloVisibilitaPrenotazioni('${jsE}','${jsS}','${jsT}', this.checked, this)">
  Visibile nelle prenotazioni
- </label>
+ </label>` : ""}
  </div>
  <div style="text-align:right">
  <div class="mtav-count">${occ}/${t.max}</div>
  <div class="mtav-count-sub">posti</div>
  </div>
  </div>
- <div class="mtav-bar-wrap"><div class="mtav-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+ <div class="mtav-bar-wrap"><div class="mtav-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>`;
+ const infoTavolo = [
+ t.master ? `🧙 Master: ${escapeHtml(String(t.master))}` : `<span style="font-style:italic">Nessun master assegnato</span>`,
+ t.sistemaGioco ? `🎲 ${escapeHtml(String(t.sistemaGioco))}` : "",
+ attesaTav.length ? `⏳ ${attesaTav.length} in lista d'attesa` : ""
+ ].filter(Boolean).map(x => `<div class="mtav-pdetail">${x}</div>`).join("");
+ // Punto 2: solo gestione tavolo (avventura, master, posti). Punto 3: partecipanti e lista d'attesa.
+ cardsPartecipanti.push(`
+ <div class="mtav-card" style="animation-delay:${i*.05}s" title="${escapeHtml(tavIdFull)}">
+ ${testa(false)}
  <div class="mtav-body">
  <div class="mtav-partecipanti">${personeHtml}</div>
  ${attesaHtml}
  <div class="mtav-liberi ${libCls}">${libTxt}</div>
  <div class="mtav-card-actions">
- <button type="button" class="btn btn-o btn-sm" onclick="event.stopPropagation();apriOrgModificaTavolo('${String(evId || "").replace(/'/g,"\\'")}','${String(sessId || "").replace(/'/g,"\\'")}','${String(t.id || "").replace(/'/g,"\\'")}')">Modifica</button>
- <button type="button" class="btn btn-o btn-sm" onclick="event.stopPropagation();apriOrgAggiungiIscritto('${String(evId || "").replace(/'/g,"\\'")}','${String(sessId || "").replace(/'/g,"\\'")}','${String(t.id || "").replace(/'/g,"\\'")}')">+ Iscritto</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="event.stopPropagation();apriOrgAggiungiIscritto('${jsE}','${jsS}','${jsT}')">+ Iscritto</button>
+ </div>
+ </div>
+ </div>`);
+ return `
+ <div class="mtav-card" style="animation-delay:${i*.05}s" title="${escapeHtml(tavIdFull)}">
+ ${testa(true)}
+ <div class="mtav-body">
+ ${infoTavolo}
+ <div class="mtav-liberi ${libCls}">${libTxt}</div>
+ <div class="mtav-card-actions">
+ <button type="button" class="btn btn-o btn-sm" onclick="event.stopPropagation();apriOrgModificaTavolo('${jsE}','${jsS}','${jsT}')">Modifica avventura e master</button>
  </div>
  </div>
  </div>`;
  }).join('');
+ }
+ if (partGrid) {
+ partGrid.innerHTML = tavoli.length
+ ? `<div style="grid-column:1/-1;display:flex;justify-content:flex-end;margin-bottom:6px">${_orgFeedbackBtnHtml(evId, sessId, "GDR")}</div>` + cardsPartecipanti.join("")
+ : `<div class="mev-empty" style="grid-column:1/-1"><span class="empty-icon">🎲</span>Nessun tavolo configurato per questa sessione.</div>`;
  }
 
  // Tabella prenotazioni sessione (tutte le info)
@@ -14961,6 +15009,20 @@ function orgConfermaModificaTavolo() {
  if (errEl) errEl.textContent = err.message || String(err);
  })
  .orgAggiornaTavoloInfo(payload);
+}
+
+/** Punto 3 del dettaglio evento: partecipanti come mappa dei tavoli o come elenco. */
+function switchPartVista(vista) {
+ const elenco = vista === "elenco";
+ document.getElementById("part-vista-mappa")?.classList.toggle("hidden", elenco);
+ document.getElementById("part-vista-elenco")?.classList.toggle("hidden", !elenco);
+ [["part-vista-btn-mappa", !elenco], ["part-vista-btn-elenco", elenco]].forEach(([id, attivo]) => {
+ const b = document.getElementById(id);
+ if (!b) return;
+ b.classList.toggle("btn-s", attivo);
+ b.classList.toggle("btn-o", !attivo);
+ b.setAttribute("aria-pressed", attivo ? "true" : "false");
+ });
 }
 
 function switchSessView(panelId, btn) {
