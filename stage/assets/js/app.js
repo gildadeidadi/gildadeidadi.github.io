@@ -11934,7 +11934,7 @@ function renderUtentiOrg() {
  const email = String(u.email || "").trim();
  const uuidJs = uuid.replace(/'/g, "\\'");
  const nomeBtn = (uuid || email)
-  ? `<button type="button" class="mtav-pnome mtav-pnome-btn td-n-btn" onclick="event.stopPropagation();apriProfiloGiocatore(${JSON.stringify(uuid)},${JSON.stringify(email)})" title="Dettagli e azioni">${highlight(u.nome)}</button>`
+  ? `<button type="button" class="mtav-pnome mtav-pnome-btn td-n-btn" onclick="event.stopPropagation();apriProfiloGiocatore(${escapeHtml(JSON.stringify(uuid))},${escapeHtml(JSON.stringify(email))})" title="Dettagli e azioni">${highlight(u.nome)}</button>`
   : `<div class="td-n">${highlight(u.nome)}</div>`;
  return `<tr>
  <td>${nomeBtn}</td>
@@ -12012,7 +12012,7 @@ function renderPartecipantiOrg() {
  : escapeHtml(String(p.eventiLabel || "–"));
  const email = String(p.email || "").trim();
  const nomeBtn = (uuid || email)
-  ? `<button type="button" class="mtav-pnome mtav-pnome-btn td-n-btn" onclick="event.stopPropagation();apriProfiloGiocatore(${JSON.stringify(String(p.participantUuid || "").trim())},${JSON.stringify(email)})" title="Dettagli e azioni">${highlight(p.nome)}</button>${accountBadge}`
+  ? `<button type="button" class="mtav-pnome mtav-pnome-btn td-n-btn" onclick="event.stopPropagation();apriProfiloGiocatore(${escapeHtml(JSON.stringify(String(p.participantUuid || "").trim()))},${escapeHtml(JSON.stringify(email))})" title="Dettagli e azioni">${highlight(p.nome)}</button>${accountBadge}`
   : `<div class="td-n">${highlight(p.nome)}${accountBadge}</div>`;
  return `<tr>
  <td>${nomeBtn}</td>
@@ -13632,8 +13632,8 @@ function _profiloAzioniHtml(uuid, email, res) {
  const actions = [];
  if (ctx === "org" || ctx === "master") {
  if (uid) {
- actions.push(`<button type="button" class="btn btn-s btn-sm" onclick="closeUtenteDetailOverlay();loginAsUtente(${JSON.stringify(uid)})">Login as</button>`);
- actions.push(`<button type="button" class="btn btn-o btn-sm" onclick="closeUtenteDetailOverlay();renderUtenteOrgDettaglio(${JSON.stringify(uid)})">Prenotazioni</button>`);
+ actions.push(`<button type="button" class="btn btn-s btn-sm" onclick="closeUtenteDetailOverlay();loginAsUtente(${escapeHtml(JSON.stringify(uid))})">Login as</button>`);
+ actions.push(`<button type="button" class="btn btn-o btn-sm" onclick="closeUtenteDetailOverlay();renderUtenteOrgDettaglio(${escapeHtml(JSON.stringify(uid))})">Prenotazioni</button>`);
  }
  }
  if (ctx === "acc") {
