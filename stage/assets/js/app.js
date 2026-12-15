@@ -215,6 +215,21 @@ function refreshRegAttesaFasceChips() {
 /** SVG del dado per animazione caricamento (riutilizzabile) */
 const DICE_SVG = `<svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="44" height="44" rx="10" stroke="#c05a1e" stroke-width="2.5" fill="none"/><circle cx="17" cy="17" r="4" fill="#c9922a"/><circle cx="35" cy="17" r="4" fill="#c9922a"/><circle cx="26" cy="26" r="4" fill="#c9922a"/><circle cx="17" cy="35" r="4" fill="#c9922a"/><circle cx="35" cy="35" r="4" fill="#c9922a"/></svg>`;
 /** Blocco HTML per stato caricamento con dado (msg opzionale) */
+/** Attesa nei form di login: dado piccolo che rotola al posto dei puntini. */
+const LOGIN_ATTESA_HTML = `<span class="login-attesa" role="status"><span class="dice-loader dice-loader-sm" aria-hidden="true">${DICE_SVG}</span>Verifica in corso, attendi…</span>`;
+/** Bottone "Accedi": durante la verifica mostra il dado e si disattiva, poi torna com'era. */
+function _loginBtnAttesa(id, attivo) {
+ const b = document.getElementById(id);
+ if (!b) return;
+ if (attivo) {
+ if (!b.dataset.etichetta) b.dataset.etichetta = b.innerHTML;
+ b.disabled = true;
+ b.innerHTML = LOGIN_ATTESA_HTML;
+ } else if (b.dataset.etichetta) {
+ b.disabled = false;
+ b.innerHTML = b.dataset.etichetta;
+ }
+}
 function loaderHtml(msg) {
  return `<div class="loader" style="padding:32px 20px;text-align:center"><div class="dice-loader">${DICE_SVG}</div>${msg ? `<span style="display:block;margin-top:12px;color:var(--smoke);font-style:italic">${msg}</span>` : ""}</div>`;
 }
@@ -6492,7 +6507,7 @@ function regSelezionaEvento(evId) {
  if (misto) {
  regTipoMisto = "";
  logRegForm("evento_scelto", regEvSelezionato.nome, { eventId: evId, misto: true });
- hide("reg-s1-lista"); hide("reg-s3-dati"); hide("reg-s3-actions"); hide("reg-s2"); hide("reg-s3"); hide("reg-s4");
+ hide("reg-s1-lista"); hide("reg-s3-dati"); hide("reg-s3-actions"); hide("reg-s2"); hide("reg-s3"); hide("reg-s4"); hide("reg-s5");
  show("reg-misto-scelta"); show("reg-s1");
  setRegStep(1);
  return;
@@ -6574,6 +6589,7 @@ function regMostraSceltaMisto() {
  hide("reg-s2");
  hide("reg-s4");
  hide("reg-s3");
+ hide("reg-s5");
  hide("reg-gdt-sess-wrap");
  hide("reg-gdt-block");
  hide("reg-s1-lista");
@@ -7713,7 +7729,8 @@ function regTornaStep1() {
  hide("reg-recupera");
  show("reg-panel");
  show("reg-recupera-link");
- hide("reg-s2"); hide("reg-s3"); hide("reg-s4"); show("reg-s1");
+ // Anche il passo 5 (conferma): altrimenti resta sotto la scelta evento.
+ hide("reg-s2"); hide("reg-s3"); hide("reg-s4"); hide("reg-s5"); show("reg-s1");
 }
 
 function regTornaStep2() {
@@ -10528,12 +10545,14 @@ async function verificaOrg() {
  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pwd));
  const h = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
 
- err.textContent = "…";
+ err.textContent = "";
+ _loginBtnAttesa("org-login-btn", true);
  document.getElementById("org-pwd").disabled = true;
 
  gildaRun()
  .withSuccessHandler(res => {
  document.getElementById("org-pwd").disabled = false;
+ _loginBtnAttesa("org-login-btn", false);
  if (!res || typeof res !== "object") {
  err.textContent = "❌ " + _erroreRispostaVuota();
  return;
@@ -10561,6 +10580,7 @@ async function verificaOrg() {
  })
  .withFailureHandler(e => {
  document.getElementById("org-pwd").disabled = false;
+ _loginBtnAttesa("org-login-btn", false);
  err.textContent = _messaggioErroreServer(e);
  segnalaErroreOrgClient("verificaPasswordOrg", null, "Verifica password: connessione/eccezione server fallita.", e.message || String(e));
  })
@@ -10602,12 +10622,14 @@ async function verificaAccoglienza() {
  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pwd));
  const h = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
 
- err.textContent = "…";
+ err.textContent = "";
+ _loginBtnAttesa("acc-login-btn", true);
  document.getElementById("acc-pwd").disabled = true;
 
  gildaRun()
  .withSuccessHandler(res => {
  document.getElementById("acc-pwd").disabled = false;
+ _loginBtnAttesa("acc-login-btn", false);
  if (res && res.otpRichiesto) {
  _mostraOtpLogin("acc", res.errore);
  err.textContent = "";
@@ -10627,6 +10649,7 @@ async function verificaAccoglienza() {
  })
  .withFailureHandler(err => {
  document.getElementById("acc-pwd").disabled = false;
+ _loginBtnAttesa("acc-login-btn", false);
  document.getElementById("acc-err").textContent = _messaggioErroreServer(err);
  })
  .verificaPasswordOrg(h, _otpLoginValore("acc"));

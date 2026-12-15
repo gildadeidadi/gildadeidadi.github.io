@@ -8100,6 +8100,12 @@ body.reg-sending #app.wrap{ min-height:calc(100dvh / .81); }
 
 /* Step 1 (stile Stitch): card a tutta larghezza, bordo superiore terracotta, sessioni in griglia, footer con Dettaglio e Prenota */
 #reg-panel #reg-ev-grid.reg-ev-grid{grid-template-columns:1fr;gap:16px}
+/* Schermi larghi: due card per riga invece di una a tutta larghezza */
+@media (min-width: 760px){
+ #reg-panel #reg-ev-grid.reg-ev-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+ /* Numero dispari: l'ultima card occupa tutta la riga invece di lasciare un buco */
+ #reg-panel #reg-ev-grid.reg-ev-grid > .reg-ev-card:last-child:nth-child(odd){grid-column:1 / -1}
+}
 #reg-panel .reg-ev-card{border:1px solid #e6d8c8 !important;border-top:4px solid var(--ember) !important;border-radius:12px !important;box-shadow:none !important;background:#fff;padding:18px 20px}
 #reg-panel .reg-ev-card::before{display:none}
 #reg-panel .reg-ev-card:hover{transform:none;box-shadow:none !important;border-color:#dcc8b5 !important}
@@ -8344,3 +8350,10 @@ header.header-bg-image{
 
 /* Punto 3 dettaglio evento: scelta tra mappa tavoli ed elenco partecipanti */
 .part-vista-toggle{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+
+/* Login: attesa con dado piccolo */
+.login-attesa{display:inline-flex;align-items:center;gap:8px;color:var(--smoke);font-style:italic;font-weight:400}
+.dice-loader.dice-loader-sm{width:20px;height:20px;margin:0;flex:0 0 auto}
+.btn .login-attesa{color:inherit;font-style:normal;justify-content:center}
+.btn .dice-loader-sm rect{stroke:currentColor}
+.btn .dice-loader-sm circle{fill:currentColor}
