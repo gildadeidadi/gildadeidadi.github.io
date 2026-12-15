@@ -427,7 +427,8 @@ function _mostraMessaggioAreaUtenteAperta() {
 function _apriAreaUtente(uuid, preferNuovaFinestra) {
  const url = _buildPublicUtenteUrl(uuid);
  if (preferNuovaFinestra) {
- const win = window.open(url, "_blank", "noopener,noreferrer");
+ // Senza "noopener": con quell'opzione window.open restituisce sempre null e sembrerebbe bloccato.
+ const win = window.open(url, "_blank");
  if (win) {
  try { win.opener = null; } catch (_e) {}
  _mostraMessaggioAreaUtenteAperta();
@@ -13077,8 +13078,10 @@ function inviaPromemoriaListaAttesa(evId, sessId, idTavolo) {
 }
 
 function _apriFinestraAccesso(url) {
- const win = window.open(url, "_blank", "noopener,noreferrer");
- if (!win) flash("org-fa", "Il browser ha bloccato la finestra. Consenti i popup e riprova.", "err");
+ // Senza "noopener": con quell'opzione window.open restituisce sempre null e l'avviso partirebbe sempre.
+ const win = window.open(url, "_blank");
+ if (win) try { win.opener = null; } catch (_e) {}
+ else flash("org-fa", "Il browser ha bloccato la finestra. Consenti i popup e riprova.", "err");
 }
 
 function _urlConSessione(base, sessionToken) {
