@@ -1,29 +1,64 @@
-:root { --primary:#933400; --primary-2:#B44B19; --bg:#FFF8F4; --surface:#FFF1E4; --ink:#231A0D; --muted:#57423A; --line:#DEC0B6; --gdr:#5B3CC4; --gdr-bg:#EFE9FB; --gdt:#1D4ED8; --gdt-bg:#E8F1FD; }
+/* Stile delle pagine del sito: stessi colori, font e componenti della prenotazione (assets/css/app.css). */
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/cinzel-latin-700-normal.woff2") format("woff2");}
+@font-face{font-family:"Lato";font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/lato-latin-400-normal.woff2") format("woff2");}
+@font-face{font-family:"Lato";font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/lato-latin-700-normal.woff2") format("woff2");}
+
+:root {
+  --ink: #1a0e06;
+  --ink2: #2d1a0a;
+  --ember: #c05a1e;
+  --ember2: #8b3a0e;
+  --gold: #c9922a;
+  --parch: #f5ede0;
+  --parch3: #fffcf7;
+  --vellum: #e8d9c4;
+  --smoke: #7a5c3e;
+  --gdr: #5b3cc4;
+  --gdr-bg: #efe9fb;
+  --gdt: #1d4ed8;
+  --gdt-bg: #e8f1fd;
+  --shadow: 0 4px 28px rgba(26,14,6,.18), 0 1px 6px rgba(26,14,6,.10);
+}
+
 * { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,"Segoe UI",Roboto,Arial,sans-serif; }
-header { background:var(--primary); color:#fff; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-header a { color:#fff; text-decoration:none; font-weight:700; letter-spacing:.04em; }
-header nav a { margin-left:16px; font-weight:500; opacity:.92; }
+body { margin:0; background:var(--parch); color:var(--ink2); font:16px/1.6 Lato,"Segoe UI",sans-serif; min-height:100vh; }
+
+header {
+  position:relative;
+  background: linear-gradient(rgba(111,75,51,.92), rgba(111,75,51,.92)), url("../assets/img/dice-parchment.jpg") center / cover;
+  color:#fff; padding:18px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  box-shadow: 0 8px 24px rgba(26,14,6,.22);
+}
+header a { color:#fff; text-decoration:none; font-family:Cinzel,serif; font-weight:700; letter-spacing:.06em; }
+header nav a { margin-left:18px; font-family:Lato,"Segoe UI",sans-serif; font-weight:700; letter-spacing:.02em; opacity:.95; }
+header nav a:hover { text-decoration:underline; }
 .brand { display:flex; align-items:center; gap:10px; }
-.brand img { width:36px; height:36px; border-radius:8px; }
+.brand img { width:40px; height:40px; border-radius:8px; }
+
 main { max-width:900px; margin:0 auto; padding:32px 20px 48px; }
-h1 { font-size:clamp(1.8rem,4.5vw,2.5rem); margin:0 0 .4em; color:var(--primary); line-height:1.2; }
-h2 { font-size:1.3rem; color:var(--primary); margin:2rem 0 .5rem; }
+h1 { font-family:Cinzel,serif; font-weight:700; font-size:clamp(1.7rem,4.2vw,2.3rem); margin:0 0 .4em; color:var(--ink); line-height:1.2; }
+h2 { font-family:Cinzel,serif; font-weight:700; font-size:1.25rem; color:var(--ember2); margin:2rem 0 .5rem; }
 p { margin:0 0 1rem; }
-.lead { font-size:1.12rem; color:var(--muted); }
-.cta { display:inline-block; margin:8px 8px 8px 0; padding:12px 22px; border-radius:10px; background:var(--primary); color:#fff; text-decoration:none; font-weight:700; }
-.cta.secondary { background:#fff; color:var(--primary); border:1px solid var(--primary); }
+.lead { font-size:1.12rem; color:var(--smoke); }
+
+.cta { display:inline-block; margin:8px 8px 8px 0; padding:12px 22px; border-radius:12px; background:linear-gradient(135deg,var(--ember2),var(--ember)); color:#fff; text-decoration:none; font-weight:700; box-shadow: 0 4px 20px rgba(192,90,30,.25); }
+.cta:hover { box-shadow: 0 6px 24px rgba(192,90,30,.38); }
+.cta.secondary { background:var(--parch3); color:var(--ember2); border:1px solid var(--vellum); box-shadow:none; }
+
 .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin:22px 0; }
-.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; }
-.card h3 { margin:.4em 0; font-size:1.05rem; color:var(--ink); }
-.card p { margin:0; color:var(--muted); font-size:.95rem; }
-.tag { display:inline-block; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:999px; letter-spacing:.04em; }
+.card { background:var(--parch3); border:1px solid var(--vellum); border-radius:16px; padding:18px; box-shadow:0 1px 6px rgba(26,14,6,.08); }
+.card h3 { font-family:Cinzel,serif; font-weight:700; margin:.4em 0; font-size:1.02rem; color:var(--ink); }
+.card p { margin:0; color:var(--smoke); font-size:.95rem; }
+.tag { display:inline-block; font-size:.75rem; font-weight:700; padding:2px 9px; border-radius:999px; letter-spacing:.04em; }
 .tag.gdr { background:var(--gdr-bg); color:var(--gdr); }
 .tag.gdt { background:var(--gdt-bg); color:var(--gdt); }
+
 .steps { counter-reset:s; list-style:none; padding:0; }
-.steps li { background:var(--surface); border-radius:12px; padding:14px 18px 14px 56px; margin:8px 0; position:relative; }
-.steps li::before { counter-increment:s; content:counter(s); position:absolute; left:16px; top:14px; width:26px; height:26px; border-radius:50%; background:var(--primary); color:#fff; font-weight:700; text-align:center; line-height:26px; }
-.rule { width:64px; height:2px; background:var(--primary-2); border:0; margin:28px 0; }
-footer { background:var(--primary); color:#FFE9E2; text-align:center; padding:22px 20px; font-size:.9rem; }
-footer a { color:#fff; }
+.steps li { background:var(--parch3); border:1px solid var(--vellum); border-radius:14px; padding:14px 18px 14px 56px; margin:8px 0; position:relative; }
+.steps li::before { counter-increment:s; content:counter(s); position:absolute; left:16px; top:14px; width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,var(--ember2),var(--ember)); color:#fff; font-weight:700; text-align:center; line-height:26px; }
+
+.rule { width:64px; height:2px; background:var(--gold); border:0; margin:28px 0; }
+footer { background:var(--parch3); color:var(--smoke); border-top:1px solid var(--vellum); text-align:center; padding:22px 20px; font-size:.9rem; }
+footer a { color:var(--ember2); }
+
 .stage { position:fixed; bottom:10px; right:10px; padding:5px 10px; border-radius:6px; background:rgba(192,57,43,.92); color:#fff; font:800 12px/1 system-ui,sans-serif; letter-spacing:.16em; }
