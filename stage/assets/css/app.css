@@ -8357,3 +8357,34 @@ header.header-bg-image{
 .btn .login-attesa{color:inherit;font-style:normal;justify-content:center}
 .btn .dice-loader-sm rect{stroke:currentColor}
 .btn .dice-loader-sm circle{fill:currentColor}
+
+/* Gestione email: banner stato, contatori, coda in tabella */
+.mail-banner{border:1px solid var(--vellum);background:var(--parch2);border-radius:9px;padding:9px 12px;font-size:13px;margin-bottom:10px}
+.mail-banner-warn{border-color:#f0b9a8;background:#fff3ee;color:#8a2a12}
+.mail-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:4px}
+.mail-kpi{background:#fff;border:1px solid var(--vellum);border-radius:9px;padding:8px 10px;text-align:center}
+.mail-kpi-n{font-size:22px;font-weight:700;line-height:1.1;color:var(--ink2)}
+.mail-kpi-l{font-family:var(--font-m);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ash);margin-top:2px}
+.mail-kpi.is-warn .mail-kpi-n{color:#b45309}
+.mail-kpi.is-ok .mail-kpi-n{color:#2e7d32}
+.mail-kpi.is-err{border-color:#ef9a9a}
+.mail-kpi.is-err .mail-kpi-n{color:#b71c1c}
+.mail-queue-wrap{margin-inline:0}
+table.mail-queue-tbl{min-width:640px;font-size:12.5px}
+table.mail-queue-tbl td{vertical-align:middle;padding:7px 10px}
+.mail-tipo{display:inline-block;border:1px solid var(--vellum);border-radius:999px;padding:2px 8px;font-size:11px;background:var(--parch2);color:var(--ember2);white-space:nowrap}
+.mail-td-to{word-break:break-all;color:var(--ink2)}
+.mail-td-subj{color:var(--smoke)}
+.mail-td-when{white-space:nowrap;color:var(--ink2)}
+.mail-td-act{white-space:nowrap;text-align:right}
+.mail-td-act .btn{margin-left:4px}
+@media (max-width:640px){ .mail-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:640px){
+ table.mail-queue-tbl{min-width:0}
+ table.mail-queue-tbl thead{display:none}
+ table.mail-queue-tbl, table.mail-queue-tbl tbody, table.mail-queue-tbl tr, table.mail-queue-tbl td{display:block;width:100%}
+ table.mail-queue-tbl tr{border-bottom:1px solid var(--vellum);padding:8px 10px}
+ table.mail-queue-tbl td{padding:2px 0;border:0;text-align:left}
+ table.mail-queue-tbl .mail-td-act{text-align:left;padding-top:6px}
+ table.mail-queue-tbl .mail-td-act .btn{margin:0 6px 0 0}
+}

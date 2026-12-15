@@ -17462,6 +17462,15 @@ function _etichettaContextMail(context) {
  if (c === "avvisi_notifica:batch_job") return "Lancio notifica nuovo evento";
  if (c === "avvisi_notifica:destinatario") return "Notifica nuovo evento";
  if (c === "avvisi_notifica:archivio") return "Copia archivio notifica";
+ const nomi = {
+ inviaNotificaOrg: "Notifica organizzatore",
+ inviaNotificaNuovoEvento: "Avviso nuovo evento",
+ inviaAvvisoEventoAnnullato: "Evento annullato",
+ inviaPromemoriaListaAttesa: "Promemoria lista d'attesa",
+ inviaModuloFeedback: "Modulo feedback",
+ inviaEmailTest: "Email di test"
+ };
+ if (nomi[c]) return nomi[c];
  return c || "Email";
 }
 
@@ -17502,44 +17511,43 @@ function _renderMailOrgStatus(res) {
  const capHtml = L
  ? `<div class="mail-caps">${barraTetto(L.inviatiOggi, L.totale, "Oggi, tutte le email")}${barraTetto(L.avvisiOggi, L.avvisi, "Di cui avvisi nuovo evento")}</div><div style="font-size:12px;color:var(--ash)">Quota Gmail residua: ${quota} (soglia ${soglia}). I contatori sopra contano solo gli invii di questo progetto.</div>`
  : `<div>Quota Gmail residua: ${quota} (soglia ${soglia}). I contatori sopra contano solo gli invii di questo progetto.</div>`;
+ const kpi = (n, etichetta, cls) => `<div class="mail-kpi ${n > 0 ? cls : ""}"><div class="mail-kpi-n">${n}</div><div class="mail-kpi-l">${etichetta}</div></div>`;
  panel.innerHTML = [
- `${capHtml}${_riepilogoCodaHtml(res.riepilogo)}`,
- `<div class="mail-status-grid">
- <div class="mail-stat-chip"><strong>In attesa</strong>: ${q.queued || 0}</div>
- <div class="mail-stat-chip"><strong>Pronti ora</strong>: ${q.dueNow || 0}</div>
- <div class="mail-stat-chip"><strong>Inviate</strong>: ${q.sent || 0}</div>
- <div class="mail-stat-chip"><strong>Non inviate</strong>: ${q.dead || 0}</div>
- </div>`,
- `<div style="margin-top:8px">${bloccata ? `<strong style="color:#b71c1c">Avvisi sospesi</strong>: quota Gmail sotto la soglia di sicurezza (${quota} ≤ ${soglia}). Partono solo conferme e transazionali; gli avvisi ripartono quando la quota torna sopra ${soglia}.` : `<strong>Prossimo invio pianificato</strong>: ${_fmtDateTimeMail(q.prossimaEsecuzione)}`}</div>`
+ bloccata
+ ? `<div class="mail-banner mail-banner-warn"><strong>Avvisi sospesi.</strong> La quota Gmail residua (${quota}) è alla soglia di sicurezza (${soglia}): partono solo conferme e transazionali. Gli avvisi ripartono quando la quota torna sopra ${soglia}.</div>`
+ : `<div class="mail-banner">Prossimo invio pianificato: <strong>${_fmtDateTimeMail(q.prossimaEsecuzione)}</strong></div>`,
+ `<div class="mail-kpis">${kpi(q.queued || 0, "In attesa", "is-warn")}${kpi(q.dueNow || 0, "Pronte ora", "is-warn")}${kpi(q.sent || 0, "Inviate", "is-ok")}${kpi(q.dead || 0, "Non inviate", "is-err")}</div>`,
+ `${capHtml}${_riepilogoCodaHtml(res.riepilogo)}`
  ].join("");
  if (!preview) return;
  const items = Array.isArray(q.anteprima) ? q.anteprima : [];
  const inCoda = items.filter(it => (it.status || "queued") === "queued");
  const nonInviate = items.filter(it => (it.status || "queued") !== "queued");
  const rigaMail = (it, inAttesa) => {
+ const id = escapeHtml(it.queueId || "");
  const azioni = inAttesa && it.queueId
- ? `<div class="mail-row-actions"><button type="button" class="btn btn-p btn-sm" onclick="azioneCodaEmailDaUI('${escapeHtml(it.queueId)}','invia')">Invia ora</button><button type="button" class="btn btn-o btn-sm" onclick="azioneCodaEmailDaUI('${escapeHtml(it.queueId)}','annulla')">Annulla</button></div>`
+ ? `<button type="button" class="btn btn-p btn-xs" onclick="azioneCodaEmailDaUI('${id}','invia')">Invia ora</button><button type="button" class="btn btn-o btn-xs" onclick="azioneCodaEmailDaUI('${id}','annulla')">Annulla</button>`
  : "";
- return `
- <div class="mail-log-item" style="cursor:default">
- <div class="mail-log-head">
- <span class="mail-log-badge">${inAttesa ? "in attesa" : _escapeHtmlMail(it.status || "non inviata")}</span>
- <span>${_escapeHtmlMail(_etichettaContextMail(it.context))}</span>
- </div>
- <div class="mail-log-to">${_escapeHtmlMail(_mailDestinatarioLabel(it))}</div>
- ${it.subject ? `<div class="mail-log-subject">${_escapeHtmlMail(it.subject)}</div>` : ""}
- ${inAttesa ? `<div class="mail-log-subject">Invio previsto: ${_fmtDateTimeMail(it.nextAttemptAt)}</div>` : ""}
- ${azioni}
- ${!inAttesa && it.errore ? `<div class="mail-log-err">Motivo: ${_escapeHtmlMail(it.errore)}</div>` : ""}
- </div>`;
+ const quando = inAttesa ? _fmtDateTimeMail(it.nextAttemptAt) : `<span class="mail-log-err">${_escapeHtmlMail(it.errore || it.status || "non inviata")}</span>`;
+ return `<tr>
+ <td><span class="mail-tipo">${_escapeHtmlMail(_etichettaContextMail(it.context))}</span></td>
+ <td class="mail-td-to">${_escapeHtmlMail(_mailDestinatarioLabel(it))}</td>
+ <td class="mail-td-subj">${it.subject ? _escapeHtmlMail(it.subject) : '<span style="color:var(--ash)">—</span>'}</td>
+ <td class="mail-td-when">${quando}</td>
+ <td class="mail-td-act">${azioni}</td>
+ </tr>`;
  };
+ const tabella = (righe, colQuando) => `<div class="tbl-wrap mail-queue-wrap"><table class="pren mail-queue-tbl">
+ <thead><tr><th>Tipo</th><th>Destinatario</th><th>Oggetto</th><th>${colQuando}</th><th></th></tr></thead>
+ <tbody>${righe}</tbody></table></div>`;
+ const mostrate = inCoda.length < (q.queued || 0) ? ` · mostrate le prime ${inCoda.length}` : "";
  preview.innerHTML = `
- <div class="mail-mini-list-title">In attesa di invio (${q.queued || 0})</div>
+ <div class="mail-mini-list-title">In attesa di invio (${q.queued || 0})${mostrate}</div>
  ${inCoda.length
- ? `<div class="mail-log-list">${inCoda.map(it => rigaMail(it, true)).join("")}</div>`
+ ? tabella(inCoda.map(it => rigaMail(it, true)).join(""), "Invio previsto")
  : `<div style="font-style:italic;color:var(--ash)">Nessuna email in attesa.</div>`}
  ${nonInviate.length
- ? `<div style="margin-top:12px"><button type="button" class="btn btn-o btn-sm" onclick="this.nextElementSibling.classList.toggle('hidden');this.textContent=this.nextElementSibling.classList.contains('hidden')?'Mostra non inviate (${q.dead || 0})':'Nascondi non inviate'">Mostra non inviate (${q.dead || 0})</button><div class="mail-log-list hidden" style="margin-top:8px">${nonInviate.map(it => rigaMail(it, false)).join("")}</div></div>`
+ ? `<div style="margin-top:12px"><button type="button" class="btn btn-o btn-sm" onclick="this.nextElementSibling.classList.toggle('hidden');this.textContent=this.nextElementSibling.classList.contains('hidden')?'Mostra non inviate (${q.dead || 0})':'Nascondi non inviate'">Mostra non inviate (${q.dead || 0})</button><div class="hidden" style="margin-top:8px">${tabella(nonInviate.map(it => rigaMail(it, false)).join(""), "Motivo")}</div></div>`
  : ""}
  `;
 
@@ -17603,7 +17611,7 @@ function aggiornaStatoMailOrg() {
  if (btn) btn.disabled = false;
  _renderMailOrgStatus({ ok: false, errore: err?.message || String(err || "") });
  })
- .getStatoEmailOrganizzatore(8);
+ .getStatoEmailOrganizzatore(20);
 }
 
 function processaCodaEmailOraDaUI() {
