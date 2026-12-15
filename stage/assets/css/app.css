@@ -8391,12 +8391,14 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
  table.pren, table.pren tbody, table.pren tr, table.pren td{display:block;width:100%}
  table.pren tbody tr{background:#fff;border:1px solid var(--vellum);border-radius:10px;margin-bottom:10px;padding:8px 12px}
  table.pren tbody tr:last-child{border-bottom:1px solid var(--vellum)}
- table.pren td{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:6px 0 !important;border:0;text-align:right;word-break:break-word}
+ /* Etichetta a sinistra in posizione assoluta: il valore resta normale flusso e va a capo (celle con più elementi). */
+ table.pren td{position:relative;min-height:26px;padding:6px 0 6px 40% !important;border:0;text-align:right !important;overflow-wrap:anywhere;max-width:none !important;width:100% !important;box-sizing:border-box}
  table.pren td + td{border-top:1px dashed var(--vellum)}
- table.pren td::before{content:attr(data-label);flex:0 0 38%;text-align:left;font-family:var(--font-m);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ash);padding-top:2px}
+ table.pren td::before{content:attr(data-label);position:absolute;left:0;top:8px;width:37%;text-align:left;font-family:var(--font-m);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ash);overflow-wrap:normal}
  table.pren td[data-label=""]::before, table.pren td[colspan]::before{display:none}
- table.pren td[data-label=""], table.pren td[colspan]{justify-content:flex-start;text-align:left}
+ table.pren td[data-label=""], table.pren td[colspan]{padding-left:0 !important;text-align:left !important}
  table.pren td .btn{margin:0 6px 4px 0}
+ table.pren td > .td-n{justify-content:flex-end}
 }
 
 /* Card tavolo: contatore posti in alto a destra, accanto al nome */
