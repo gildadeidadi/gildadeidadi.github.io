@@ -216,6 +216,25 @@ function refreshRegAttesaFasceChips() {
 const DICE_SVG = `<svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="44" height="44" rx="10" stroke="#c05a1e" stroke-width="2.5" fill="none"/><circle cx="17" cy="17" r="4" fill="#c9922a"/><circle cx="35" cy="17" r="4" fill="#c9922a"/><circle cx="26" cy="26" r="4" fill="#c9922a"/><circle cx="17" cy="35" r="4" fill="#c9922a"/><circle cx="35" cy="35" r="4" fill="#c9922a"/></svg>`;
 /** Blocco HTML per stato caricamento con dado (msg opzionale) */
 /** Attesa nei form di login: dado piccolo che rotola al posto dei puntini. */
+/** Su schermi stretti le tabelle diventano schede: ogni cella riceve il nome della sua colonna (data-label, letto dal CSS). */
+function _etichettaCelleTabelle() {
+ document.querySelectorAll("table.pren").forEach(tb => {
+  const nomi = [...tb.querySelectorAll("thead th")].map(th => th.textContent.trim());
+  if (!nomi.length) return;
+  tb.querySelectorAll("tbody tr").forEach(tr => {
+   [...tr.children].forEach((td, i) => { if (!td.hasAttribute("colspan") && td.dataset.label !== nomi[i]) td.dataset.label = nomi[i] || ""; });
+  });
+ });
+}
+if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") {
+ let _etichettaInAttesa = false;
+ new MutationObserver(() => {
+  if (_etichettaInAttesa) return;
+  _etichettaInAttesa = true;
+  requestAnimationFrame(() => { _etichettaInAttesa = false; _etichettaCelleTabelle(); });
+ }).observe(document.documentElement, { childList: true, subtree: true });
+}
+
 const LOGIN_ATTESA_HTML = `<span class="login-attesa" role="status"><span class="dice-loader dice-loader-sm" aria-hidden="true">${DICE_SVG}</span>Verifica in corso, attendi…</span>`;
 /** Bottone "Accedi": durante la verifica mostra il dado e si disattiva, poi torna com'era. */
 function _loginBtnAttesa(id, attivo) {
@@ -450,6 +469,8 @@ function _apriAreaUtente(uuid, preferNuovaFinestra) {
  return;
  }
  }
+ // Su un altro sito (pagina WordPress) si apre la finestra principale, non dentro l'iframe.
+ try { if (new URL(url, location.href).origin !== location.origin) { window.open(url, "_top"); return; } } catch (_e) {}
  window.location.assign(url);
 }
 
@@ -5401,7 +5422,10 @@ function _mostraCodiceOk(res, tavoloTxt) {
  if (box) { box.innerHTML = righe.join(""); box.classList.toggle("hidden", !righe.length); }
  const copia = document.getElementById("reg-ok-copia");
  const link = res && res.uuid ? _buildPublicUtenteUrl(res.uuid) : "";
- if (copia) { copia.dataset.link = link; copia.classList.toggle("hidden", !link); }
+ const daArea = typeof UUID !== "undefined" && !!UUID;
+ // Da area utente il link personale ce l'ha già: offriamo il ritorno alle sue prenotazioni.
+ if (copia) { copia.dataset.link = link; copia.classList.toggle("hidden", !link || daArea); }
+ document.getElementById("reg-ok-area")?.classList.toggle("hidden", !daArea);
 }
 
 function _nomeTavoloPref(id) {
@@ -5413,9 +5437,12 @@ function _messaggioOkEmail(email, attesa) {
  const t = document.querySelector("#reg-ok h2");
  const p = document.getElementById("reg-ok-msg");
  if (t) t.textContent = attesa ? "Sei in lista d'attesa!" : "Prenotazione confermata!";
+ const coda = typeof UUID !== "undefined" && UUID
+ ? "La trovi tra le tue prenotazioni, dove puoi modificarla o cancellarla."
+ : "Conserva il link personale per gestire o modificare la prenotazione.";
  if (p) p.innerHTML = email
- ? `Abbiamo registrato il tuo posto e inviato il riepilogo via email a <strong>${escapeHtml(email)}</strong>.<br>Conserva il link personale per gestire o modificare la prenotazione.`
- : `Abbiamo registrato il tuo posto.<br>Conserva il link personale per gestire o modificare la prenotazione.`;
+ ? `Abbiamo registrato il tuo posto e inviato il riepilogo via email a <strong>${escapeHtml(email)}</strong>.<br>${coda}`
+ : `Abbiamo registrato il tuo posto.<br>${coda}`;
 }
 
 function regOkCopiaLink(btn) {
@@ -5828,10 +5855,14 @@ function caricaEventiReg() {
  regPreloadEventiDisponibilitaTavoli();
  }
  document.getElementById("h-title").textContent = "Prenota il tuo posto al tavolo!";
+ // Arrivando dall'area utente il sottotitolo era ancora "Gestisci la tua prenotazione".
+ setHSub("Scegli l'evento e prenota in pochi click");
  const tornaBar = document.getElementById("reg-torna-user-bar");
  const recuperaBar = document.getElementById("reg-recupera-bar");
  if (tornaBar && typeof UUID !== "undefined" && UUID) { tornaBar.classList.remove("hidden"); if (recuperaBar) recuperaBar.classList.add("hidden"); }
  else { if (tornaBar) tornaBar.classList.add("hidden"); if (recuperaBar) recuperaBar.classList.remove("hidden"); }
+ // Da area utente il link "Recupera il link" non serve: l'utente è già collegato.
+ document.body.classList.toggle("reg-da-utente", typeof UUID !== "undefined" && !!UUID);
  }))
  .withFailureHandler(err => {
  clearTimeout(attesa);
@@ -6869,6 +6900,12 @@ function renderRegTavoli(evId, sessId, tavoli) {
  <div class="reg-tav-card${pieno?" pieno":""}" id="rtc-${sKey}-${t.id}" data-tav-id="${t.id}" data-tipo="${String(t.tipo||"").replace(/"/g,'&quot;')}" style="animation-delay:${i*.05}s" role="button" tabindex="0"${cardTitle}${cardOnclick}>
  <div class="rtc-head">
  <div class="rtc-nome">${t.gioco}</div>
+ ${pieno ? '' : `
+ <div class="rtc-qty-wrap hidden" id="qty-${sKey}-${t.id}" onclick="event.stopPropagation()">
+ <button type="button" class="qty-btn" aria-label="Un posto in meno" onclick="regCambiaQty('${t.id}',${lib},-1)">−</button>
+ <span class="qty-val" id="qval-${sKey}-${t.id}">1</span>
+ <button type="button" class="qty-btn" aria-label="Un posto in più" onclick="regCambiaQty('${t.id}',${lib},+1)">+</button>
+ </div>`}
  </div>
  <div class="rtc-id">
  <span class="tipo-badge ${t.tipo==="GDR"?"t-gdr":"t-gdt"}">${t.tipo||"GDR"}</span>
@@ -6883,12 +6920,6 @@ function renderRegTavoli(evId, sessId, tavoli) {
  <span class="${postiCls}">${postiTxt}</span>
  <button type="button" class="rtc-detail-btn" onclick="event.stopPropagation();apriDettaglioTavolo('${t.id}')">Dettaglio</button>
  ${pieno ? `<button type="button" class="btn btn-o btn-sm" onclick="event.stopPropagation();regToggleAttesaTavolo('${t.id}')">Preferenze lista</button>` : ''}
- ${pieno ? '' : `
- <div class="rtc-qty-wrap hidden" id="qty-${sKey}-${t.id}" onclick="event.stopPropagation()">
- <button class="qty-btn" onclick="regCambiaQty('${t.id}',${lib},-1)">−</button>
- <span class="qty-val" id="qval-${sKey}-${t.id}">1</span>
- <button class="qty-btn" onclick="regCambiaQty('${t.id}',${lib},+1)">+</button>
- </div>`}
  </div>
  ${fasceEsistenti}
  ${pieno || !richiedeFascia(t.tipo) ? '' : `
@@ -9280,7 +9311,7 @@ function renderListaPren(prenotazioni, filtroEvId, sessioniAggiungibili, filtroS
  const isUtenteLoggato = typeof UUID !== "undefined" && UUID && datiUtente;
  const btnPrenota = isUtenteLoggato
  ? `<button type="button" class="btn btn-s" onclick="avviaPrenotaDaUtente()">Nuova prenotazione →</button>`
- : `<a href="${baseUrl}" class="btn btn-s">Nuova prenotazione →</a>`;
+ : `<a href="${baseUrl}" target="_top" class="btn btn-s">Nuova prenotazione →</a>`;
  lista.innerHTML = `
  <div class="empty-state user-empty-state">
  <span class="empty-icon">🎲</span>

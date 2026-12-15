@@ -8379,12 +8379,27 @@ table.mail-queue-tbl td{vertical-align:middle;padding:7px 10px}
 .mail-td-act{white-space:nowrap;text-align:right}
 .mail-td-act .btn{margin-left:4px}
 @media (max-width:640px){ .mail-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* Prenotazione da area utente: niente "Hai già una prenotazione? Recupera il link" */
+body.reg-da-utente #reg-recupera-link{display:none !important}
+
+/* Schermi stretti: ogni riga di tabella diventa una scheda, con il nome della colonna accanto al valore (data-label messo da _etichettaCelleTabelle). */
 @media (max-width:640px){
- table.mail-queue-tbl{min-width:0}
- table.mail-queue-tbl thead{display:none}
- table.mail-queue-tbl, table.mail-queue-tbl tbody, table.mail-queue-tbl tr, table.mail-queue-tbl td{display:block;width:100%}
- table.mail-queue-tbl tr{border-bottom:1px solid var(--vellum);padding:8px 10px}
- table.mail-queue-tbl td{padding:2px 0;border:0;text-align:left}
- table.mail-queue-tbl .mail-td-act{text-align:left;padding-top:6px}
- table.mail-queue-tbl .mail-td-act .btn{margin:0 6px 0 0}
+ .tbl-wrap{overflow-x:visible;background:transparent;border:0}
+ table.pren{min-width:0 !important;font-size:13.5px}
+ table.pren thead{display:none}
+ table.pren, table.pren tbody, table.pren tr, table.pren td{display:block;width:100%}
+ table.pren tbody tr{background:#fff;border:1px solid var(--vellum);border-radius:10px;margin-bottom:10px;padding:8px 12px}
+ table.pren tbody tr:last-child{border-bottom:1px solid var(--vellum)}
+ table.pren td{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:6px 0 !important;border:0;text-align:right;word-break:break-word}
+ table.pren td + td{border-top:1px dashed var(--vellum)}
+ table.pren td::before{content:attr(data-label);flex:0 0 38%;text-align:left;font-family:var(--font-m);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ash);padding-top:2px}
+ table.pren td[data-label=""]::before, table.pren td[colspan]::before{display:none}
+ table.pren td[data-label=""], table.pren td[colspan]{justify-content:flex-start;text-align:left}
+ table.pren td .btn{margin:0 6px 4px 0}
 }
+
+/* Card tavolo: contatore posti in alto a destra, accanto al nome */
+.reg-tav-card .rtc-head .rtc-qty-wrap{flex:0 0 auto;margin-left:auto;padding:3px 8px;gap:10px;box-shadow:0 2px 8px rgba(74,44,17,.12)}
+.reg-tav-card .rtc-head .qty-btn{width:28px;height:28px;font-size:17px}
+.reg-tav-card .rtc-head .qty-val{font-size:16px;min-width:20px}
