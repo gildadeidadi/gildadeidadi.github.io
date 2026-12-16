@@ -17198,11 +17198,11 @@ function eseguiMigrazioniSetup() {
  setSetupStatus("⚠️ Nessuna risposta dal server.", "err");
  return;
  }
- if (res.applicate && res.applicate.length) {
- const dettaglio = res.applicate.join(" · ");
- setSetupStatus("✅ " + (res.messaggio || "Migrazioni applicate.") + " " + dettaglio, "ok");
- } else if (res.errori && res.errori.length) {
- setSetupStatus("⚠️ " + (res.messaggio || "Migrazioni non completate.") + " " + res.errori.join("; "), "err");
+ const applicate = (res.applicate || []).length ? " Applicate: " + res.applicate.join(" · ") + "." : "";
+ if (res.errori && res.errori.length) {
+ setSetupStatus("⚠️ " + (res.messaggio || "Migrazioni non completate.") + applicate + " Errori: " + res.errori.join("; "), "err");
+ } else if (applicate) {
+ setSetupStatus("✅ " + (res.messaggio || "Migrazioni applicate.") + applicate, "ok");
  } else {
  setSetupStatus("✅ " + (res.messaggio || "Nessuna migrazione pendente. Fogli già aggiornati."), "ok");
  }
