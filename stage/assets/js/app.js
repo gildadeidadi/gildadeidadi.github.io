@@ -16480,6 +16480,8 @@ function aggiungiTavolo(t) {
  attivo: t?.attivo === false ? false : true
  };
  const isNuovo = !(t && t.id);
+ // Un tavolo nuovo nasce nascosto (vedi sotto, idAuto): la pillola deve dirlo.
+ if (isNuovo) meta.attivo = false;
  const pillVis = meta.attivo
  ? `<span class="tav-state-pill ok">Visibile in prenotazioni</span>`
  : `<span class="tav-state-pill warn">Non visibile in prenotazioni</span>`;
