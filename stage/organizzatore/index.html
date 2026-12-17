@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=1803d4d">
-<script src="../assets/js/config.js?v=1803d4d" defer></script>
-<script src="../assets/js/environment.js?v=1803d4d" defer></script>
-<script src="../assets/js/api-client.js?v=1803d4d" defer></script>
-<script src="../assets/js/bootstrap.js?v=1803d4d" defer></script>
-<script src="../assets/js/app.js?v=1803d4d" defer></script>
-<script src="../assets/js/session.js?v=1803d4d" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=d84a657">
+<script src="../assets/js/config.js?v=d84a657" defer></script>
+<script src="../assets/js/environment.js?v=d84a657" defer></script>
+<script src="../assets/js/api-client.js?v=d84a657" defer></script>
+<script src="../assets/js/bootstrap.js?v=d84a657" defer></script>
+<script src="../assets/js/app.js?v=d84a657" defer></script>
+<script src="../assets/js/session.js?v=d84a657" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -730,8 +730,13 @@
  <div class="card modal-card" style="animation-delay:.05s">
  <div class="card-head"><div class="card-head-icon">✏️</div><h2 id="ev-form-title">Nuovo evento</h2></div>
  <div class="card-body">
+  <div id="ev-stepper" class="ev-stepper">
+ <button type="button" class="ev-step-chip" data-go="1" onclick="evVaiStep(1)"><span>1</span> Evento</button>
+ <button type="button" class="ev-step-chip" data-go="2" onclick="evVaiStep(2)"><span>2</span> Sessioni</button>
+ <button type="button" class="ev-step-chip" data-go="3" onclick="evVaiStep(3)"><span>3</span> Disponibilità</button>
+ </div>
  <div class="ev-form-sections">
- <div class="ev-form-section ev-main">
+ <div class="ev-form-section ev-main" data-step="1">
  <div class="row2">
  <div class="field first">
  <label class="lbl">Nome evento *</label>
@@ -761,35 +766,6 @@
  <input type="checkbox" id="ev-attivo" checked style="width:auto;accent-color:var(--ember)">
  Evento attivo (visibile agli utenti)
  </label>
- </div>
- <div class="field ev-disp-field">
- <label class="hidden" style="display:none;font-family:'DM Mono',monospace;font-size:12px;color:var(--smoke)">
- <input type="checkbox" id="ev-proposta" style="width:auto;accent-color:var(--ember)" onchange="aggiornaUiEventoProposto()">
- Evento proposto: raccogli le disponibilità dei membri
- </label>
- <div id="ev-proposta-campi" class="hidden ev-disp-box">
- <div class="ev-disp-title">Disponibilità dei membri</div>
- <p class="hint" style="margin:0 0 10px">L'evento nasce come proposta: i membri rispondono sì, forse o no per ogni sessione. Dopo averlo confermato lo apri al pubblico dal pannello dell'evento.</p>
- <label class="lbl" for="ev-tipo-gioco">Tipo di evento</label>
- <select id="ev-tipo-gioco" onchange="aggiornaUiEventoProposto()" style="max-width:260px">
- <option value="gdr">GDR (giochi di ruolo)</option>
- <option value="gdt">GDT (gioco libero)</option>
- <option value="gdr_gdt">GDR e GDT</option>
- </select>
- <p id="ev-tipo-hint" class="hint" style="margin:6px 0 10px"></p>
- <label class="lbl" for="ev-disponibilita-entro">Rispondere entro</label>
- <input type="date" id="ev-disponibilita-entro" style="max-width:220px">
- <p class="hint" style="margin:6px 0 0">Dopo questa data i membri non cambiano più la disponibilità.</p>
- <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;font-size:13px;color:var(--smoke)">
- <input type="checkbox" id="ev-scelta-unica" style="width:auto;accent-color:var(--ember)">
- Una sola data: confermerò una sola opzione tra quelle proposte (aggiungi una sessione per ogni data e orario possibile)
- </label>
- <div id="ev-avventure-campo" style="margin-top:10px">
- <label class="lbl" for="ev-avventure-entro">Associare l'avventura entro</label>
- <input type="date" id="ev-avventure-entro" style="max-width:220px">
- <p class="hint" style="margin:6px 0 0">Dopo questa data i master confermati non possono più assegnare l'avventura alle sessioni. Lascia vuoto per non avere scadenza.</p>
- </div>
- </div>
  </div>
   <details class="ev-altre-opzioni">
  <summary>Altre opzioni <span class="ev-altre-hint">data di riferimento, tipo di sessioni, co-organizzatori, link esterno, locandina</span></summary>
@@ -829,9 +805,9 @@
  </div>
  </details>
  </div>
- <div class="ev-form-section ev-sessioni-section">
+ <div class="ev-form-section ev-sessioni-section" data-step="2">
  <div class="divider">Sessioni</div>
- <p id="ev-sessioni-desc" style="font-size:14px;color:var(--smoke);font-style:italic;margin:0 0 10px">Tipo sessione: Prenotazioni Tavoli (di solito GDR), GDT / Gioco Libero (ingresso numerico, con lista giochi opzionale) o Panel (ingresso simile al gioco libero).</p>
+ <p id="ev-sessioni-desc" style="font-size:14px;color:var(--smoke);font-style:italic;margin:0 0 10px">Ogni sessione è un appuntamento (data e orario) con tavoli GDR e/o area GDT. Il tipo di evento dipende dalle sessioni che aggiungi.</p>
  <div id="sessioni-list" class="ev-accordion-list"></div>
  <div class="ev-add-accordion">
  <p class="hint">Aggiungi una nuova sessione in fondo alla lista.</p>
@@ -846,7 +822,7 @@
  </label>
  </div>
  </div>
- <div class="ev-form-section ev-tavoli-section">
+ <div class="ev-form-section ev-tavoli-section" data-step="2">
  <div class="divider">Tavoli</div>
  <p style="font-size:14px;color:var(--smoke);font-style:italic;margin:0 0 10px">Associa ogni tavolo alla sessione corretta.</p>
  <div id="tavoli-form-list" class="ev-accordion-list"></div>
@@ -863,10 +839,44 @@
  </label>
  </div>
  </div>
+ <div class="ev-form-section ev-step3" data-step="3">
+ <div class="divider">Disponibilità</div>
+ <div class="field ev-disp-field">
+ <label class="hidden" style="display:none;font-family:'DM Mono',monospace;font-size:12px;color:var(--smoke)">
+ <input type="checkbox" id="ev-proposta" style="width:auto;accent-color:var(--ember)" onchange="aggiornaUiEventoProposto()">
+ Evento proposto: raccogli le disponibilità dei membri
+ </label>
+ <div id="ev-proposta-campi" class="hidden ev-disp-box">
+ <div class="ev-disp-title">Disponibilità dei membri</div>
+ <p class="hint" style="margin:0 0 10px">L'evento nasce come proposta: i membri rispondono sì, forse o no per ogni sessione. Dopo averlo confermato lo apri al pubblico dal pannello dell'evento.</p>
+ <label class="lbl" for="ev-tipo-gioco">Tipo di evento</label>
+ <select id="ev-tipo-gioco" onchange="aggiornaUiEventoProposto()" style="max-width:260px">
+ <option value="gdr">GDR (giochi di ruolo)</option>
+ <option value="gdt">GDT (gioco libero)</option>
+ <option value="gdr_gdt">GDR e GDT</option>
+ </select>
+ <p id="ev-tipo-hint" class="hint" style="margin:6px 0 10px"></p>
+ <label class="lbl" for="ev-disponibilita-entro">Rispondere entro</label>
+ <input type="date" id="ev-disponibilita-entro" style="max-width:220px">
+ <p class="hint" style="margin:6px 0 0">Dopo questa data i membri non cambiano più la disponibilità.</p>
+ <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;font-size:13px;color:var(--smoke)">
+ <input type="checkbox" id="ev-scelta-unica" style="width:auto;accent-color:var(--ember)">
+ Una sola data: confermerò una sola opzione tra quelle proposte (aggiungi una sessione per ogni data e orario possibile)
+ </label>
+ <div id="ev-avventure-campo" style="margin-top:10px">
+ <label class="lbl" for="ev-avventure-entro">Associare l'avventura entro</label>
+ <input type="date" id="ev-avventure-entro" style="max-width:220px">
+ <p class="hint" style="margin:6px 0 0">Dopo questa data i master confermati non possono più assegnare l'avventura alle sessioni. Lascia vuoto per non avere scadenza.</p>
+ </div>
+ </div>
+ </div>
+ </div>
  </div>
  </div>
  <div class="ev-form-footer act-bar" style="margin-top:0;padding-top:0;border-top:none">
  <button id="ev-form-save-btn" class="btn btn-s btn-lg" onclick="salvaEventoForm()">💾 Salva evento</button>
+ <button id="ev-next-btn" class="btn btn-s btn-lg" type="button" onclick="evAvanti()">Avanti →</button>
+ <button id="ev-prev-btn" class="btn btn-o" type="button" onclick="evIndietro()">← Indietro</button>
  <button class="btn btn-o" onclick="chiudiFormEvento()">✕ Annulla</button>
  </div>
  </div>

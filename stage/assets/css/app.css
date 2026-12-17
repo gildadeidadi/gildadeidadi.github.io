@@ -8522,3 +8522,25 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .sess-tipo-btn{flex:1 1 0;min-width:110px;padding:9px 10px;border:1px solid var(--border,#d8cfc2);border-radius:8px;background:#fff;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .sess-tipo-btn.is-on{background:var(--brown,#6b4226);border-color:var(--brown,#6b4226);color:#fff;font-weight:600}
 .sess-altre{margin-top:12px}
+
+/* Sessione: tipologia e opzioni Tavoli */
+.sess-tipo-btn:disabled{opacity:.55;cursor:not-allowed}
+.sess-tipo-seg{flex-wrap:nowrap}
+.sess-tipo-btn{flex:0 1 auto;min-width:120px}
+.sess-opz-card{border:1px solid var(--vellum,#DEC0B6);border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff}
+.sess-opz-check{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;font-size:14px}
+.sess-opz-check input{width:auto;accent-color:var(--ember)}
+.sess-opz-card .field{margin-top:8px}
+
+/* Wizard evento */
+.ev-stepper{display:none;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.ev-wizard .ev-stepper{display:flex}
+.ev-step-chip{display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--vellum,#DEC0B6);border-radius:999px;background:#fff;font:inherit;font-size:13px;cursor:pointer;color:var(--smoke)}
+.ev-step-chip span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--parch2,#f3e9dc);font-size:11px}
+.ev-step-chip.is-on{background:var(--ember,#6b4226);border-color:var(--ember,#6b4226);color:#fff;font-weight:600}
+.ev-step-chip.is-on span{background:rgba(255,255,255,.25)}
+.ev-step-chip.is-done span{background:var(--ember,#6b4226);color:#fff}
+.ev-wizard .ev-form-section.ev-step-off{display:none}
+.ev-step3{display:none}
+.ev-wizard .ev-step3{display:block}
+.ev-wizard .ev-step3.ev-step-off{display:none}

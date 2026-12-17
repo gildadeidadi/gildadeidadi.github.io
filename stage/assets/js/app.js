@@ -16231,108 +16231,45 @@ function _eventoFormHaSessioniConTavoli() {
  });
 }
 
-/** Aggiorna UI capienza / fascia minima / giochi in base al tipo sessione. */
-function onSessTipoChange(sel) {
- const item = sel?.closest(".sess-item");
+/** Sessione «Tavoli»: spunte GDR / GDT. Tipo salvato: GDR → tavoli; solo GDT → ingresso GDT; PANEL solo se già presente. */
+function onSessTavoliChange(el) {
+ const item = el?.closest(".sess-item");
  if (!item) return;
- const senza = _isTipoSessioneFormSenzaTavoli(sel.value);
- const fasciaWrap = item.querySelector(".sess-fascia-min-wrap");
- const noMaxWrap = item.querySelector(".sess-nomax-wrap");
- const giochiWrap = item.querySelector(".sess-giochi-wrap");
- const gdtWrap = item.querySelector(".sess-postigdt-wrap");
- if (gdtWrap) {
- gdtWrap.classList.toggle("hidden", senza);
- if (senza) {
- const cb = gdtWrap.querySelector(".sess-gdt-on");
- if (cb) { cb.checked = false; onSessAreaGdtChange(cb); }
- }
- }
- const altre = item.querySelector(".sess-altre");
- if (altre) altre.open = senza;
- const th = item.querySelector(".sess-tipo-hint");
- if (th) th.textContent = _hintTipoSessione(sel.value);
- if (fasciaWrap) {
- fasciaWrap.classList.toggle("hidden", !senza);
- if (!senza) {
- const selFascia = fasciaWrap.querySelector(".sess-fascia-min");
- if (selFascia) selFascia.value = "";
- }
- }
- if (noMaxWrap) {
- noMaxWrap.classList.toggle("hidden", !senza);
- if (!senza) {
- const cb = noMaxWrap.querySelector(".sess-nomax");
- if (cb) cb.checked = false;
- }
- }
- if (giochiWrap) {
- giochiWrap.classList.toggle("hidden", !senza);
- if (!senza) {
- const ta = giochiWrap.querySelector(".sess-giochi");
- if (ta) ta.value = "";
- }
- }
- syncSessMaxPostiUI(item);
+ const gdr = item.querySelector(".sess-gdr-on").checked;
+ const gdt = item.querySelector(".sess-gdt-on").checked;
+ const sel = item.querySelector(".sess-tiposessione");
+ if (sel.value !== "PANEL") sel.value = (gdt && !gdr) ? "GDT" : "PRENOTAZIONI_TAVOLI";
+ const inp = item.querySelector(".sess-postigdt");
+ if (gdt && !(parseInt(inp.value || 0, 10) > 0) && !item.querySelector(".sess-nomax").checked) inp.value = "10";
+ if (gdt && !gdr) item.querySelector(".sess-altre").open = true;
+ syncSessUi(item);
  syncTavoliSectionFromSessioni();
 }
 
-function _hintTipoSessione(t) {
- const k = String(t || "").toUpperCase();
- if (k === "GDT") return "Solo gioco da tavolo libero: le persone si iscrivono alla sessione, senza tavoli.";
- if (k === "PANEL") return "Incontro o presentazione: le persone si iscrivono alla sessione, senza tavoli.";
- return "Tavoli di gioco di ruolo, che aggiungi sotto in «Tavoli». Se vuoi, puoi aggiungere anche un'area gioco libero.";
-}
-
-function scegliTipoSessione(btn) {
- const item = btn.closest(".sess-item");
- const sel = item.querySelector(".sess-tiposessione");
- sel.value = btn.dataset.tipo;
- item.querySelectorAll(".sess-tipo-btn").forEach(b => b.classList.toggle("is-on", b === btn));
- onSessTipoChange(sel);
-}
-
-function onSessAreaGdtChange(cb) {
- const box = cb.closest(".sess-postigdt-wrap").querySelector(".sess-postigdt-box");
- const inp = box.querySelector(".sess-postigdt");
- box.classList.toggle("hidden", !cb.checked);
- if (cb.checked && !(parseInt(inp.value || 0, 10) > 0)) inp.value = "10";
- if (!cb.checked) inp.value = "0";
-}
-
 function onSessNoMaxChange(cb) {
- syncSessMaxPostiUI(cb?.closest(".sess-item"));
+ syncSessUi(cb?.closest(".sess-item"));
 }
 
-/** Mostra/nasconde e abilita il campo max posti (ingresso: opzionale via «nessun massimo»). */
-function syncSessMaxPostiUI(item) {
+/** Mostra/nasconde i campi della sessione in base a tipo e spunte. */
+function syncSessUi(item) {
  if (!item) return;
- const tipo = String(item.querySelector(".sess-tiposessione")?.value || "").trim().toUpperCase();
- const senza = _isTipoSessioneFormSenzaTavoli(tipo);
- const maxInp = item.querySelector(".sess-maxposti");
- const maxField = maxInp?.closest(".field");
- const maxLbl = maxField?.querySelector(".lbl");
- const maxHint = maxField?.querySelector(".hint");
- const noMaxCb = item.querySelector(".sess-nomax");
- const noMax = senza && !!(noMaxCb && noMaxCb.checked);
- if (!senza) {
- if (maxLbl) maxLbl.textContent = "Max posti sessione (opzionale)";
- if (maxHint) maxHint.textContent = "Opzionale. Usato solo se vuoi un tetto complessivo oltre ai posti dei tavoli.";
- if (maxField) maxField.classList.remove("hidden");
- if (maxInp) { maxInp.disabled = false; maxInp.removeAttribute("required"); }
- return;
- }
- if (maxLbl) maxLbl.textContent = noMax ? "Capienza massima" : "Capienza massima *";
- if (maxHint) {
- maxHint.textContent = noMax
- ? "Nessun tetto: chiunque può inviare le informazioni senza limite di posti."
- : "Numero massimo di persone per questa sessione. Se esauriti, non si accettano altri invii.";
- }
- if (maxField) maxField.classList.toggle("hidden", noMax);
- if (maxInp) {
- maxInp.disabled = noMax;
- if (noMax) maxInp.value = "0";
- else if (!(parseInt(maxInp.value || 0, 10) > 0)) maxInp.value = "40";
- }
+ const panel = item.querySelector(".sess-tiposessione").value === "PANEL";
+ const gdr = !panel && item.querySelector(".sess-gdr-on").checked;
+ const gdt = !panel && item.querySelector(".sess-gdt-on").checked;
+ const solo = gdt && !gdr;
+ const noMax = (solo || panel) && item.querySelector(".sess-nomax").checked;
+ const vis = (sel, on) => item.querySelector(sel)?.classList.toggle("hidden", !on);
+ vis(".sess-tavoli-opz", !panel);
+ vis(".sess-panel-nota", panel);
+ vis(".sess-gdr-box", gdr);
+ vis(".sess-gdt-box", gdt);
+ vis(".sess-nomax-wrap", solo || panel);
+ vis(".sess-maxposti-wrap", (gdr || panel) && !noMax);
+ vis(".sess-fascia-min-wrap", solo || panel);
+ vis(".sess-giochi-wrap", solo || panel);
+ vis(".sess-altre", gdr || solo || panel);
+ const area = item.querySelector(".sess-postigdt");
+ if (area) area.disabled = solo && noMax;
 }
 
 /** Mostra/nasconde la sezione tavoli se esiste almeno una sessione a prenotazione tavoli. */
@@ -16388,7 +16325,7 @@ document.getElementById("ev-tipo-sessioni") && (document.getElementById("ev-tipo
  populateEvLuogoSelect("", "");
  ensureOrgSediForEventForm(() => {
  populateEvSedeCoorgList([]);
- show("ev-form-panel");
+ _evWizardAttiva(true); show("ev-form-panel");
  });
  });
 }
@@ -16686,7 +16623,7 @@ if (document.getElementById("ev-tipo-sessioni")) document.getElementById("ev-tip
  : "Modifica: " + ev.nome);
  document.getElementById("sessioni-list").innerHTML = "";
  sortSessioniPerDataOra(ev.sessioni||[])
- .forEach(s => aggiungiSessione(s.sessioneId, s.nome, s.orario, s.maxPosti, s.tipoSessione, s.fasciaEtaMinima, s.giochiDisponibili, s.dataIso || s.data, s.postiGdt));
+ .forEach(s => aggiungiSessione(s.sessioneId, s.nome, s.orario, s.maxPosti, s.tipoSessione, s.fasciaEtaMinima, s.giochiDisponibili, s.dataIso || s.data, s.postiGdt, s.maxTavoliGdr));
  if (!ev.sessioni?.length) aggiungiSessione();
  _syncEvDataDaSessioni();
  document.getElementById("tavoli-form-list").innerHTML = "";
@@ -16703,15 +16640,80 @@ if (document.getElementById("ev-tipo-sessioni")) document.getElementById("ev-tip
  populateEvLuogoSelect(luogoNome, luogoInd);
  ensureOrgSediForEventForm(() => {
  populateEvSedeCoorgList(coorgIds);
- show("ev-form-panel");
+ _evWizardAttiva(false); show("ev-form-panel");
  });
  });
 }
 
 function chiudiFormEvento() {
+ chiediConferma("Chiudere senza salvare? Le modifiche all'evento andranno perse.", _chiudiFormEventoOra);
+}
+function _chiudiFormEventoOra() {
  hide("ev-form-panel");
  _restoreMappaAfterEvFormIfNeeded();
 }
+
+/* Wizard evento: 1 Evento · 2 Sessioni · 3 Disponibilità (solo per le proposte). Attivo solo in modalità completa. */
+let _evStep = 1;
+let _evWizardNuovo = false;
+function _evStepMax() {
+ return (document.getElementById("ev-proposta")?.checked) ? 3 : 2;
+}
+function _evWizardAttiva(nuovo) {
+ const panel = document.getElementById("ev-form-panel");
+ const full = !panel.classList.contains("ev-form-mode-sessioni") && !panel.classList.contains("ev-form-mode-tavoli");
+ panel.classList.toggle("ev-wizard", full);
+ _evWizardNuovo = !!nuovo;
+ _evStep = 1;
+ _evAggiornaWizard();
+}
+function _evAggiornaWizard() {
+ const panel = document.getElementById("ev-form-panel");
+ if (!panel.classList.contains("ev-wizard")) return;
+ const max = _evStepMax();
+ if (_evStep > max) _evStep = max;
+ panel.querySelectorAll(".ev-form-section[data-step]").forEach(sec => {
+ sec.classList.toggle("ev-step-off", String(sec.dataset.step) !== String(_evStep));
+ });
+ panel.querySelectorAll(".ev-step-chip").forEach(c => {
+ const n = parseInt(c.dataset.go, 10);
+ c.classList.toggle("hidden", n > max);
+ c.classList.toggle("is-on", n === _evStep);
+ c.classList.toggle("is-done", n < _evStep);
+ });
+ const ultimo = _evStep >= max;
+ document.getElementById("ev-next-btn").classList.toggle("hidden", ultimo);
+ document.getElementById("ev-prev-btn").classList.toggle("hidden", _evStep <= 1);
+ // Evento nuovo: si salva solo all'ultimo passo; in modifica il salvataggio resta sempre disponibile.
+ document.getElementById("ev-form-save-btn").classList.toggle("hidden", _evWizardNuovo && !ultimo);
+ panel.querySelector(".modal-card")?.scrollTo?.(0, 0);
+}
+function _evValidaStep(n) {
+ if (n === 1) {
+ const id = document.getElementById("ev-id").value.trim();
+ const nome = document.getElementById("ev-nome").value.trim();
+ if (!id || !nome) return "Inserisci il nome dell'evento.";
+ if (!/^[a-z0-9_]+$/.test(id)) return "ID evento: usa solo lettere minuscole, numeri e underscore.";
+ }
+ if (n === 2) {
+ if (!document.querySelector("#sessioni-list .sess-item")) return "Aggiungi almeno una sessione.";
+ return _erroreSessioniForm();
+ }
+ return "";
+}
+function evVaiStep(n) {
+ const panel = document.getElementById("ev-form-panel");
+ if (!panel.classList.contains("ev-wizard")) return;
+ n = Math.min(Math.max(1, n), _evStepMax());
+ for (let k = _evStep; k < n; k++) {
+ const err = _evValidaStep(k);
+ if (err) { _evStep = k; _evAggiornaWizard(); flash("org-fa", "⚠️ " + err, "err"); return; }
+ }
+ _evStep = n;
+ _evAggiornaWizard();
+}
+function evAvanti() { evVaiStep(_evStep + 1); }
+function evIndietro() { evVaiStep(_evStep - 1); }
 function chiudiFormEventoBackdrop(evt) {
  if (!evt) return;
  if (evt.target && evt.target.id === "ev-form-panel") chiudiFormEvento();
@@ -16825,18 +16827,23 @@ function _parseGiochiDisponibiliUI(raw) {
  .filter(Boolean);
 }
 
-function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMinima, giochiDisponibili, data, postiGdt) {
+function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMinima, giochiDisponibili, data, postiGdt, maxTavoliGdr) {
  const div = document.createElement("div");
  div.className = "ev-acc-item sess-item";
  const maxPostiNum = parseInt(maxPosti || 0, 10) || 0;
  const postiGdtNum = parseInt(postiGdt || 0, 10) || 0;
- // GIOCO_LIBERO legacy → selezionato come Gioco Libero (GDT)
+ const maxTavNum = parseInt(maxTavoliGdr || 0, 10) || 0;
+ // GIOCO_LIBERO legacy → GDT. «Tavoli» = tavoli GDR e/o area GDT; PANEL solo se già presente.
  const tipoSess = normalizzaTipoSessione(tipoSessione);
- const senzaTav = _isTipoSessioneFormSenzaTavoli(tipoSess);
- const noMax = senzaTav && maxPostiNum < 1 && !!id;
+ const panel = tipoSess === "PANEL";
+ const gdtSolo = tipoSess === "GDT";
+ const gdrOn = !panel && !gdtSolo;
+ const gdtOn = gdtSolo || (gdrOn && postiGdtNum > 0);
+ const noMax = (panel || gdtSolo) && maxPostiNum < 1 && !!id;
  const isOpen = !id;
  const giochiTxt = escapeHtml(_giochiDisponibiliToTextarea(giochiDisponibili));
  const dataVal = dataItalianaToYYYYMMDD(data) || String(data || "").trim();
+ const areaVal = gdtSolo ? maxPostiNum : postiGdtNum;
  div.classList.toggle("is-open", isOpen);
  div.innerHTML = `
  <button type="button" class="ev-acc-head" onclick="toggleEvAccordion(this)" aria-expanded="${isOpen ? "true" : "false"}">
@@ -16847,20 +16854,7 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <div class="ev-acc-actions">
  <button class="rm-btn" type="button" onclick="removeSessione(this)" title="Rimuovi sessione">🗑 Rimuovi sessione</button>
  </div>
- <div class="field first">
- <label class="lbl">Tipo sessione</label>
- <div class="sess-tipo-seg" role="group">
- ${[["PRENOTAZIONI_TAVOLI", "Tavoli GDR"], ["GDT", "Gioco libero GDT"], ["PANEL", "Panel"]].map(([v, l]) =>
- `<button type="button" class="sess-tipo-btn${tipoSess === v ? " is-on" : ""}" data-tipo="${v}" onclick="scegliTipoSessione(this)">${l}</button>`).join("")}
- </div>
- <div class="hint sess-tipo-hint">${_hintTipoSessione(tipoSess)}</div>
- <select class="sess-tiposessione hidden" onchange="onSessTipoChange(this)">
- <option value="PRENOTAZIONI_TAVOLI"${tipoSess==="PRENOTAZIONI_TAVOLI"?" selected":""}>Prenotazioni Tavoli</option>
- <option value="GDT"${tipoSess==="GDT"?" selected":""}>Gioco Libero (GDT)</option>
- <option value="PANEL"${tipoSess==="PANEL"?" selected":""}>Panel</option>
- </select>
- </div>
- <div class="row2" style="margin-top:10px">
+ <div class="row2">
  <div class="field first">
  <label class="lbl">Nome sessione</label>
  <input type="text" class="sess-nome" placeholder="Turno unico / Pomeriggio" value="${nome||""}"
@@ -16884,38 +16878,57 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  oninput="sincronizzaSessNeiTavoli();_updateSessioneAccordionTitle(this.closest('.sess-item'))" onchange="ordinaSessioniForm()">
  </div>
  </div>
- <div class="field sess-postigdt-wrap${senzaTav ? " hidden" : ""}" style="margin-top:10px">
- <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px">
- <input type="checkbox" class="sess-gdt-on"${postiGdtNum > 0 ? " checked" : ""} onchange="onSessAreaGdtChange(this)">
- <strong>Aggiungi anche un'area gioco libero (GDT)</strong>
- </label>
- <div class="sess-postigdt-box${postiGdtNum > 0 ? "" : " hidden"}" style="margin-top:8px">
- <label class="lbl">Posti area GDT</label>
- <input type="number" class="sess-postigdt" min="0" max="500" value="${postiGdtNum}" style="max-width:160px">
- <div class="hint">Nella stessa sessione, accanto ai tavoli GDR: in prenotazione compare come «Gioco da tavolo libero».</div>
+ <div class="field first" style="margin-top:10px">
+ <label class="lbl">Tipologia</label>
+ <div class="sess-tipo-seg" role="tablist">
+ <button type="button" class="sess-tipo-btn${panel ? "" : " is-on"}" role="tab">Tavoli</button>
+ <button type="button" class="sess-tipo-btn${panel ? " is-on" : ""}" role="tab" disabled title="In arrivo">Panel · in arrivo</button>
+ </div>
+ <select class="sess-tiposessione hidden">
+ <option value="PRENOTAZIONI_TAVOLI"${tipoSess==="PRENOTAZIONI_TAVOLI"?" selected":""}></option>
+ <option value="GDT"${tipoSess==="GDT"?" selected":""}></option>
+ <option value="PANEL"${tipoSess==="PANEL"?" selected":""}></option>
+ </select>
+ </div>
+ <div class="sess-tavoli-opz">
+ <div class="sess-opz-card">
+ <label class="sess-opz-check"><input type="checkbox" class="sess-gdr-on"${gdrOn ? " checked" : ""} onchange="onSessTavoliChange(this)"> <strong>Tavoli GDR</strong></label>
+ <div class="sess-gdr-box field first">
+ <label class="lbl">Numero max tavoli previsti</label>
+ <input type="number" class="sess-maxtavoli" min="0" max="200" value="${maxTavNum || ""}" placeholder="es. 6" style="max-width:160px">
+ <div class="hint">Indicativo: quanti tavoli di gioco di ruolo prevedi in questa sessione.</div>
  </div>
  </div>
- <details class="ev-altre-opzioni sess-altre"${senzaTav ? " open" : ""}>
+ <div class="sess-opz-card">
+ <label class="sess-opz-check"><input type="checkbox" class="sess-gdt-on"${gdtOn ? " checked" : ""} onchange="onSessTavoliChange(this)"> <strong>Tavoli GDT</strong> <span class="hint" style="margin:0">area giochi da tavolo (in prenotazione è il tavolo «Giochi da Tavolo»)</span></label>
+ <div class="sess-gdt-box field first">
+ <label class="lbl">Numero max posti area GDT</label>
+ <input type="number" class="sess-postigdt" min="0" max="500" value="${areaVal || 10}" style="max-width:160px">
+ </div>
+ </div>
+ </div>
+ <div class="hint sess-panel-nota hidden">Sessione Panel esistente: la gestione dei Panel non è ancora disponibile da questo form.</div>
+ <details class="ev-altre-opzioni sess-altre"${gdtSolo || panel ? " open" : ""}>
  <summary>Altre opzioni</summary>
  <div class="ev-altre-body">
- <div class="field first">
- <label class="lbl">Capienza massima</label>
- <input type="number" class="sess-maxposti" min="0" max="500" value="${noMax ? 0 : (maxPostiNum || (senzaTav ? 40 : 0))}">
- <div class="hint">Numero massimo di persone per questa sessione.</div>
+ <div class="field first sess-maxposti-wrap">
+ <label class="lbl">Max posti sessione (opzionale)</label>
+ <input type="number" class="sess-maxposti" min="0" max="500" value="${noMax ? 0 : (maxPostiNum || (panel ? 40 : 0))}">
+ <div class="hint">Tetto complessivo di persone, oltre ai posti dei tavoli.</div>
  </div>
- <label class="sess-nomax-wrap${senzaTav ? "" : " hidden"}" style="display:flex;align-items:flex-start;gap:10px;margin-top:12px;cursor:pointer;font-size:13px;color:var(--smoke)">
+ <label class="sess-nomax-wrap" style="display:flex;align-items:flex-start;gap:10px;margin-top:12px;cursor:pointer;font-size:13px;color:var(--smoke)">
  <input type="checkbox" class="sess-nomax" style="margin-top:3px"${noMax ? " checked" : ""} onchange="onSessNoMaxChange(this)">
- <span><strong>Nessun numero massimo di posti</strong><br><span class="hint" style="margin:0">Nessun tetto di capienza: chiunque può inviare le informazioni.</span></span>
+ <span><strong>Nessun numero massimo di posti</strong><br><span class="hint" style="margin:0">Nessun tetto: chiunque può inviare le informazioni.</span></span>
  </label>
- <div class="field sess-fascia-min-wrap${senzaTav ? "" : " hidden"}" style="margin-top:10px">
+ <div class="field sess-fascia-min-wrap" style="margin-top:10px">
  <label class="lbl">Fascia età minima</label>
  <select class="sess-fascia-min" style="width:100%;max-width:360px"></select>
- <div class="hint">Come sui tavoli GDR: restano selezionabili solo questa fascia e quelle superiori.</div>
+ <div class="hint">Restano selezionabili solo questa fascia e quelle superiori.</div>
  </div>
- <div class="field sess-giochi-wrap${senzaTav ? "" : " hidden"}" style="margin-top:10px">
+ <div class="field sess-giochi-wrap" style="margin-top:10px">
  <label class="lbl">Giochi presenti</label>
  <textarea class="sess-giochi" rows="5" placeholder="Uno per riga, es.&#10;Catan&#10;Ticket to Ride&#10;Azul" style="width:100%;resize:vertical">${giochiTxt}</textarea>
- <div class="hint">Visibile ai partecipanti nella prenotazione Gioco Libero / Panel. Un gioco per riga (oppure separati da ;).</div>
+ <div class="hint">Visibile ai partecipanti nella prenotazione. Un gioco per riga (oppure separati da ;).</div>
  </div>
  </div>
  </details>
@@ -16930,7 +16943,7 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  const fillFascia = () => populateFasciaEtaSelect(selFascia, fasciaEtaMinima || "");
  if (FASCE_ETA.length) fillFascia();
  else syncFasceEtaDaFoglio(fillFascia);
- syncSessMaxPostiUI(div);
+ syncSessUi(div);
  _updateSessioneAccordionTitle(div);
  ordinaSessioniForm();
  syncTavoliSectionFromSessioni();
@@ -17079,6 +17092,32 @@ function aggiungiNuovoSistemaGioco(btn, targetSelectId) {
  .aggiungiSistemaGiocoConfig(sistema);
 }
 
+/** Stato di una sessione nel form: spunte, tipo salvato, «senza tavoli», nessun massimo. */
+function _statoSessioneForm(s) {
+ const panel = s.querySelector(".sess-tiposessione")?.value === "PANEL";
+ const gdr = !panel && !!s.querySelector(".sess-gdr-on")?.checked;
+ const gdt = !panel && !!s.querySelector(".sess-gdt-on")?.checked;
+ const solo = gdt && !gdr;
+ return {
+ panel, gdr, gdt,
+ tipoSessione: panel ? "PANEL" : (solo ? "GDT" : "PRENOTAZIONI_TAVOLI"),
+ senza: panel || solo,
+ noMax: (panel || solo) && !!s.querySelector(".sess-nomax")?.checked
+ };
+}
+
+/** Prima sessione non valida → messaggio; altrimenti "". */
+function _erroreSessioniForm() {
+ for (const el of document.querySelectorAll("#sessioni-list .sess-item")) {
+ const nome = el.querySelector(".sess-nome")?.value.trim() || "senza nome";
+ const st = _statoSessioneForm(el);
+ if (!st.panel && !st.gdr && !st.gdt) return "Sessione «" + nome + "»: scegli Tavoli GDR e/o Tavoli GDT.";
+ if (st.gdt && !st.noMax && !(parseInt(el.querySelector(".sess-postigdt")?.value || 0, 10) > 0)) return "Sessione «" + nome + "»: indica il numero max posti area GDT.";
+ if (st.panel && !st.noMax && !(parseInt(el.querySelector(".sess-maxposti")?.value || 0, 10) > 0)) return "Sessione «" + nome + "»: indica la capienza, oppure «Nessun numero massimo».";
+ }
+ return "";
+}
+
 function salvaEventoForm() {
  const evId = document.getElementById("ev-id").value.trim();
  const evNome = document.getElementById("ev-nome").value.trim();
@@ -17097,11 +17136,9 @@ function salvaEventoForm() {
  }
 
  const sessioni = Array.from(document.getElementById("sessioni-list").querySelectorAll(".sess-item")).map(s => {
- const tipoSessione = normalizzaTipoSessione(s.querySelector(".sess-tiposessione")?.value || "PRENOTAZIONI_TAVOLI");
- const senza = _isTipoSessioneFormSenzaTavoli(tipoSessione);
- const noMax = senza && !!s.querySelector(".sess-nomax")?.checked;
+ const st = _statoSessioneForm(s);
  const maxRaw = parseInt(s.querySelector(".sess-maxposti")?.value || 0, 10) || 0;
- const postiGdt = senza ? 0 : (parseInt(s.querySelector(".sess-postigdt")?.value || 0, 10) || 0);
+ const area = parseInt(s.querySelector(".sess-postigdt")?.value || 0, 10) || 0;
  const dataSess = String(s.querySelector(".sess-data")?.value || "").trim();
  return {
  sessioneId: s.querySelector(".sess-id").value.trim() || "",
@@ -17109,13 +17146,14 @@ function salvaEventoForm() {
  orario: s.querySelector(".sess-orario").value.trim(),
  data: dataSess,
  attivo: true,
- maxPosti: (senza && noMax) ? 0 : maxRaw,
- postiGdt,
- tipoSessione,
- fasciaEtaMinima: senza
+ maxPosti: st.tipoSessione === "GDT" ? (st.noMax ? 0 : area) : (st.noMax ? 0 : maxRaw),
+ postiGdt: st.gdr && st.gdt ? area : 0,
+ maxTavoliGdr: st.gdr ? (parseInt(s.querySelector(".sess-maxtavoli")?.value || 0, 10) || 0) : 0,
+ tipoSessione: st.tipoSessione,
+ fasciaEtaMinima: st.senza
  ? String(s.querySelector(".sess-fascia-min")?.value || "").trim()
  : "",
- giochiDisponibili: senza
+ giochiDisponibili: st.senza
  ? _parseGiochiDisponibiliUI(s.querySelector(".sess-giochi")?.value || "")
  : []
  };
@@ -17154,17 +17192,8 @@ function salvaEventoForm() {
  }
  if (!sessioni.length && !linkEsterno) { flash("org-fa","⚠️ Aggiungi almeno una sessione.","err"); return; }
  const sessioniTavoli = sessioni.filter(s => !_isTipoSessioneFormSenzaTavoli(s.tipoSessione));
- // Ingresso: o «nessun massimo» oppure capienza ≥ 1.
- const ingressoConTettoInvalido = Array.from(document.getElementById("sessioni-list").querySelectorAll(".sess-item")).some(el => {
- const tipo = String(el.querySelector(".sess-tiposessione")?.value || "").trim().toUpperCase();
- if (!_isTipoSessioneFormSenzaTavoli(tipo)) return false;
- if (el.querySelector(".sess-nomax")?.checked) return false;
- return !(parseInt(el.querySelector(".sess-maxposti")?.value || 0, 10) > 0);
- });
- if (ingressoConTettoInvalido) {
- flash("org-fa","⚠️ Indica la capienza massima, oppure seleziona «Nessun numero massimo di posti».","err");
- return;
- }
+ const errSess = _erroreSessioniForm();
+ if (errSess) { flash("org-fa", "⚠️ " + errSess, "err"); return; }
  const tavoliFiltrati = sessioniTavoli.length ? tavoli : [];
 
  _syncEvDataDaSessioni();
