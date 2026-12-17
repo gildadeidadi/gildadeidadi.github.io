@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=350eb03">
-<script src="../assets/js/config.js?v=350eb03" defer></script>
-<script src="../assets/js/environment.js?v=350eb03" defer></script>
-<script src="../assets/js/api-client.js?v=350eb03" defer></script>
-<script src="../assets/js/bootstrap.js?v=350eb03" defer></script>
-<script src="../assets/js/app.js?v=350eb03" defer></script>
-<script src="../assets/js/session.js?v=350eb03" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=39e61fa">
+<script src="../assets/js/config.js?v=39e61fa" defer></script>
+<script src="../assets/js/environment.js?v=39e61fa" defer></script>
+<script src="../assets/js/api-client.js?v=39e61fa" defer></script>
+<script src="../assets/js/bootstrap.js?v=39e61fa" defer></script>
+<script src="../assets/js/app.js?v=39e61fa" defer></script>
+<script src="../assets/js/session.js?v=39e61fa" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -728,7 +728,7 @@
  <!-- Form evento -->
  <div id="ev-form-panel" class="modal-overlay hidden" onclick="chiudiFormEventoBackdrop(event)">
  <div class="card modal-card" style="animation-delay:.05s">
- <div class="card-head"><div class="card-head-icon">✏️</div><h2 id="ev-form-title">Nuovo evento</h2><span id="ev-fase-badge" class="pill hidden" style="margin-left:10px"></span></div>
+ <div class="card-head"><div class="card-head-icon">✏️</div><h2 id="ev-form-title">Nuovo evento</h2><span id="ev-fase-badge" class="pill hidden" style="margin-left:10px"></span><button type="button" class="ev-x" onclick="chiudiFormEvento()" aria-label="Chiudi">✕</button></div>
  <div class="card-body">
   <div id="ev-stepper" class="reg-steps ev-stepper">
  <div class="reg-step ev-step-chip" data-go="1" onclick="evVaiStep(1)"><div class="rs-num">1</div><div class="rs-lbl rs-lbl-stack"><span>📜</span><span>Evento</span></div></div>
@@ -884,7 +884,7 @@
  <button id="ev-form-save-btn" class="btn btn-s btn-lg" onclick="salvaEventoForm()">💾 Salva evento</button>
  <button id="ev-next-btn" class="btn btn-s btn-lg" type="button" onclick="evAvanti()">Avanti →</button>
  <button id="ev-prev-btn" class="btn btn-o" type="button" onclick="evIndietro()">← Indietro</button>
- <button class="btn btn-o" onclick="chiudiFormEvento()">✕ Annulla</button>
+ <button class="btn btn-o ev-cancel-btn" onclick="chiudiFormEvento()">✕ Annulla</button>
  </div>
  </div>
  </div>

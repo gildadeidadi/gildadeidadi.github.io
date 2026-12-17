@@ -8572,3 +8572,29 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .sess-tabpanel{border:1px solid var(--st-line,#DEC0B6);border-top:0;border-radius:0 0 10px 10px;padding:4px 14px 14px;background:#fff}
 .sess-tabpanel .sess-opz-card{border:0;border-bottom:1px solid var(--st-line,#DEC0B6);border-radius:0;padding:12px 0}
 .sess-tabpanel .sess-opz-card:last-child{border-bottom:0;padding-bottom:0}
+
+/* Wizard evento: layout (design Stitch) */
+#ev-form-panel .card-head{display:flex;align-items:center}
+.ev-x{margin-left:auto;width:32px;height:32px;border:1px solid var(--st-line,#DEC0B6);border-radius:50%;background:#fff;color:var(--smoke);font:inherit;font-size:14px;cursor:pointer;line-height:1}
+.sess-opz-tag{margin-left:auto;font-size:12px;color:var(--smoke);opacity:.8}
+.sess-opz-check{flex-wrap:nowrap}
+.sess-item .ev-acc-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sess-item .ev-acc-head{min-width:0}
+.sess-tabpanel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sess-tabpanel .sess-opz-card{border:1px solid var(--st-line,#DEC0B6);border-radius:10px;padding:10px 12px;margin:0;background:#fff7ee}
+.sess-tabpanel .sess-opz-card:last-child{padding-bottom:10px}
+.sess-tabpanel .sess-opz-card.hidden{display:none}
+@media (max-width:700px){
+ .sess-tabpanel{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+ #ev-form-panel .ev-cancel-btn{display:none}
+ #ev-form-panel .ev-form-footer{display:flex;flex-direction:row-reverse;gap:8px;flex-wrap:nowrap}
+ #ev-form-panel .ev-form-footer .btn{flex:1 1 0;min-width:0;margin:0;padding-left:8px;padding-right:8px}
+ #ev-stepper{box-sizing:border-box;width:calc(100% + 24px);max-width:none;margin-left:-12px;margin-right:-12px;padding:10px 12px 8px;justify-content:space-between}
+ #ev-form-panel .card-head h2{font-size:18px;white-space:nowrap}
+ #ev-stepper .reg-step{flex:0 0 auto;min-width:74px}
+ #ev-stepper .rs-line{margin-top:16px}
+ #ev-stepper .rs-lbl{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:9px;letter-spacing:0}
+ #ev-stepper .rs-line{min-width:14px}
+}

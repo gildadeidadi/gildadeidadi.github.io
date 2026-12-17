@@ -16731,7 +16731,8 @@ function _evAggiornaWizard() {
  if (badge) {
  const fase = _faseDaForm();
  badge.className = "pill " + (fase === "proposta" ? "pill-proposta" : fase === "confermata" ? "pill-confermata" : "hidden");
- badge.textContent = fase === "proposta" ? "Proposta: raccolta disponibilità" : (fase === "confermata" ? "Confermato" : "");
+ badge.textContent = fase === "proposta" ? "Proposta" : (fase === "confermata" ? "Confermato" : "");
+ badge.title = fase === "proposta" ? "Proposta: raccolta disponibilità" : "";
  }
  const ultimo = _evStep >= max;
  document.getElementById("ev-next-btn").classList.toggle("hidden", ultimo);
@@ -16795,9 +16796,10 @@ function _updateSessioneAccordionTitle(sessItem) {
  const data = String(sessItem.querySelector(".sess-data")?.value || "").trim();
  const orario = String(sessItem.querySelector(".sess-orario")?.value || "").trim();
  const label = nome || id || "Nuova sessione";
- const dataLbl = data && typeof formatDataItaliana === "function" ? (formatDataItaliana(data) || data) : data;
+ const dm = String(data || "").match(/^\d{4}-(\d{2})-(\d{2})/);
+ const dataLbl = dm ? dm[2] + "/" + dm[1] : data;
  const st = _statoSessioneForm(sessItem);
- const tipoLbl = st.panel ? "Panel" : (st.gdr && st.gdt ? "GDR + GDT" : (st.gdt ? "Solo GDT" : (st.gdr ? "Solo GDR" : "")));
+ const tipoLbl = st.panel ? "Panel" : (st.gdr && st.gdt ? "GDR+GDT" : (st.gdt ? "Solo GDT" : (st.gdr ? "Solo GDR" : "")));
  const coda = [dataLbl, orario, tipoLbl].filter(Boolean).join(" · ");
  _setEvAccordionTitle(sessItem, `🧭 ${label}${coda ? " · " + coda : ""}`);
 }
@@ -16968,22 +16970,22 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  </div>
  <div class="sess-tavoli-opz sess-tabpanel">
  <div class="sess-opz-card">
- <label class="sess-opz-check"><input type="checkbox" class="sess-gdr-on"${gdrOn ? " checked" : ""} onchange="onSessTavoliChange(this)"> <strong>Tavoli GDR</strong></label>
+ <label class="sess-opz-check"><input type="checkbox" class="sess-gdr-on"${gdrOn ? " checked" : ""} onchange="onSessTavoliChange(this)"> <strong>Tavoli GDR</strong> <span class="sess-opz-tag">Giochi di Ruolo</span></label>
  <div class="sess-gdr-box field first">
  <label class="lbl">Numero max tavoli previsti</label>
  <input type="number" class="sess-maxtavoli" min="0" max="200" value="${maxTavNum || ""}" placeholder="es. 6" style="max-width:160px">
- <div class="hint">Indicativo: quanti tavoli di gioco di ruolo prevedi in questa sessione.</div>
+ <div class="hint">Indicativo.</div>
  </div>
  </div>
  <div class="sess-opz-card">
- <label class="sess-opz-check"><input type="checkbox" class="sess-gdt-on"${gdtOn ? " checked" : ""} onchange="onSessTavoliChange(this)"> <strong>Tavoli GDT</strong> <span class="hint" style="margin:0">area giochi da tavolo (in prenotazione è il tavolo «Giochi da Tavolo»)</span></label>
+ <label class="sess-opz-check"><input type="checkbox" class="sess-gdt-on"${gdtOn ? " checked" : ""} onchange="onSessTavoliChange(this)"> <strong>Tavoli GDT</strong> <span class="sess-opz-tag">Giochi da Tavolo</span></label>
  <div class="sess-gdt-box field first">
  <label class="lbl">Numero max posti area GDT</label>
  <input type="number" class="sess-postigdt" min="0" max="500" value="${areaVal || 10}" style="max-width:160px">
  <div class="field first sess-maxposti-wrap" style="margin-top:10px">
  <label class="lbl">Max posti sessione (opzionale)</label>
  <input type="number" class="sess-maxposti" min="0" max="500" value="${noMax ? 0 : (maxPostiNum || (panel ? 40 : 0))}" style="max-width:160px">
- <div class="hint">Tetto complessivo di persone nella sessione, tavoli GDR più area GDT. 0 = nessun tetto.</div>
+ <div class="hint">Tetto complessivo, GDR più GDT. 0 = nessun tetto.</div>
  </div>
  </div>
  </div>
