@@ -238,7 +238,8 @@ header.header-org .org-macro-btn.active{
 html{
  margin:0;
  padding:0;
- background:#4a2008; /* evita flash/gap bianco nel sandbox GAS */
+ /* Marrone solo in alto (evita flash/gap bianco nel sandbox GAS); sotto, il beige del footer: se l'iframe del sito è più alto del contenuto, non resta una banda marrone in fondo. */
+ background:linear-gradient(#4a2008 0, #4a2008 160px, #efe2d0 160px) no-repeat #efe2d0;
 }
 body{
  margin:0 !important;
