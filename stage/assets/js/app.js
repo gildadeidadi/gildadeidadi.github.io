@@ -16247,7 +16247,10 @@ function onSessTipoChange(sel) {
  if (cb) { cb.checked = false; onSessAreaGdtChange(cb); }
  }
  }
- if (senza) item.querySelector(".sess-altre")?.setAttribute("open", "");
+ const altre = item.querySelector(".sess-altre");
+ if (altre) altre.open = senza;
+ const th = item.querySelector(".sess-tipo-hint");
+ if (th) th.textContent = _hintTipoSessione(sel.value);
  if (fasciaWrap) {
  fasciaWrap.classList.toggle("hidden", !senza);
  if (!senza) {
@@ -16271,6 +16274,13 @@ function onSessTipoChange(sel) {
  }
  syncSessMaxPostiUI(item);
  syncTavoliSectionFromSessioni();
+}
+
+function _hintTipoSessione(t) {
+ const k = String(t || "").toUpperCase();
+ if (k === "GDT") return "Solo gioco da tavolo libero: le persone si iscrivono alla sessione, senza tavoli.";
+ if (k === "PANEL") return "Incontro o presentazione: le persone si iscrivono alla sessione, senza tavoli.";
+ return "Tavoli di gioco di ruolo, che aggiungi sotto in «Tavoli». Se vuoi, puoi aggiungere anche un'area gioco libero.";
 }
 
 function scegliTipoSessione(btn) {
@@ -16843,6 +16853,7 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  ${[["PRENOTAZIONI_TAVOLI", "Tavoli GDR"], ["GDT", "Gioco libero GDT"], ["PANEL", "Panel"]].map(([v, l]) =>
  `<button type="button" class="sess-tipo-btn${tipoSess === v ? " is-on" : ""}" data-tipo="${v}" onclick="scegliTipoSessione(this)">${l}</button>`).join("")}
  </div>
+ <div class="hint sess-tipo-hint">${_hintTipoSessione(tipoSess)}</div>
  <select class="sess-tiposessione hidden" onchange="onSessTipoChange(this)">
  <option value="PRENOTAZIONI_TAVOLI"${tipoSess==="PRENOTAZIONI_TAVOLI"?" selected":""}>Prenotazioni Tavoli</option>
  <option value="GDT"${tipoSess==="GDT"?" selected":""}>Gioco Libero (GDT)</option>
@@ -16876,12 +16887,12 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <div class="field sess-postigdt-wrap${senzaTav ? " hidden" : ""}" style="margin-top:10px">
  <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px">
  <input type="checkbox" class="sess-gdt-on"${postiGdtNum > 0 ? " checked" : ""} onchange="onSessAreaGdtChange(this)">
- <strong>Aggiungi area gioco libero (GDT)</strong>
+ <strong>Aggiungi anche un'area gioco libero (GDT)</strong>
  </label>
  <div class="sess-postigdt-box${postiGdtNum > 0 ? "" : " hidden"}" style="margin-top:8px">
  <label class="lbl">Posti area GDT</label>
  <input type="number" class="sess-postigdt" min="0" max="500" value="${postiGdtNum}" style="max-width:160px">
- <div class="hint">Compare in prenotazione come tavolo «Gioco da tavolo libero» accanto ai tavoli GDR.</div>
+ <div class="hint">Nella stessa sessione, accanto ai tavoli GDR: in prenotazione compare come «Gioco da tavolo libero».</div>
  </div>
  </div>
  <details class="ev-altre-opzioni sess-altre"${senzaTav ? " open" : ""}>
