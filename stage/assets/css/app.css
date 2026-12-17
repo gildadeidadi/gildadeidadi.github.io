@@ -8558,3 +8558,8 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 #ev-stepper .reg-step.done .rs-lbl{color:var(--st-green)}
 #ev-stepper .rs-line{flex:1 1 0;height:1px;background:var(--st-line);margin-top:16px}
 #ev-stepper .rs-line.done{background:var(--st-green)}
+/* Stepper fisso in cima alla modale evento (non scorre con il contenuto) */
+#ev-stepper{position:sticky;top:0;z-index:5;background:#fff;margin:0 -24px 16px;padding:12px 24px 10px;border-bottom:1px solid #DEC0B6;width:auto;max-width:none;justify-content:center}
+#ev-stepper .reg-step{flex:0 0 120px}
+
+#ev-form-panel.ev-wizard .modal-card .card-body{padding-top:0}
