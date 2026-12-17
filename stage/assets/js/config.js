@@ -63,6 +63,8 @@
   }
   var mode = get("mode") || (pagina === "organizzatore" ? "org" : "");
 
+  var stagePages = window.location.hostname === "gildadeidadi.github.io" && /^\/stage\//.test(window.location.pathname);
+
   var config = {
     uuid: get("uuid"),
     mode: mode,
@@ -85,8 +87,9 @@
     apiUrl: "",
     // Supabase per le letture già migrate (Edge Functions). Vuoto = tutto su GAS.
     // La chiave anon è pubblica per progetto: le tabelle restano chiuse con RLS.
-    supabaseUrl: "",
-    supabaseAnonKey: "",
+    // Attive solo sulla copia stage di GitHub Pages: prod legge ancora i fogli e non deve toccare questo database.
+    supabaseUrl: stagePages ? "https://vfiknzctqqcvphvfobhw.supabase.co" : "",
+    supabaseAnonKey: stagePages ? "sb_publishable_DDQhkaeQmXxzuaqKkISs1A_572CANN3" : "",
     // "fetch" (default) | "gas" (pagina servita da Apps Script, google.script.run)
     transport: "",
     // getDatiOrganizzatore("full") con i dati reali supera i 30 s: sotto i 90 la dashboard resterebbe con dati vecchi.
