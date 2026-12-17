@@ -16329,6 +16329,7 @@ function apriNuovoEvento() {
  document.getElementById("ev-id-dup")?.classList.add("hidden");
  document.getElementById("ev-nome").value = "";
  document.getElementById("ev-data").value = "";
+ document.getElementById("ev-giornata-singola").checked = true;
 document.getElementById("ev-tipo-sessioni") && (document.getElementById("ev-tipo-sessioni").value = "");
  document.getElementById("ev-luogo").value = "";
  const evLuogoInd = document.getElementById("ev-luogo-indirizzo");
@@ -16654,6 +16655,13 @@ if (document.getElementById("ev-tipo-sessioni")) document.getElementById("ev-tip
  : (String(mode || "").toLowerCase() === "tavoli"
  ? "Gestione tavoli: " + ev.nome
  : "Modifica: " + ev.nome);
+ {
+ const dateSess = Array.from(new Set((ev.sessioni || []).map(s => dataItalianaToYYYYMMDD(s.dataIso || s.data) || String(s.dataIso || s.data || "").trim()).filter(Boolean)));
+ const evD = document.getElementById("ev-data").value;
+ const singola = dateSess.length === 1 && (!evD || evD === dateSess[0]);
+ document.getElementById("ev-giornata-singola").checked = singola;
+ if (singola) document.getElementById("ev-data").value = dateSess[0];
+ }
  document.getElementById("sessioni-list").innerHTML = "";
  sortSessioniPerDataOra(ev.sessioni||[])
  .forEach(s => aggiungiSessione(s.sessioneId, s.nome, s.orario, s.maxPosti, s.tipoSessione, s.fasciaEtaMinima, s.giochiDisponibili, s.dataIso || s.data, s.postiGdt, s.maxTavoliGdr));
@@ -16738,6 +16746,7 @@ function _evValidaStep(n) {
  const nome = document.getElementById("ev-nome").value.trim();
  if (!id || !nome) return "Inserisci il nome dell'evento.";
  if (!/^[a-z0-9_]+$/.test(id)) return "ID evento: usa solo lettere minuscole, numeri e underscore.";
+ if (_giornataSingolaAttiva() && !document.getElementById("ev-data").value) return "Indica la data inizio dell'evento.";
  }
  if (n === 2) {
  if (!document.querySelector("#sessioni-list .sess-item")) return "Aggiungi almeno una sessione.";
@@ -16827,7 +16836,28 @@ function sortSessioniPerDataOra(sessioni) {
  });
 }
 
+/** «Evento di una sola giornata» attivo (non nei pannelli parziali sessioni/tavoli, dove manca la data evento). */
+function _giornataSingolaAttiva() {
+ const panel = document.getElementById("ev-form-panel");
+ if (panel.classList.contains("ev-form-mode-sessioni") || panel.classList.contains("ev-form-mode-tavoli")) return false;
+ return !!document.getElementById("ev-giornata-singola")?.checked;
+}
+
+/** Con la giornata singola la data inizio vale per tutte le sessioni, che non si possono modificare. */
+function _applicaGiornataSingola() {
+ const on = _giornataSingolaAttiva();
+ const d = document.getElementById("ev-data").value;
+ document.querySelectorAll("#sessioni-list .sess-item").forEach(it => {
+ const inp = it.querySelector(".sess-data");
+ if (!inp) return;
+ if (on) inp.value = d;
+ inp.disabled = on;
+ _updateSessioneAccordionTitle(it);
+ });
+}
+
 function _syncEvDataDaSessioni() {
+ if (_giornataSingolaAttiva()) return;
  const evData = document.getElementById("ev-data");
  const list = document.getElementById("sessioni-list");
  if (!evData || !list) return;
@@ -16990,6 +17020,7 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  if (FASCE_ETA.length) fillFascia();
  else syncFasceEtaDaFoglio(fillFascia);
  syncSessUi(div);
+ _applicaGiornataSingola();
  _updateSessioneAccordionTitle(div);
  ordinaSessioniForm();
  syncTavoliSectionFromSessioni();
@@ -17174,6 +17205,10 @@ function salvaEventoForm() {
  }
  if (!/^[a-z0-9_]+$/.test(evId)) {
  flash("org-fa","⚠️ ID evento: usa solo lettere minuscole, numeri e underscore.","err");
+ return;
+ }
+ if (_giornataSingolaAttiva() && !document.getElementById("ev-data").value) {
+ flash("org-fa","⚠️ Indica la data inizio dell'evento.","err");
  return;
  }
  if (!document.getElementById("ev-id").disabled && _idEventiEsistenti()[evId]) {

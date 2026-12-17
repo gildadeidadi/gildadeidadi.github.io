@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=edd1221">
-<script src="../assets/js/config.js?v=edd1221" defer></script>
-<script src="../assets/js/environment.js?v=edd1221" defer></script>
-<script src="../assets/js/api-client.js?v=edd1221" defer></script>
-<script src="../assets/js/bootstrap.js?v=edd1221" defer></script>
-<script src="../assets/js/app.js?v=edd1221" defer></script>
-<script src="../assets/js/session.js?v=edd1221" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=60d1e4d">
+<script src="../assets/js/config.js?v=60d1e4d" defer></script>
+<script src="../assets/js/environment.js?v=60d1e4d" defer></script>
+<script src="../assets/js/api-client.js?v=60d1e4d" defer></script>
+<script src="../assets/js/bootstrap.js?v=60d1e4d" defer></script>
+<script src="../assets/js/app.js?v=60d1e4d" defer></script>
+<script src="../assets/js/session.js?v=60d1e4d" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -760,6 +760,14 @@
  </div>
  <input type="text" id="ev-luogo-indirizzo" placeholder="Indirizzo del luogo" style="margin-top:8px">
  </div>
+ <div class="field field-ev-data">
+ <label class="lbl">Data inizio</label>
+ <input type="date" id="ev-data" min="2020-01-01" max="2030-12-31" style="max-width:220px" oninput="_applicaGiornataSingola()" onchange="_applicaGiornataSingola()">
+ <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin-top:8px;font-size:13px;color:var(--smoke)">
+ <input type="checkbox" id="ev-giornata-singola" checked style="width:auto;margin-top:2px;accent-color:var(--ember)" onchange="_applicaGiornataSingola()">
+ <span><strong>Evento di una sola giornata</strong><br><span class="hint" style="margin:0">La data vale per tutte le sessioni e non si modifica nelle sessioni. Toglila per eventi su più giorni.</span></span>
+ </label>
+ </div>
  <div class="field">
  <label class="lbl">Descrizione</label>
  <textarea id="ev-desc" placeholder="Breve descrizione dell'evento..."></textarea>
@@ -771,14 +779,9 @@
  </label>
  </div>
   <details class="ev-altre-opzioni">
- <summary>Altre opzioni <span class="ev-altre-hint">data di riferimento, tipo di sessioni, co-organizzatori, link esterno, locandina</span></summary>
+ <summary>Altre opzioni <span class="ev-altre-hint">co-organizzatori, link esterno, locandina</span></summary>
  <div class="ev-altre-body">
- <div class="field field-ev-data">
- <label class="lbl">Data di riferimento</label>
- <input type="date" id="ev-data" min="2020-01-01" max="2030-12-31">
- <p class="hint" style="margin:6px 0 0">Se le sessioni hanno date proprie, in lista conta la prima. Utile per eventi su più serate.</p>
- </div>
- <div class="field">
+ <div class="field hidden">
  <label class="lbl">Tipo di sessioni</label>
  <select id="ev-tipo-sessioni" style="width:100%">
  <option value="">Automatico</option>
