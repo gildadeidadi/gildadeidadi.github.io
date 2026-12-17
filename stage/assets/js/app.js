@@ -13585,8 +13585,8 @@ function _renderMappaActionPanel() {
  // Un evento proposto non si attiva prima della conferma (fase confermata).
  const btnStatoEv = ev.fase === "proposta" ? ""
  : ev.attivo === false
- ? `<button type="button" class="btn btn-o btn-sm" onclick="attivaEv('${ev.eventId}')">Attiva</button>`
- : `<button type="button" class="btn btn-d btn-sm" onclick="disattivaEv('${ev.eventId}')">Disattiva</button>`;
+ ? `<button type="button" class="btn btn-o btn-sm" onclick="attivaEv('${ev.eventId}')">${ev.fase === "confermata" ? "Apri al pubblico" : "Attiva"}</button>`
+ : `<button type="button" class="btn btn-d btn-sm" onclick="disattivaEv('${ev.eventId}')">${ev.fase === "confermata" ? "Chiudi al pubblico" : "Disattiva"}</button>`;
  const btnDisp = ev.fase ? `<button type="button" class="btn btn-p btn-sm" onclick="apriDisponibilitaPopup('${ev.eventId}')">📋 Disponibilità</button>` : "";
  const btnModifica = `<button type="button" class="btn btn-o btn-sm" onclick="apriModificaEventoDaMappa('${ev.eventId}')">Modifica</button>`;
  const btnCopiaLink = `<button type="button" class="btn btn-o btn-sm" onclick="copiaLinkEvento('${ev.eventId}')">Copia link</button>`;
@@ -15819,6 +15819,7 @@ function aggiornaUiEventoProposto() {
  if (avvCampo) avvCampo.classList.toggle("hidden", tipoSel === "gdt");
  const tipoHint = document.getElementById("ev-tipo-hint");
  if (tipoHint) tipoHint.textContent = TIPO_GIOCO_HINT[tipoSel] || "";
+ if (on) document.querySelector(".ev-tavoli-section")?.classList.add("hidden");
  const att = document.getElementById("ev-attivo");
  if (!att) return;
  if (on && !confermato) {
@@ -15878,7 +15879,7 @@ function _renderDisponibilitaPopup(d) {
  if (btnConf) btnConf.textContent = DISP_FASE === "confermata" ? "✅ Aggiorna conferma" : "✅ Conferma evento";
  document.getElementById("disponibilita-subtitle").textContent = stato + entro + avvEntro + (DISP_FASE === "confermata"
  ? ". Puoi cambiare sessioni e partecipanti: chi non è più confermato come master libera il tavolo e riceve una mail."
- + (ev && ev.attivo === true ? "" : " L'evento resta chiuso al pubblico: attivalo da Eventi quando i master hanno assegnato le avventure.")
+ + (ev && ev.attivo === true ? "" : " L'evento resta chiuso al pubblico: aprilo dal pannello dell'evento (Apri al pubblico) quando i master hanno assegnato le avventure.")
  : ". Con la conferma scegli le sessioni da tenere e chi partecipa, come master o staff.");
  const sessioni = d.sessioni || [];
  const membri = d.membri || [];
@@ -15982,7 +15983,7 @@ function _inviaConfermaEvento(sessioni, conferme) {
  endActionOverlay();
  if (res && res.ok) {
  chiudiDisponibilitaPopup();
- flash("org-fa", "✅ " + (res.messaggio || "Evento confermato.") + " L'evento resta chiuso al pubblico: attivalo da Eventi quando i master hanno assegnato le avventure.", "ok");
+ flash("org-fa", "✅ " + (res.messaggio || "Evento confermato.") + " L'evento resta chiuso al pubblico: aprilo dal pannello dell'evento (Apri al pubblico) quando i master hanno assegnato le avventure.", "ok");
  caricaOrg();
  } else {
  document.getElementById("disponibilita-msg").textContent = res?.errore || "Impossibile confermare l'evento.";
@@ -16300,6 +16301,10 @@ function syncSessMaxPostiUI(item) {
 
 /** Mostra/nasconde la sezione tavoli se esiste almeno una sessione a prenotazione tavoli. */
 function syncTavoliSectionFromSessioni() {
+ if (document.getElementById("ev-proposta")?.checked) {
+ document.querySelector(".ev-tavoli-section")?.classList.add("hidden");
+ return;
+ }
  const hasTavoli = _eventoFormHaSessioniConTavoli();
  const tavSec = document.querySelector(".ev-tavoli-section");
  if (tavSec) tavSec.classList.toggle("hidden", !hasTavoli);
@@ -16327,8 +16332,12 @@ document.getElementById("ev-tipo-sessioni") && (document.getElementById("ev-tipo
  if (evLinkNuovo) evLinkNuovo.value = "";
  const evLocNuovo = document.getElementById("ev-locandina");
  if (evLocNuovo) evLocNuovo.value = "";
- document.getElementById("ev-attivo").checked = true;
+ document.getElementById("ev-attivo").checked = false;
  _impostaCampiProposta({});
+ // Un evento nuovo nasce sempre come proposta (i campi attivo e proposta non sono più nel form).
+ document.getElementById("ev-proposta").checked = true;
+ _evFaseCorrente = "proposta";
+ aggiornaUiEventoProposto();
  const cbAvviso = document.getElementById("ev-avviso-nuovi-tavoli");
  if (cbAvviso) cbAvviso.checked = false;
  const cbGiochi = document.getElementById("ev-avviso-nuovi-giochi");

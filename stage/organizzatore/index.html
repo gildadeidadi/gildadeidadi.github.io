@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=e8e904f">
-<script src="../assets/js/config.js?v=e8e904f" defer></script>
-<script src="../assets/js/environment.js?v=e8e904f" defer></script>
-<script src="../assets/js/api-client.js?v=e8e904f" defer></script>
-<script src="../assets/js/bootstrap.js?v=e8e904f" defer></script>
-<script src="../assets/js/app.js?v=e8e904f" defer></script>
-<script src="../assets/js/session.js?v=e8e904f" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=c251bfd">
+<script src="../assets/js/config.js?v=c251bfd" defer></script>
+<script src="../assets/js/environment.js?v=c251bfd" defer></script>
+<script src="../assets/js/api-client.js?v=c251bfd" defer></script>
+<script src="../assets/js/bootstrap.js?v=c251bfd" defer></script>
+<script src="../assets/js/app.js?v=c251bfd" defer></script>
+<script src="../assets/js/session.js?v=c251bfd" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -742,7 +742,58 @@
  <input type="text" id="ev-id" placeholder="biblioteca_in_gioco" class="id-auto-field" readonly>
  </div>
  </div>
- <div class="row2">
+ <div class="field">
+ <label class="lbl">Luogo</label>
+ <div class="tav-sistema-wrap">
+ <select id="ev-luogo" style="width:100%" onchange="onEvLuogoChange()">
+ <option value="">Seleziona luogo</option>
+ </select>
+ <button type="button" class="btn-add-sistema" title="Aggiungi luogo" onclick="aggiungiNuovoLuogoEvento(this)">+</button>
+ </div>
+ <input type="text" id="ev-luogo-indirizzo" placeholder="Indirizzo del luogo" style="margin-top:8px">
+ </div>
+ <div class="field">
+ <label class="lbl">Descrizione</label>
+ <textarea id="ev-desc" placeholder="Breve descrizione dell'evento..."></textarea>
+ </div>
+ <div class="field hidden" style="display:flex;align-items:center;gap:10px">
+ <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;color:var(--smoke)">
+ <input type="checkbox" id="ev-attivo" checked style="width:auto;accent-color:var(--ember)">
+ Evento attivo (visibile agli utenti)
+ </label>
+ </div>
+ <div class="field ev-disp-field">
+ <label class="hidden" style="display:none;font-family:'DM Mono',monospace;font-size:12px;color:var(--smoke)">
+ <input type="checkbox" id="ev-proposta" style="width:auto;accent-color:var(--ember)" onchange="aggiornaUiEventoProposto()">
+ Evento proposto: raccogli le disponibilità dei membri
+ </label>
+ <div id="ev-proposta-campi" class="hidden ev-disp-box">
+ <div class="ev-disp-title">Disponibilità dei membri</div>
+ <p class="hint" style="margin:0 0 10px">L'evento nasce come proposta: i membri rispondono sì, forse o no per ogni sessione. Dopo averlo confermato lo apri al pubblico dal pannello dell'evento.</p>
+ <label class="lbl" for="ev-tipo-gioco">Tipo di evento</label>
+ <select id="ev-tipo-gioco" onchange="aggiornaUiEventoProposto()" style="max-width:260px">
+ <option value="gdr">GDR (giochi di ruolo)</option>
+ <option value="gdt">GDT (gioco libero)</option>
+ <option value="gdr_gdt">GDR e GDT</option>
+ </select>
+ <p id="ev-tipo-hint" class="hint" style="margin:6px 0 10px"></p>
+ <label class="lbl" for="ev-disponibilita-entro">Rispondere entro</label>
+ <input type="date" id="ev-disponibilita-entro" style="max-width:220px">
+ <p class="hint" style="margin:6px 0 0">Dopo questa data i membri non cambiano più la disponibilità.</p>
+ <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;font-size:13px;color:var(--smoke)">
+ <input type="checkbox" id="ev-scelta-unica" style="width:auto;accent-color:var(--ember)">
+ Una sola data: confermerò una sola opzione tra quelle proposte (aggiungi una sessione per ogni data e orario possibile)
+ </label>
+ <div id="ev-avventure-campo" style="margin-top:10px">
+ <label class="lbl" for="ev-avventure-entro">Associare l'avventura entro</label>
+ <input type="date" id="ev-avventure-entro" style="max-width:220px">
+ <p class="hint" style="margin:6px 0 0">Dopo questa data i master confermati non possono più assegnare l'avventura alle sessioni. Lascia vuoto per non avere scadenza.</p>
+ </div>
+ </div>
+ </div>
+  <details class="ev-altre-opzioni">
+ <summary>Altre opzioni <span class="ev-altre-hint">data di riferimento, tipo di sessioni, co-organizzatori, link esterno, locandina</span></summary>
+ <div class="ev-altre-body">
  <div class="field field-ev-data">
  <label class="lbl">Data di riferimento</label>
  <input type="date" id="ev-data" min="2020-01-01" max="2030-12-31">
@@ -757,17 +808,6 @@
  <option value="date">Date (giorni diversi)</option>
  </select>
  <p class="hint" style="margin:6px 0 0">Decide come l'email e l'accoglienza presentano la sessione prenotata.</p>
- </div>
- <div class="field">
- <label class="lbl">Luogo</label>
- <div class="tav-sistema-wrap">
- <select id="ev-luogo" style="width:100%" onchange="onEvLuogoChange()">
- <option value="">Seleziona luogo</option>
- </select>
- <button type="button" class="btn-add-sistema" title="Aggiungi luogo" onclick="aggiungiNuovoLuogoEvento(this)">+</button>
- </div>
- <input type="text" id="ev-luogo-indirizzo" placeholder="Indirizzo del luogo" style="margin-top:8px">
- </div>
  </div>
  <div class="field">
  <label class="lbl">Co-organizzatori <span style="opacity:.65;font-weight:400">(facoltativi)</span></label>
@@ -786,43 +826,8 @@
  <input type="text" id="ev-locandina" placeholder="Link Drive o URL https dell'immagine" autocomplete="off">
  <p class="hint" style="margin:6px 0 0">Incolla il link del file su Drive (condiviso almeno in visualizzazione) oppure un URL https diretto. Compare sulla card pubblica e nel dettaglio.</p>
  </div>
- <div class="field">
- <label class="lbl">Descrizione</label>
- <textarea id="ev-desc" placeholder="Breve descrizione dell'evento..."></textarea>
  </div>
- <div class="field" style="display:flex;align-items:center;gap:10px">
- <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;color:var(--smoke)">
- <input type="checkbox" id="ev-attivo" checked style="width:auto;accent-color:var(--ember)">
- Evento attivo (visibile agli utenti)
- </label>
- </div>
- <div class="field">
- <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;color:var(--smoke)">
- <input type="checkbox" id="ev-proposta" style="width:auto;accent-color:var(--ember)" onchange="aggiornaUiEventoProposto()">
- Evento proposto: raccogli le disponibilità dei membri
- </label>
- <div id="ev-proposta-campi" class="hidden" style="margin-top:10px">
- <label class="lbl" for="ev-tipo-gioco">Tipo di evento</label>
- <select id="ev-tipo-gioco" onchange="aggiornaUiEventoProposto()" style="max-width:260px">
- <option value="gdr">GDR (giochi di ruolo)</option>
- <option value="gdt">GDT (gioco libero)</option>
- <option value="gdr_gdt">GDR e GDT</option>
- </select>
- <p id="ev-tipo-hint" class="hint" style="margin:6px 0 10px"></p>
- <label class="lbl" for="ev-disponibilita-entro">Rispondere entro</label>
- <input type="date" id="ev-disponibilita-entro" style="max-width:220px">
- <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;font-size:13px;color:var(--smoke)">
- <input type="checkbox" id="ev-scelta-unica" style="width:auto;accent-color:var(--ember)">
- Una sola data: confermerò una sola opzione tra quelle proposte (aggiungi una sessione per ogni data e orario possibile)
- </label>
- <div id="ev-avventure-campo" style="margin-top:10px">
- <label class="lbl" for="ev-avventure-entro">Associare l'avventura entro</label>
- <input type="date" id="ev-avventure-entro" style="max-width:220px">
- <p class="hint" style="margin:6px 0 0">Dopo questa data i master confermati non possono più assegnare l'avventura alle sessioni. Lascia vuoto per non avere scadenza.</p>
- </div>
- <p class="hint" style="margin:6px 0 0">Dopo questa data i membri non cambiano più la disponibilità. Un evento proposto resta nascosto al pubblico finché non lo confermi e lo attivi.</p>
- </div>
- </div>
+ </details>
  </div>
  <div class="ev-form-section ev-sessioni-section">
  <div class="divider">Sessioni</div>

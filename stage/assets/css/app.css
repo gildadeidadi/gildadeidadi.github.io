@@ -8486,3 +8486,14 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .disponibilita-dialog .disp-tbl thead th{background:var(--st-strip);color:var(--st-ink);border-bottom:1px solid var(--st-line);text-transform:none;letter-spacing:0}
 .disponibilita-dialog .disp-tbl thead th .disp-sub{color:var(--st-muted)}
 .disponibilita-dialog .disp-tbl tbody td{background:transparent}
+
+/* Popup evento: raccolta disponibilità e opzioni secondarie */
+.ev-disp-box{margin-top:6px;padding:14px 16px;border:1px solid rgba(255,152,0,.35);background:rgba(255,152,0,.07);border-radius:12px}
+.ev-disp-title{font-family:var(--font-d,inherit);font-size:15px;font-weight:700;color:#8a4b00;margin:0 0 6px}
+.ev-altre-opzioni{margin:14px 0 0;border:1px solid var(--vellum2,#e5d5c0);border-radius:12px;background:rgba(255,255,255,.55)}
+.ev-altre-opzioni>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:700;color:var(--ink2,#4a2008)}
+.ev-altre-opzioni>summary::-webkit-details-marker{display:none}
+.ev-altre-opzioni>summary::before{content:"▸ ";color:var(--ember,#b5541c)}
+.ev-altre-opzioni[open]>summary::before{content:"▾ "}
+.ev-altre-hint{display:block;font-weight:400;font-size:12px;color:var(--ash,#8a7a68);margin-top:2px}
+.ev-altre-body{padding:4px 16px 14px}
