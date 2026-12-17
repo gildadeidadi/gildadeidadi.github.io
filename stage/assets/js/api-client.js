@@ -158,14 +158,26 @@
   // Le letture dirette devono essere veloci: oltre questo tempo si passa ad Apps Script.
   var SUPABASE_TIMEOUT_MS = 8000;
 
-  function supabaseCall(method, args) {
-    var timeout = SUPABASE_TIMEOUT_MS;
+  // Scritture dirette: niente ripiego su Apps Script, perché una richiesta arrivata ma senza risposta rifatta due volte duplicherebbe la prenotazione.
+  var SUPABASE_SCRITTURE = { registraPrenotazioneMulti: "registra-prenotazione" };
+  var SUPABASE_SCRITTURA_TIMEOUT_MS = 30000;
+
+  function scritturaDiretta(method, args) {
+    if (!SUPABASE_SCRITTURE[method]) return "";
+    // Le sessioni aggiunte a una prenotazione esistente restano su Apps Script.
+    var p = args && args[0];
+    if (method === "registraPrenotazioneMulti" && p && p.sessioniAggiunte && p.sessioniAggiunte.length) return "";
+    return SUPABASE_SCRITTURE[method];
+  }
+
+  function supabaseCall(method, args, funzione, timeoutMs) {
+    var timeout = timeoutMs || SUPABASE_TIMEOUT_MS;
     var controller = typeof AbortController === "function" ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, timeout) : null;
     var base = String(cfg.supabaseUrl).replace(/\/+$/, "");
     var chiave = String(cfg.supabaseAnonKey || "");
 
-    return fetch(base + "/functions/v1/" + SUPABASE_FUNZIONI[method], {
+    return fetch(base + "/functions/v1/" + (funzione || SUPABASE_FUNZIONI[method]), {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: chiave, Authorization: "Bearer " + chiave },
       body: JSON.stringify({ args: args || [] }),
@@ -192,6 +204,8 @@
     if (cfg.redirecting) return new Promise(function () {});
     var viaGas = function () { return cfg.transport === "gas" ? gasCall(method, args || []) : fetchCall(method, args || []); };
     // Supabase non risponde o è in manutenzione: la stessa lettura si rifà su Apps Script.
+    var scrittura = cfg.supabaseUrl ? scritturaDiretta(method, args) : "";
+    if (scrittura) return supabaseCall(method, args || [], scrittura, SUPABASE_SCRITTURA_TIMEOUT_MS);
     if (cfg.supabaseUrl && SUPABASE_FUNZIONI[method]) return supabaseCall(method, args || []).catch(viaGas);
     return viaGas();
   }

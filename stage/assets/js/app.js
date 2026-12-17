@@ -17564,7 +17564,7 @@ function _renderMailOrgStatus(res) {
  return `<div class="mail-cap"><div class="mail-cap-head"><strong>${etichetta}</strong><span>${usato} / ${max}</span></div><div class="mail-cap-bar"><div style="width:${pct}%"></div></div></div>`;
  };
  const capHtml = L
- ? `<div class="mail-caps">${barraTetto(L.inviatiOggi, L.totale, "Oggi, tutte le email")}${barraTetto(L.avvisiOggi, L.avvisi, "Di cui avvisi nuovo evento")}</div><div style="font-size:12px;color:var(--ash)">Quota Gmail residua: ${quota} (soglia ${soglia}). I contatori sopra contano solo gli invii di questo progetto.</div>`
+ ? `<div class="mail-caps">${barraTetto(L.inviatiOggi, (typeof L.quotaMax === "number" ? L.quotaMax : L.totale), (typeof L.quotaMax === "number" ? "Oggi, tutte le email (massimo Google)" : "Oggi, tutte le email (tetto interno)"))}${barraTetto(L.avvisiOggi, L.avvisi, "Di cui avvisi nuovo evento")}</div><div style="font-size:12px;color:var(--ash)">Quota Google residua: ${quota} (soglia di protezione ${soglia}${typeof L.quotaMax === "number" ? ", massimo stimato " + L.quotaMax : ""}). Il portale smette di inviare al tetto interno di ${L.totale}. I contatori contano solo gli invii di questo progetto.</div>`
  : `<div>Quota Gmail residua: ${quota} (soglia ${soglia}). I contatori sopra contano solo gli invii di questo progetto.</div>`;
  const kpi = (n, etichetta, cls) => `<div class="mail-kpi ${n > 0 ? cls : ""}"><div class="mail-kpi-n">${n}</div><div class="mail-kpi-l">${etichetta}</div></div>`;
  panel.innerHTML = [
