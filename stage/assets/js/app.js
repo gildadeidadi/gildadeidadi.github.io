@@ -16084,10 +16084,24 @@ function toId(testo) {
  return `${acr}_${hash}`.replace(/[^a-z0-9_]/g, "").slice(0, 12);
 }
 
+/** Codici evento già presenti (organizzatore). */
+function _idEventiEsistenti() {
+ const ids = {};
+ [].concat(datiOrg?.eventiConSessioni || [], datiOrg?.eventi || []).forEach(e => { if (e?.eventId) ids[String(e.eventId)] = true; });
+ return ids;
+}
+
 function aggiornIdEvento(input) {
  const idField = document.getElementById("ev-id");
  if (idField.disabled) return;
- idField.value = toId(input.value);
+ // Evento nuovo: il codice nasce dal nome; se esiste già si aggiunge _2, _3… così non si sovrascrive un altro evento.
+ const base = toId(input.value);
+ const usati = _idEventiEsistenti();
+ let id = base, n = 2;
+ while (id && usati[id]) id = base + "_" + (n++);
+ idField.value = id;
+ const hint = document.getElementById("ev-id-dup");
+ if (hint) hint.classList.toggle("hidden", id === base);
  rigeneraIdTavoliProgressivi();
 }
 
@@ -16294,6 +16308,7 @@ function apriNuovoEvento() {
  _evFormOriginMappa = null;
  _setEvFormMode("full");
  document.getElementById("ev-id").value = "";
+ document.getElementById("ev-id-dup")?.classList.add("hidden");
  document.getElementById("ev-nome").value = "";
  document.getElementById("ev-data").value = "";
 document.getElementById("ev-tipo-sessioni") && (document.getElementById("ev-tipo-sessioni").value = "");
@@ -17128,6 +17143,10 @@ function salvaEventoForm() {
  }
  if (!/^[a-z0-9_]+$/.test(evId)) {
  flash("org-fa","⚠️ ID evento: usa solo lettere minuscole, numeri e underscore.","err");
+ return;
+ }
+ if (!document.getElementById("ev-id").disabled && _idEventiEsistenti()[evId]) {
+ flash("org-fa","⚠️ Esiste già un evento con questo codice: cambia il nome per non sovrascriverlo.","err");
  return;
  }
  if (_faseDaForm() === "proposta" && !document.getElementById("ev-disponibilita-entro")?.value) {
