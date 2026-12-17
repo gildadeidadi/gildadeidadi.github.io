@@ -155,8 +155,11 @@
     getTavoliPerSessione: "tavoli-sessione"
   };
 
+  // Le letture dirette devono essere veloci: oltre questo tempo si passa ad Apps Script.
+  var SUPABASE_TIMEOUT_MS = 8000;
+
   function supabaseCall(method, args) {
-    var timeout = Number(cfg.timeoutMs) || 30000;
+    var timeout = SUPABASE_TIMEOUT_MS;
     var controller = typeof AbortController === "function" ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, timeout) : null;
     var base = String(cfg.supabaseUrl).replace(/\/+$/, "");
@@ -187,9 +190,10 @@
     if (!method) return Promise.reject(new Error("Metodo backend mancante"));
     // La pagina sta passando alla cartella giusta: nessuna chiamata (es. un OTP non va consumato due volte).
     if (cfg.redirecting) return new Promise(function () {});
-    if (cfg.supabaseUrl && SUPABASE_FUNZIONI[method]) return supabaseCall(method, args || []);
-    if (cfg.transport === "gas") return gasCall(method, args || []);
-    return fetchCall(method, args || []);
+    var viaGas = function () { return cfg.transport === "gas" ? gasCall(method, args || []) : fetchCall(method, args || []); };
+    // Supabase non risponde o è in manutenzione: la stessa lettura si rifà su Apps Script.
+    if (cfg.supabaseUrl && SUPABASE_FUNZIONI[method]) return supabaseCall(method, args || []).catch(viaGas);
+    return viaGas();
   }
 
   // ── Statistiche interne: solo conteggi, senza dati personali, mai bloccanti ──
