@@ -8497,3 +8497,22 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .ev-altre-opzioni[open]>summary::before{content:"▾ "}
 .ev-altre-hint{display:block;font-weight:400;font-size:12px;color:var(--ash,#8a7a68);margin-top:2px}
 .ev-altre-body{padding:4px 16px 14px}
+
+/* Popup Disponibilità: una scheda per sessione (design Stitch), elenco membri comprimibile */
+.disp-schede{display:flex;flex-direction:column;gap:12px}
+.disp-scheda{border:1px solid var(--vellum2,#e5d5c0);border-radius:14px;padding:14px 16px;background:#fff}
+.disp-scheda-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.disp-scheda-nome{font-weight:700;font-size:16px}
+.disp-conta{margin:8px 0}
+.disp-scheda-az{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.disp-elenco{margin-top:10px;border-top:1px dashed var(--vellum2,#e5d5c0);padding-top:8px}
+.disp-elenco>summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--ink2,#4a2008);padding:4px 0}
+.disp-riga{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.disp-azioni{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.disp-nota-txt{font-size:12px;color:var(--ash,#8a7a68);margin-top:2px}
+
+/* Stato evento sulle card del pannello (design Stitch) */
+.mappa-ev-card .pill{display:inline-block;margin-bottom:8px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
+.pill-confermata{background:rgba(255,193,7,.16);color:#7a5a00;border:1px solid rgba(255,193,7,.45)}
+.pill-aperto{background:rgba(46,125,50,.12);color:#1b5e20;border:1px solid rgba(46,125,50,.35)}
+.pill-chiuso{background:rgba(0,0,0,.06);color:#555;border:1px solid rgba(0,0,0,.15)}

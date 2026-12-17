@@ -13707,8 +13707,14 @@ function mappaEvCardHtml(ev, i, prenotazioni, tavoliPerEvento) {
  });
  const pct = totMax > 0 ? Math.round(totOcc / totMax * 100) : 0;
 
+ const evFull = datiOrg.eventiConSessioni?.find(e => e.eventId === ev.eventId) || ev;
+ const stato = evFull.fase === "proposta" ? { c: "pill-proposta", t: "Proposta: raccolta disponibilità", cta: "Gestisci evento" }
+ : evFull.fase === "confermata" && evFull.attivo !== true ? { c: "pill-confermata", t: "Confermato: apri al pubblico", cta: "Gestisci evento" }
+ : evFull.attivo === true ? { c: "pill-aperto", t: "Aperto: iscrizioni attive", cta: "Vedi tavoli" }
+ : { c: "pill-chiuso", t: "Chiuso al pubblico", cta: "Vedi tavoli" };
  return `
  <div class="mappa-ev-card" data-evid="${escapeHtml(ev.eventId)}" onclick="apriMappaEvento('${String(ev.eventId).replace(/'/g, "\\'")}')" style="animation-delay:${i*.06}s">
+ <span class="pill ${stato.c}">${stato.t}</span>
  <div class="mev-nome">${escapeHtml(ev.nome || ev.eventId)}</div>
  <div class="mev-data">${[labelDataEvento(ev), ev.luogo].filter(Boolean).map(escapeHtml).join(' · ')}</div>
  <div class="mev-stats">
@@ -13724,7 +13730,7 @@ function mappaEvCardHtml(ev, i, prenotazioni, tavoliPerEvento) {
  <div class="mev-progress"><div class="mev-progress-fill" style="width:${pct}%"></div></div>
  <div style="font-family:var(--font-m);font-size:10px;color:var(--ash);margin-bottom:12px">${totOcc}/${totMax} posti occupati · ${pct}% pieno</div>
  ` : ''}
- <div class="mev-cta">Vedi tavoli <span style="font-size:14px">→</span></div>
+ <div class="mev-cta">${stato.cta} <span style="font-size:14px">→</span></div>
  </div>`;
 }
 
@@ -15870,7 +15876,7 @@ function chiudiDisponibilitaPopup() {
 /** Matrice sessioni × membri. Ogni sessione ha «Tieni»; ogni risposta sì o forse ha «Confermato» e il ruolo. */
 function _renderDisponibilitaPopup(d) {
  const ev = (datiOrg?.eventiConSessioni || datiOrg?.eventi || []).find(e => e.eventId === DISP_EVENT_ID);
- document.getElementById("disponibilita-title").textContent = "📋 Disponibilità: " + (ev?.nome || DISP_EVENT_ID);
+ document.getElementById("disponibilita-title").textContent = "📋 " + (ev?.nome || DISP_EVENT_ID);
  const stato = (d.fase === "confermata" ? "Evento confermato" : "Evento proposto") + " (" + ({ gdr: "GDR", gdt: "GDT", gdr_gdt: "GDR e GDT" }[d.tipoGioco || "gdr"]) + ")";
  const entro = d.disponibilitaEntro ? " · rispondere entro " + _dispDataIt(d.disponibilitaEntro) : "";
  DISP_FASE = d.fase || "";
@@ -15899,45 +15905,40 @@ function _renderDisponibilitaPopup(d) {
  return (!b || c.si > b.si || (c.si === b.si && c.forse > b.forse)) ? { si: c.si, forse: c.forse } : b;
  }, null);
  const piuVotata = s => top && sessioni.length > 1 && conta[s.sessioneId].si > 0 && conta[s.sessioneId].si === top.si && conta[s.sessioneId].forse === top.forse;
- const testaSessioni = sessioni.map(s => {
+ const nome = m => escapeHtml(m.nome || "—");
+ const schede = sessioni.map(s => {
  const c = conta[s.sessioneId];
  const tieni = DISP_UNICA ? (d.fase === "confermata" && s.attivo !== false) : s.attivo !== false;
- return `
- <th>
- <div>${escapeHtml(s.nome || "")}</div>
- <div class="disp-sub">${escapeHtml(_dispDataIt(s.data))}${s.orario ? " · " + escapeHtml(s.orario) : ""}</div>
- <div class="disp-conta"><span class="disp-chip disp-si">${c.si} sì</span> <span class="disp-chip disp-forse">${c.forse} forse</span> <span class="disp-chip disp-no">${c.no} no</span></div>
- ${piuVotata(s) ? `<div class="disp-best">⭐ Più votata</div>` : ""}
- <label class="disp-tieni"><input type="${DISP_UNICA ? "radio" : "checkbox"}" name="disp-tieni" class="disp-tieni-cb" data-sess="${escapeHtml(s.sessioneId)}" ${tieni ? "checked" : ""}> ${DISP_UNICA ? "Scegli questa" : "Tieni"}</label>
- <button type="button" class="btn btn-o btn-xs" data-sess="${escapeHtml(s.sessioneId)}" onclick="dispSelezionaSi(this)">✓ tutti i Sì</button>
- </th>`;
- }).join("");
  const righe = membri.map(m => {
- const celle = sessioni.map(s => {
  const r = risposte[s.sessioneId + "\t" + m.masterId];
- if (!r || !r.risposta) return `<td><span class="disp-muted">—</span></td>`;
+ if (!r || !r.risposta) return `<div class="disp-riga"><div><div class="td-n">${nome(m)}</div><div class="disp-sub">${escapeHtml(_dispRuoloLabel(m.ruolo))}</div></div><span class="disp-muted">Non ha risposto</span></div>`;
  const chip = `<span class="disp-chip disp-${escapeHtml(r.risposta)}">${{ si: "Sì", forse: "Forse", no: "No" }[r.risposta] || escapeHtml(r.risposta)}</span>`;
- const nota = r.nota ? ` <span class="disp-nota" title="${escapeHtml(r.nota)}">📝</span>` : "";
- if (r.risposta === "no") return `<td>${chip}${nota}</td>`;
+ const nota = r.nota ? `<div class="disp-nota-txt">📝 ${escapeHtml(r.nota)}</div>` : "";
+ const intest = `<div><div class="td-n">${nome(m)}</div><div class="disp-sub">${escapeHtml(_dispRuoloLabel(m.ruolo))}</div>${nota}</div>`;
+ if (r.risposta === "no") return `<div class="disp-riga">${intest}${chip}</div>`;
  const ruoloDef = r.ruoloConfermato || (m.ruolo === "staff" ? "staff" : "master");
  const attrs = `data-sess="${escapeHtml(s.sessioneId)}" data-master="${escapeHtml(m.masterId)}"`;
- return `<td>${chip}${nota}
+ return `<div class="disp-riga">${intest}<div class="disp-azioni">${chip}
  <label class="disp-conf"><input type="checkbox" class="disp-conf-cb" ${attrs} data-risp="${escapeHtml(r.risposta)}" ${r.confermato ? "checked" : ""}> Confermato</label>
  ${DISP_TIPO === "gdt" ? `<span class="disp-sub">come Staff</span>` : `<select class="disp-ruolo" ${attrs}>
  <option value="master"${ruoloDef === "master" ? " selected" : ""}>come Master</option>
  <option value="staff"${ruoloDef === "staff" ? " selected" : ""}>come Staff</option>
- </select>`}
- </td>`;
+ </select>`}</div></div>`;
  }).join("");
- return `<tr><td><div class="td-n">${escapeHtml(m.nome || "—")}</div><div class="disp-sub">${escapeHtml(_dispRuoloLabel(m.ruolo))}</div></td>${celle}</tr>`;
- }).join("");
- document.getElementById("disponibilita-body").innerHTML = `
- <div class="tbl-wrap org-tbl-scroll">
- <table class="pren disp-tbl">
- <thead><tr><th>Membro</th>${testaSessioni}</tr></thead>
- <tbody>${righe || `<tr><td colspan="${sessioni.length + 1}"><span class="disp-muted">Nessun membro.</span></td></tr>`}</tbody>
- </table>
+ return `<div class="disp-scheda">
+ <div class="disp-scheda-top">
+ <div><div class="disp-scheda-nome">${escapeHtml(s.nome || "")}</div><div class="disp-sub">${escapeHtml(_dispDataIt(s.data))}${s.orario ? " · " + escapeHtml(s.orario) : ""}</div></div>
+ ${piuVotata(s) ? `<span class="disp-best">⭐ Più votata</span>` : ""}
+ </div>
+ <div class="disp-conta"><span class="disp-chip disp-si">${c.si} sì</span> <span class="disp-chip disp-forse">${c.forse} forse</span> <span class="disp-chip disp-no">${c.no} no</span></div>
+ <div class="disp-scheda-az">
+ <label class="disp-tieni"><input type="${DISP_UNICA ? "radio" : "checkbox"}" name="disp-tieni" class="disp-tieni-cb" data-sess="${escapeHtml(s.sessioneId)}" ${tieni ? "checked" : ""}> ${DISP_UNICA ? "Scegli questa" : "Tieni"}</label>
+ <button type="button" class="btn btn-o btn-xs" data-sess="${escapeHtml(s.sessioneId)}" onclick="dispSelezionaSi(this)">✓ tutti i Sì</button>
+ </div>
+ <details class="disp-elenco"><summary>Elenco completo membri e note (${membri.length})</summary>${righe || `<span class="disp-muted">Nessun membro.</span>`}</details>
  </div>`;
+ }).join("");
+ document.getElementById("disponibilita-body").innerHTML = `<div class="disp-schede">${schede}</div>`;
  const aggiorna = () => document.querySelectorAll("#disponibilita-body .disp-tieni-cb").forEach(cb => {
  const sid = cb.dataset.sess;
  document.querySelectorAll(`#disponibilita-body [data-sess="${sid}"].disp-conf-cb, #disponibilita-body [data-sess="${sid}"].disp-ruolo`)
