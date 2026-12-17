@@ -16711,8 +16711,13 @@ function _evAggiornaWizard() {
  panel.querySelectorAll(".ev-step-chip").forEach(c => {
  const n = parseInt(c.dataset.go, 10);
  c.classList.toggle("hidden", n > max);
- c.classList.toggle("is-on", n === _evStep);
- c.classList.toggle("is-done", n < _evStep);
+ c.classList.toggle("active", n === _evStep);
+ c.classList.toggle("done", n < _evStep);
+ });
+ panel.querySelectorAll("#ev-stepper .rs-line").forEach(l => {
+ const n = parseInt(l.dataset.line, 10);
+ l.classList.toggle("hidden", n >= max);
+ l.classList.toggle("done", n < _evStep);
  });
  const badge = document.getElementById("ev-fase-badge");
  if (badge) {

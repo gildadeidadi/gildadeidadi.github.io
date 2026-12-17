@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=5686829">
-<script src="../assets/js/config.js?v=5686829" defer></script>
-<script src="../assets/js/environment.js?v=5686829" defer></script>
-<script src="../assets/js/api-client.js?v=5686829" defer></script>
-<script src="../assets/js/bootstrap.js?v=5686829" defer></script>
-<script src="../assets/js/app.js?v=5686829" defer></script>
-<script src="../assets/js/session.js?v=5686829" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=0cd7636">
+<script src="../assets/js/config.js?v=0cd7636" defer></script>
+<script src="../assets/js/environment.js?v=0cd7636" defer></script>
+<script src="../assets/js/api-client.js?v=0cd7636" defer></script>
+<script src="../assets/js/bootstrap.js?v=0cd7636" defer></script>
+<script src="../assets/js/app.js?v=0cd7636" defer></script>
+<script src="../assets/js/session.js?v=0cd7636" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -730,10 +730,12 @@
  <div class="card modal-card" style="animation-delay:.05s">
  <div class="card-head"><div class="card-head-icon">✏️</div><h2 id="ev-form-title">Nuovo evento</h2><span id="ev-fase-badge" class="pill hidden" style="margin-left:10px"></span></div>
  <div class="card-body">
-  <div id="ev-stepper" class="ev-stepper">
- <button type="button" class="ev-step-chip" data-go="1" onclick="evVaiStep(1)"><span>1</span> Evento</button>
- <button type="button" class="ev-step-chip" data-go="2" onclick="evVaiStep(2)"><span>2</span> Sessioni</button>
- <button type="button" class="ev-step-chip" data-go="3" onclick="evVaiStep(3)"><span>3</span> Disponibilità</button>
+  <div id="ev-stepper" class="reg-steps ev-stepper">
+ <div class="reg-step ev-step-chip" data-go="1" onclick="evVaiStep(1)"><div class="rs-num">1</div><div class="rs-lbl rs-lbl-stack"><span>📜</span><span>Evento</span></div></div>
+ <div class="rs-line" data-line="1"></div>
+ <div class="reg-step ev-step-chip" data-go="2" onclick="evVaiStep(2)"><div class="rs-num">2</div><div class="rs-lbl rs-lbl-stack"><span>🧭</span><span>Sessioni</span></div></div>
+ <div class="rs-line" data-line="2"></div>
+ <div class="reg-step ev-step-chip" data-go="3" onclick="evVaiStep(3)"><div class="rs-num">3</div><div class="rs-lbl rs-lbl-stack"><span>📅</span><span>Disponibilità</span></div></div>
  </div>
  <div class="ev-form-sections">
  <div class="ev-form-section ev-main" data-step="1">

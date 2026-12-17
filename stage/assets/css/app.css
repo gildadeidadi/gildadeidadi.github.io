@@ -8545,3 +8545,16 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .ev-wizard .ev-step3{display:block}
 .ev-wizard .ev-step3.ev-step-off{display:none}
 .ev-tipo-chip{display:inline-block;margin:0 0 10px;padding:3px 10px;border-radius:999px;background:var(--parch2,#f3e9dc);font-size:12px;color:var(--smoke)}
+
+/* Stepper wizard evento: stesso aspetto degli step di prenotazione */
+#ev-stepper{--st-line:#DEC0B6;--st-muted:#57423A;--st-primary:#933400;--st-green:#1E6C2E;width:min(560px,100%);margin:0 auto 18px;flex-wrap:nowrap}
+#ev-stepper .reg-step{opacity:1;cursor:pointer;border:0;border-radius:0;padding:0;background:none;flex:0 0 auto}
+#ev-stepper .rs-num{width:32px;height:32px;background:#fff;border:1px solid var(--st-line);color:var(--st-muted);box-shadow:none}
+#ev-stepper .reg-step.active .rs-num{background:var(--st-primary);border-color:var(--st-primary);color:#fff}
+#ev-stepper .reg-step.done .rs-num{background:var(--st-green);border-color:var(--st-green);color:#fff}
+#ev-stepper .rs-lbl span:first-child{display:none}
+#ev-stepper .rs-lbl{color:var(--st-muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+#ev-stepper .reg-step.active .rs-lbl{color:var(--st-primary)}
+#ev-stepper .reg-step.done .rs-lbl{color:var(--st-green)}
+#ev-stepper .rs-line{flex:1 1 0;height:1px;background:var(--st-line);margin-top:16px}
+#ev-stepper .rs-line.done{background:var(--st-green)}
