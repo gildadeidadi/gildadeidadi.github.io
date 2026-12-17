@@ -11775,6 +11775,8 @@ function refreshOrgLiveSilent(forza) {
  LIVE_SYNC.busy = false;
  try {
  renderOrgDash();
+ // Dopo un salvataggio (forza) le liste eventi si ridisegnano sempre: se i tavoli sono già caricati needTavoli è falso e un evento nuovo non comparirebbe.
+ if (forza && !needTavoli) { renderEventiList(); renderMappaEventi(); }
  if (needTavoli) {
  renderEventiList();
  renderMappaEventi();
@@ -13580,9 +13582,12 @@ function _renderMappaActionPanel() {
  const nomeEvEsc = String(ev.nome || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
  const sess = _mappaSessioneCorrente(ev);
  const sessIdEsc = String((sess || sortSessioniPerDataOra(ev.sessioni || [])[0] || {}).sessioneId || "").replace(/'/g, "\\'");
- const btnStatoEv = ev.attivo === false
+ // Un evento proposto non si attiva prima della conferma (fase confermata).
+ const btnStatoEv = ev.fase === "proposta" ? ""
+ : ev.attivo === false
  ? `<button type="button" class="btn btn-o btn-sm" onclick="attivaEv('${ev.eventId}')">Attiva</button>`
  : `<button type="button" class="btn btn-d btn-sm" onclick="disattivaEv('${ev.eventId}')">Disattiva</button>`;
+ const btnDisp = ev.fase ? `<button type="button" class="btn btn-p btn-sm" onclick="apriDisponibilitaPopup('${ev.eventId}')">📋 Disponibilità</button>` : "";
  const btnModifica = `<button type="button" class="btn btn-o btn-sm" onclick="apriModificaEventoDaMappa('${ev.eventId}')">Modifica</button>`;
  const btnCopiaLink = `<button type="button" class="btn btn-o btn-sm" onclick="copiaLinkEvento('${ev.eventId}')">Copia link</button>`;
  const btnAvviso = `<button type="button" class="btn btn-o btn-sm" onclick="apriAvvisoEventoPopup('${ev.eventId}', '${nomeEvEsc}')">Avviso</button>`;
@@ -13591,14 +13596,14 @@ function _renderMappaActionPanel() {
  // Passo 1 · Evento: dati, sessioni e gestione generale
  if (infoEl) {
  const sessioniOrd = sortSessioniPerDataOra(ev.sessioni || []);
- const stato = ev.attivo === false ? "Inattivo" : (eventoEPassato(ev) ? "Passato" : "Attivo");
+ const stato = ev.fase === "proposta" ? "Proposta: raccolta disponibilità" : (ev.attivo === false ? (ev.fase === "confermata" ? "Confermato, non ancora aperto al pubblico" : "Inattivo") : (eventoEPassato(ev) ? "Passato" : "Attivo"));
  infoEl.innerHTML = `
  <div class="mappa-evento-card">
  <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Stato</span><strong>${stato}</strong></div>
  <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Data</span>${ev.data ? escapeHtml(formatDataItaliana(ev.data)) : "—"}</div>
  <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Luogo</span>${escapeHtml(ev.luogo || "—")}</div>
  <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Sessioni</span><span>${sessioniOrd.length ? sessioniOrd.map(s => escapeHtml((s.nome || s.sessioneId) + (s.orario ? " · " + s.orario : ""))).join(" &nbsp;•&nbsp; ") : "Nessuna sessione"}</span></div>
- <div class="mappa-evento-azioni">${btnModifica}<button type="button" class="btn btn-o btn-sm" onclick="apriModificaSessioniDaMappa('${ev.eventId}','${sessIdEsc}')">Sessioni</button>${btnCopiaLink}${btnAvviso}${btnStatoEv}${btnCsv}</div>
+ <div class="mappa-evento-azioni">${btnDisp}${btnModifica}<button type="button" class="btn btn-o btn-sm" onclick="apriModificaSessioniDaMappa('${ev.eventId}','${sessIdEsc}')">Sessioni</button>${btnCopiaLink}${btnAvviso}${btnStatoEv}${btnCsv}</div>
  </div>`;
  }
 
