@@ -882,6 +882,7 @@ function switchMasterMacroTab(panelId, btn) {
  p.classList.toggle("hidden", p.id !== target);
  });
  const subByPanel = {
+ "m-panel-eventi": "Eventi proposti e tuoi turni",
  "m-panel-avventure": "Le tue avventure",
  "m-panel-tavoli": "Sessioni dove proporre",
  "m-panel-impegni": "Le avventure che porterai"
@@ -1707,6 +1708,182 @@ function confermaMasterPrendiTavolo() {
  sessioneId,
  avventuraId
  });
+}
+
+// ═══════════════════════════════════════════
+// AREA MEMBRI: eventi proposti (disponibilità) e turni confermati
+// ═══════════════════════════════════════════
+let _membroEventi = [];
+let _membroStato = {}; // eventId -> sessioneId -> { risposta, nota }
+
+/** Staff: solo tab Eventi (il profilo resta in alto). Master ed entrambi: tutte le tab. */
+function _masterApplicaRuolo(master) {
+ const staff = String(master?.ruolo || "master") === "staff";
+ document.querySelectorAll("#master-macro-tabs .master-macro-btn").forEach(b => {
+ if (b.getAttribute("data-master-tab") === "eventi") return;
+ b.style.display = staff ? "none" : "";
+ });
+ if (staff) {
+ const btnEv = document.querySelector('#master-macro-tabs [data-master-tab="eventi"]');
+ switchMasterMacroTab("m-panel-eventi", btnEv);
+ }
+}
+
+function _masterCaricaEventi() {
+ gildaRun()
+ .withSuccessHandler(res => _masterRenderEventi(res))
+ .withFailureHandler(err => _masterRenderEventi({ ok: false, errore: _messaggioErroreServer(err) }))
+ .getEventiMembro(_masterCredential());
+}
+
+function _masterRenderEventi(res) {
+ const el = document.getElementById("m-eventi-cards");
+ if (!el) return;
+ if (!res || !res.ok) {
+ el.innerHTML = `<div class="empty-state"><span class="empty-icon">📅</span>${escapeHtml(res?.errore || _erroreRispostaVuota())}</div>`;
+ return;
+ }
+ _membroEventi = Array.isArray(res.eventi) ? res.eventi : [];
+ _membroStato = {};
+ _membroEventi.forEach(ev => {
+ _membroStato[ev.eventId] = {};
+ (ev.sessioni || []).forEach(s => { _membroStato[ev.eventId][s.sessioneId] = { risposta: s.risposta || "", nota: s.nota || "" }; });
+ });
+ if (!_membroEventi.length) {
+ el.innerHTML = `<div class="empty-state"><span class="empty-icon">📅</span>Nessun evento da confermare e nessun tuo turno confermato.</div>`;
+ return;
+ }
+ el.innerHTML = _membroEventi.map(_masterEventoCardHtml).join("");
+}
+
+function _masterOggiIso() {
+ const d = new Date();
+ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function _masterEventoCardHtml(ev) {
+ const evId = escapeHtml(ev.eventId);
+ const dataEv = ev.data ? `<span class="mev-date">· ${escapeHtml(_dispDataIt(ev.data))}</span>` : "";
+ const nome = escapeHtml(ev.nome || ev.eventId);
+ const tipoLbl = { gdr: "GDR", gdt: "GDT", gdr_gdt: "GDR e GDT" }[ev.tipoGioco || "gdr"];
+ const info = `<div class="mev-info">🎲 Tipo evento: <strong>${tipoLbl}</strong>${ev.tipoGioco === "gdt" ? " · gioco libero: nessuna avventura da portare" : ""}</div>`;
+ if (ev.fase === "proposta") {
+ const chiuso = !!ev.disponibilitaEntro && ev.disponibilitaEntro < _masterOggiIso();
+ const entro = ev.disponibilitaEntro ? `<span class="mev-entro">⏳ Rispondere entro ${escapeHtml(_dispDataIt(ev.disponibilitaEntro))}${chiuso ? " (chiuse)" : ""}</span>` : "";
+ const righe = (ev.sessioni || []).map(s => {
+ const cur = (_membroStato[ev.eventId] || {})[s.sessioneId] || {};
+ const bottoni = [["si", "Sì"], ["forse", "Forse"], ["no", "No"]].map(([v, l]) =>
+ `<button type="button" class="btn btn-xs mev-risp ${cur.risposta === v ? "btn-s" : "btn-o"}" data-event="${evId}" data-sess="${escapeHtml(s.sessioneId)}" data-risposta="${v}" ${chiuso ? "disabled" : ""} onclick="masterDispSeleziona(this)">${l}</button>`
+ ).join("");
+ return `<div class="m-disp-row mev-row">
+ <div class="mev-row-title">${escapeHtml(s.nome || "")} <span class="mev-row-sub">· ${escapeHtml(_dispDataIt(s.data))}${s.orario ? " · " + escapeHtml(s.orario) : ""}</span></div>
+ <div class="mev-risp-group">${bottoni}</div>
+ <input type="text" class="mev-nota" placeholder="Nota (facoltativa)" value="${escapeHtml(cur.nota || "")}" maxlength="200" ${chiuso ? "disabled" : ""} data-event="${evId}" data-sess="${escapeHtml(s.sessioneId)}" oninput="masterDispNota(this)">
+ </div>`;
+ }).join("");
+ return `<div class="mev-card mev-proposta">
+ <div class="mev-head"><div class="mev-title">📜 ${nome} ${dataEv}</div><span class="mev-badge mev-badge-proposta">Proposta</span>${entro}</div>
+ ${info}
+ ${ev.sceltaUnica ? `<div class="mev-alert">Sarà scelta una sola data: indica tutte le opzioni in cui puoi esserci.</div>` : ""}
+ ${righe || `<div class="empty-state">Nessuna sessione.</div>`}
+ <div class="mev-foot"><button type="button" class="btn btn-s btn-sm" data-event="${evId}" ${chiuso ? "disabled" : ""} onclick="masterDispSalva(this)">💾 Salva disponibilità</button></div>
+ </div>`;
+ }
+ // Evento confermato: solo i turni dove sei confermato.
+ const scaduta = !!ev.avventureEntro && ev.avventureEntro < _masterOggiIso();
+ const righe = (ev.sessioni || []).filter(s => s.confermato).map(s => {
+ const eNome = nome;
+ const eData = escapeHtml(_dispDataIt(ev.data));
+ const sNome = escapeHtml(s.nome || "");
+ const sOra = escapeHtml(s.orario || "");
+ const staff = s.ruoloConfermato === "staff";
+ const ruoloLbl = staff ? "Staff: ti aspettiamo, nessuna avventura da portare" : "Master: porti un'avventura";
+ const scad = !staff && ev.avventureEntro
+ ? `<div class="mev-scad ${scaduta ? "mev-scad-no" : ""}">Associa l'avventura entro il ${escapeHtml(_dispDataIt(ev.avventureEntro))}${scaduta ? " (scaduta)" : ""}</div>` : "";
+ const bottone = staff ? "" : `<button type="button" class="btn btn-s btn-sm"
+ data-event-id="${evId}" data-sessione-id="${escapeHtml(s.sessioneId)}" data-event-nome="${eNome}" data-event-data="${eData}"
+ data-sessione-nome="${sNome}" data-sessione-orario="${sOra}" ${scaduta ? "disabled" : ""} onclick="apriMasterPrendiTavoloPopup(this)">🎯 Assegna avventura</button>`;
+ return `<div class="mev-turno">
+ <div class="mev-turno-info">
+ <div class="mev-row-title">🧭 ${sNome}${sOra ? " · " + sOra : ""} <span class="mev-row-sub">· ${escapeHtml(_dispDataIt(s.data))}</span></div>
+ <div class="mev-ruolo">${escapeHtml(ruoloLbl)}</div>
+ ${scad}
+ </div>
+ <div class="mev-turno-azioni">
+ ${bottone}
+ <input type="text" class="m-ritiro-motivo mev-nota" placeholder="Motivo (facoltativo)" maxlength="200">
+ <button type="button" class="btn btn-o btn-sm" data-event="${evId}" data-sess="${escapeHtml(s.sessioneId)}" data-nome="${sNome}" onclick="masterRitirati(this)">🙏 Non posso più</button>
+ </div>
+ </div>`;
+ }).join("");
+ return `<div class="mev-card mev-confermata">
+ <div class="mev-head"><div class="mev-title">📜 ${nome} ${dataEv}</div><span class="mev-badge mev-badge-ok">Confermato</span></div>
+ ${info}
+ ${righe || `<div class="empty-state">Nessun turno confermato per te.</div>`}
+ </div>`;
+}
+
+/** «Non posso più»: il membro confermato si ritira da una sessione; l'organizzazione viene avvisata. */
+function masterRitirati(btn) {
+ const evId = btn.dataset.event;
+ const sessId = btn.dataset.sess;
+ const motivo = (btn.parentElement.querySelector(".m-ritiro-motivo")?.value || "").trim();
+ chiediConferma(`Non puoi più partecipare a «${btn.dataset.nome}»? L'organizzazione verrà avvisata${motivo ? "" : " (puoi indicare un motivo)"}.`, () => {
+ beginActionOverlay("Invio…");
+ gildaRun()
+ .withSuccessHandler(res => {
+ endActionOverlay();
+ if (!res || !res.ok) { flash("master-fa", "⚠️ " + (res?.errore || "Impossibile completare."), "err"); return; }
+ flash("master-fa", "✅ " + (res.messaggio || "Fatto."), "ok");
+ caricaAreaMaster();
+ })
+ .withFailureHandler(err => {
+ endActionOverlay();
+ flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ })
+ .membroRitira(_masterCredential(), { eventId: evId, sessioneId: sessId, motivo });
+ });
+}
+
+function masterDispSeleziona(btn) {
+ const ev = btn.dataset.event;
+ const sess = btn.dataset.sess;
+ const v = btn.dataset.risposta;
+ const st = (_membroStato[ev] = _membroStato[ev] || {});
+ st[sess] = Object.assign({}, st[sess] || {}, { risposta: v });
+ btn.closest(".m-disp-row").querySelectorAll("[data-risposta]").forEach(b => {
+ const on = b.dataset.risposta === v;
+ b.classList.toggle("btn-s", on);
+ b.classList.toggle("btn-o", !on);
+ });
+}
+
+function masterDispNota(inp) {
+ const st = (_membroStato[inp.dataset.event] = _membroStato[inp.dataset.event] || {});
+ st[inp.dataset.sess] = Object.assign({}, st[inp.dataset.sess] || {}, { nota: inp.value });
+}
+
+function masterDispSalva(btn) {
+ const evId = btn.dataset.event;
+ const st = _membroStato[evId] || {};
+ const risposte = Object.keys(st).filter(s => st[s].risposta).map(s => ({ sessioneId: s, risposta: st[s].risposta, nota: st[s].nota || "" }));
+ if (!risposte.length) { flash("master-fa", "Scegli almeno una risposta (sì, forse o no).", "err"); return; }
+ btn.disabled = true;
+ beginActionOverlay("Salvataggio disponibilità…");
+ gildaRun()
+ .withSuccessHandler(res => {
+ endActionOverlay();
+ btn.disabled = false;
+ if (!res || !res.ok) { flash("master-fa", "⚠️ " + (res?.errore || "Impossibile salvare le disponibilità."), "err"); return; }
+ flash("master-fa", "✅ " + (res.messaggio || "Disponibilità salvate."), "ok");
+ _masterCaricaEventi();
+ })
+ .withFailureHandler(err => {
+ endActionOverlay();
+ btn.disabled = false;
+ flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ })
+ .membroSalvaDisponibilita(_masterCredential(), { eventId: evId, risposte });
 }
 
 function _masterFillForm(dati) {
@@ -3242,6 +3419,8 @@ function caricaAreaMaster() {
  _masterRenderTavoliDisponibili(res.sessioniDisponibiliMaster || res.tavoliDisponibiliMaster || []);
  _masterRenderImpegni(res.impegniMaster || []);
  _masterFillForm(res);
+ _masterApplicaRuolo(res.master);
+ _masterCaricaEventi();
  })
  .withFailureHandler(err => {
  hide("loader");
@@ -12147,16 +12326,17 @@ function renderMastersOrg() {
  list.sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "it"));
  if (cntEl) {
  const tot = list.length;
- cntEl.textContent = `${tot} master`;
+ cntEl.textContent = `${tot} membri`;
  }
  if (!list.length) {
- tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><span class="empty-icon">🧙</span>Nessun master trovato per questi filtri.</div></td></tr>`;
+ tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><span class="empty-icon">🧙</span>Nessun membro trovato per questi filtri.</div></td></tr>`;
  return;
  }
  tbody.innerHTML = list.map(m => `
  <tr>
  <td><div class="td-n">${escapeHtml(m.nome || "—")}</div></td>
  <td><div class="td-l">${escapeHtml(m.nick || m.nome || "—")}</div></td>
+ <td><div class="td-l">${escapeHtml(_dispRuoloLabel(m.ruolo))}</div></td>
  <td><div class="td-l">${m.email ? escapeHtml(m.email) : `<span class="td-muted">—</span>`}</div></td>
  <td class="org-col-optional"><div class="td-l">${m.cellulare ? escapeHtml(m.cellulare) : `<span class="td-muted">—</span>`}</div></td>
  <td class="td-num"><span class="td-num-pill">${parseInt(m.totTavoli || 0, 10) || 0}</span></td>
@@ -12222,8 +12402,10 @@ function orgNuovoMasterForm() {
  const el = document.getElementById(id);
  if (el) el.value = "";
  });
+ const ruoloEl = document.getElementById("org-master-ruolo");
+ if (ruoloEl) ruoloEl.value = "master";
  const title = document.getElementById("org-master-form-title");
- if (title) title.textContent = "Nuovo master";
+ if (title) title.textContent = "Nuovo membro";
  toggleOrgDisclose("org-master-form", true);
 }
 
@@ -12240,8 +12422,9 @@ function orgModificaMasterForm(masterId) {
  set("org-master-nick", m.nick || m.nome || "");
  set("org-master-email", m.email || "");
  set("org-master-cell", m.cellulare || "");
+ set("org-master-ruolo", m.ruolo || "master");
  const title = document.getElementById("org-master-form-title");
- if (title) title.textContent = "Modifica master";
+ if (title) title.textContent = "Modifica membro";
  toggleOrgDisclose("org-master-form", true);
 }
 
@@ -12289,7 +12472,8 @@ function orgAggiungiMasterForm() {
  })
  .orgAggiungiMaster({
  masterId: String(document.getElementById("org-master-id")?.value || "").trim(),
- nome, nick, email, cellulare
+ nome, nick, email, cellulare,
+ ruolo: String(document.getElementById("org-master-ruolo")?.value || "master")
  });
 }
 
@@ -15573,6 +15757,239 @@ function orgRicostruisciAvventureLegacyDaTavoli() {
  );
 }
 
+// ═══════════════════════════════════════════
+// EVENTI PROPOSTI: disponibilità dei membri e conferma
+// ═══════════════════════════════════════════
+let _evFaseCorrente = "";
+let DISP_EVENT_ID = "";
+let DISP_FASE = "";
+let DISP_UNICA = false;
+let DISP_TIPO = "gdr";
+const TIPO_GIOCO_HINT = {
+ gdr: "I master confermati portano un'avventura per ogni sessione.",
+ gdt: "Gioco libero: nessuna avventura da portare, chi partecipa è staff.",
+ gdr_gdt: "I master portano l'avventura per i tavoli GDR; lo staff segue il gioco libero."
+};
+
+/** Fase dell'evento aperto nel form: "proposta" o "confermata" se la casella è spuntata, altrimenti "". */
+function _faseDaForm() {
+ if (!document.getElementById("ev-proposta")?.checked) return "";
+ return _evFaseCorrente === "confermata" ? "confermata" : "proposta";
+}
+
+function _impostaCampiProposta(ev) {
+ _evFaseCorrente = String(ev?.fase || "");
+ const cb = document.getElementById("ev-proposta");
+ if (cb) {
+ cb.checked = !!_evFaseCorrente;
+ cb.disabled = _evFaseCorrente === "confermata";
+ }
+ const entro = document.getElementById("ev-disponibilita-entro");
+ if (entro) entro.value = _evFaseCorrente ? (ev?.disponibilitaEntro || "") : "";
+ const tipo = document.getElementById("ev-tipo-gioco");
+ if (tipo) {
+ tipo.value = _evFaseCorrente ? (ev?.tipoGioco || "gdr") : "gdr";
+ tipo.disabled = _evFaseCorrente === "confermata";
+ }
+ const avv = document.getElementById("ev-avventure-entro");
+ if (avv) avv.value = _evFaseCorrente ? (ev?.avventureEntro || "") : "";
+ const unica = document.getElementById("ev-scelta-unica");
+ if (unica) {
+ unica.checked = !!_evFaseCorrente && ev?.sceltaUnica === true;
+ unica.disabled = _evFaseCorrente === "confermata";
+ }
+ aggiornaUiEventoProposto();
+}
+
+/** Campi della proposta visibili; l'evento proposto non si attiva dal form (lo attivi dopo la conferma). */
+function aggiornaUiEventoProposto() {
+ const on = !!document.getElementById("ev-proposta")?.checked;
+ const confermato = _evFaseCorrente === "confermata";
+ const campi = document.getElementById("ev-proposta-campi");
+ if (campi) campi.classList.toggle("hidden", !on);
+ const entro = document.getElementById("ev-disponibilita-entro");
+ if (entro) entro.disabled = confermato;
+ const tipoSel = document.getElementById("ev-tipo-gioco")?.value || "gdr";
+ const avvCampo = document.getElementById("ev-avventure-campo");
+ if (avvCampo) avvCampo.classList.toggle("hidden", tipoSel === "gdt");
+ const tipoHint = document.getElementById("ev-tipo-hint");
+ if (tipoHint) tipoHint.textContent = TIPO_GIOCO_HINT[tipoSel] || "";
+ const att = document.getElementById("ev-attivo");
+ if (!att) return;
+ if (on && !confermato) {
+ att.checked = false;
+ att.disabled = true;
+ } else {
+ att.disabled = false;
+ }
+}
+
+function _dispDataIt(iso) {
+ const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+ return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso || "");
+}
+
+function _dispRuoloLabel(r) {
+ return { master: "Master", staff: "Staff", entrambi: "Entrambi" }[String(r || "")] || "Master";
+}
+
+function apriDisponibilitaPopup(eventId) {
+ const ov = document.getElementById("disponibilita-overlay");
+ if (ov && ov.parentElement !== document.body) document.body.appendChild(ov);
+ DISP_EVENT_ID = String(eventId || "").trim();
+ document.getElementById("disponibilita-title").textContent = "📋 Disponibilità";
+ document.getElementById("disponibilita-subtitle").textContent = "Caricamento…";
+ document.getElementById("disponibilita-body").innerHTML = `<div class="avviso-evento-muted">Attendi, carico le risposte…</div>`;
+ document.getElementById("disponibilita-msg").textContent = "";
+ show("disponibilita-overlay");
+ gildaRun()
+ .withSuccessHandler(res => {
+ if (!res || !res.ok) {
+ document.getElementById("disponibilita-subtitle").textContent = "";
+ document.getElementById("disponibilita-body").innerHTML = `<div class="avviso-evento-muted" style="color:#b71c1c">❌ ${escapeHtml(res?.errore || "Impossibile caricare le disponibilità.")}</div>`;
+ return;
+ }
+ _renderDisponibilitaPopup(res);
+ })
+ .withFailureHandler(err => {
+ document.getElementById("disponibilita-body").innerHTML = `<div class="avviso-evento-muted" style="color:#b71c1c">❌ ${escapeHtml(_messaggioErroreServer(err))}</div>`;
+ })
+ .orgGetDisponibilita(DISP_EVENT_ID);
+}
+
+function chiudiDisponibilitaPopup() {
+ hide("disponibilita-overlay");
+}
+
+/** Matrice sessioni × membri. Ogni sessione ha «Tieni»; ogni risposta sì o forse ha «Confermato» e il ruolo. */
+function _renderDisponibilitaPopup(d) {
+ const ev = (datiOrg?.eventiConSessioni || datiOrg?.eventi || []).find(e => e.eventId === DISP_EVENT_ID);
+ document.getElementById("disponibilita-title").textContent = "📋 Disponibilità: " + (ev?.nome || DISP_EVENT_ID);
+ const stato = (d.fase === "confermata" ? "Evento confermato" : "Evento proposto") + " (" + ({ gdr: "GDR", gdt: "GDT", gdr_gdt: "GDR e GDT" }[d.tipoGioco || "gdr"]) + ")";
+ const entro = d.disponibilitaEntro ? " · rispondere entro " + _dispDataIt(d.disponibilitaEntro) : "";
+ DISP_FASE = d.fase || "";
+ const avvEntro = d.avventureEntro && d.tipoGioco !== "gdt" ? " · avventure entro " + _dispDataIt(d.avventureEntro) : "";
+ const btnConf = document.getElementById("disponibilita-conferma-btn");
+ if (btnConf) btnConf.textContent = DISP_FASE === "confermata" ? "✅ Aggiorna conferma" : "✅ Conferma evento";
+ document.getElementById("disponibilita-subtitle").textContent = stato + entro + avvEntro + (DISP_FASE === "confermata"
+ ? ". Puoi cambiare sessioni e partecipanti: chi non è più confermato come master libera il tavolo e riceve una mail."
+ + (ev && ev.attivo === true ? "" : " L'evento resta chiuso al pubblico: attivalo da Eventi quando i master hanno assegnato le avventure.")
+ : ". Con la conferma scegli le sessioni da tenere e chi partecipa, come master o staff.");
+ const sessioni = d.sessioni || [];
+ const membri = d.membri || [];
+ const risposte = {};
+ (d.risposte || []).forEach(r => { risposte[r.sessioneId + "\t" + r.masterId] = r; });
+ if (!sessioni.length) {
+ document.getElementById("disponibilita-body").innerHTML = `<div class="avviso-evento-muted">Nessuna sessione per questo evento.</div>`;
+ return;
+ }
+ DISP_UNICA = d.sceltaUnica === true;
+ DISP_TIPO = d.tipoGioco || "gdr";
+ const conta = {};
+ sessioni.forEach(s => { conta[s.sessioneId] = { si: 0, forse: 0, no: 0 }; });
+ (d.risposte || []).forEach(r => { if (conta[r.sessioneId] && conta[r.sessioneId][r.risposta] != null) conta[r.sessioneId][r.risposta]++; });
+ const top = sessioni.reduce((b, s) => {
+ const c = conta[s.sessioneId];
+ return (!b || c.si > b.si || (c.si === b.si && c.forse > b.forse)) ? { si: c.si, forse: c.forse } : b;
+ }, null);
+ const piuVotata = s => top && sessioni.length > 1 && conta[s.sessioneId].si > 0 && conta[s.sessioneId].si === top.si && conta[s.sessioneId].forse === top.forse;
+ const testaSessioni = sessioni.map(s => {
+ const c = conta[s.sessioneId];
+ const tieni = DISP_UNICA ? (d.fase === "confermata" && s.attivo !== false) : s.attivo !== false;
+ return `
+ <th>
+ <div>${escapeHtml(s.nome || "")}</div>
+ <div class="disp-sub">${escapeHtml(_dispDataIt(s.data))}${s.orario ? " · " + escapeHtml(s.orario) : ""}</div>
+ <div class="disp-conta"><span class="disp-chip disp-si">${c.si} sì</span> <span class="disp-chip disp-forse">${c.forse} forse</span> <span class="disp-chip disp-no">${c.no} no</span></div>
+ ${piuVotata(s) ? `<div class="disp-best">⭐ Più votata</div>` : ""}
+ <label class="disp-tieni"><input type="${DISP_UNICA ? "radio" : "checkbox"}" name="disp-tieni" class="disp-tieni-cb" data-sess="${escapeHtml(s.sessioneId)}" ${tieni ? "checked" : ""}> ${DISP_UNICA ? "Scegli questa" : "Tieni"}</label>
+ <button type="button" class="btn btn-o btn-xs" data-sess="${escapeHtml(s.sessioneId)}" onclick="dispSelezionaSi(this)">✓ tutti i Sì</button>
+ </th>`;
+ }).join("");
+ const righe = membri.map(m => {
+ const celle = sessioni.map(s => {
+ const r = risposte[s.sessioneId + "\t" + m.masterId];
+ if (!r || !r.risposta) return `<td><span class="disp-muted">—</span></td>`;
+ const chip = `<span class="disp-chip disp-${escapeHtml(r.risposta)}">${{ si: "Sì", forse: "Forse", no: "No" }[r.risposta] || escapeHtml(r.risposta)}</span>`;
+ const nota = r.nota ? ` <span class="disp-nota" title="${escapeHtml(r.nota)}">📝</span>` : "";
+ if (r.risposta === "no") return `<td>${chip}${nota}</td>`;
+ const ruoloDef = r.ruoloConfermato || (m.ruolo === "staff" ? "staff" : "master");
+ const attrs = `data-sess="${escapeHtml(s.sessioneId)}" data-master="${escapeHtml(m.masterId)}"`;
+ return `<td>${chip}${nota}
+ <label class="disp-conf"><input type="checkbox" class="disp-conf-cb" ${attrs} data-risp="${escapeHtml(r.risposta)}" ${r.confermato ? "checked" : ""}> Confermato</label>
+ ${DISP_TIPO === "gdt" ? `<span class="disp-sub">come Staff</span>` : `<select class="disp-ruolo" ${attrs}>
+ <option value="master"${ruoloDef === "master" ? " selected" : ""}>come Master</option>
+ <option value="staff"${ruoloDef === "staff" ? " selected" : ""}>come Staff</option>
+ </select>`}
+ </td>`;
+ }).join("");
+ return `<tr><td><div class="td-n">${escapeHtml(m.nome || "—")}</div><div class="disp-sub">${escapeHtml(_dispRuoloLabel(m.ruolo))}</div></td>${celle}</tr>`;
+ }).join("");
+ document.getElementById("disponibilita-body").innerHTML = `
+ <div class="tbl-wrap org-tbl-scroll">
+ <table class="pren disp-tbl">
+ <thead><tr><th>Membro</th>${testaSessioni}</tr></thead>
+ <tbody>${righe || `<tr><td colspan="${sessioni.length + 1}"><span class="disp-muted">Nessun membro.</span></td></tr>`}</tbody>
+ </table>
+ </div>`;
+ const aggiorna = () => document.querySelectorAll("#disponibilita-body .disp-tieni-cb").forEach(cb => {
+ const sid = cb.dataset.sess;
+ document.querySelectorAll(`#disponibilita-body [data-sess="${sid}"].disp-conf-cb, #disponibilita-body [data-sess="${sid}"].disp-ruolo`)
+ .forEach(el => { el.disabled = !cb.checked; });
+ });
+ document.querySelectorAll("#disponibilita-body .disp-tieni-cb").forEach(cb => cb.addEventListener("change", aggiorna));
+ aggiorna();
+}
+
+/** Spunta «Confermato» per tutti i membri che hanno risposto sì a quella sessione (e sceglie la sessione se serve). */
+function dispSelezionaSi(btn) {
+ const sid = btn.dataset.sess;
+ const body = document.getElementById("disponibilita-body");
+ const tieni = body.querySelector(`.disp-tieni-cb[data-sess="${sid}"]`);
+ if (tieni && !tieni.checked) { tieni.checked = true; tieni.dispatchEvent(new Event("change")); }
+ body.querySelectorAll(`.disp-conf-cb[data-sess="${sid}"][data-risp="si"]`).forEach(cb => { cb.checked = true; });
+}
+
+function confermaEventoDaDisponibilita() {
+ const body = document.getElementById("disponibilita-body");
+ const msg = document.getElementById("disponibilita-msg");
+ const sessioni = Array.from(body.querySelectorAll(".disp-tieni-cb:checked")).map(c => c.dataset.sess);
+ if (!sessioni.length) { msg.textContent = DISP_UNICA ? "Scegli l'opzione da confermare." : "Tieni almeno una sessione."; return; }
+ const conferme = Array.from(body.querySelectorAll(".disp-conf-cb:checked")).map(c => {
+ const sid = c.dataset.sess;
+ const mid = c.dataset.master;
+ const sel = body.querySelector(`.disp-ruolo[data-sess="${sid}"][data-master="${mid}"]`);
+ return { sessioneId: sid, masterId: mid, ruolo: sel ? sel.value : (DISP_TIPO === "gdt" ? "staff" : "master") };
+ }).filter(c => sessioni.indexOf(c.sessioneId) >= 0);
+ msg.textContent = "";
+ const avviso = DISP_FASE === "confermata"
+ ? "Aggiornare la conferma? Chi non è più confermato come master libera il tavolo (i testi restano) e riceve una mail; i nuovi confermati vengono avvisati. Le sessioni non tenute si disattivano."
+ : conferme.length
+ ? "Confermare l'evento? Le sessioni non tenute si disattivano e perdono le disponibilità."
+ : "Nessun membro confermato: l'evento risulta confermato senza partecipanti. Continuare?";
+ chiediConferma(avviso, () => _inviaConfermaEvento(sessioni, conferme));
+}
+
+function _inviaConfermaEvento(sessioni, conferme) {
+ beginActionOverlay("Conferma evento…");
+ gildaRun()
+ .withSuccessHandler(res => {
+ endActionOverlay();
+ if (res && res.ok) {
+ chiudiDisponibilitaPopup();
+ flash("org-fa", "✅ " + (res.messaggio || "Evento confermato.") + " L'evento resta chiuso al pubblico: attivalo da Eventi quando i master hanno assegnato le avventure.", "ok");
+ caricaOrg();
+ } else {
+ document.getElementById("disponibilita-msg").textContent = res?.errore || "Impossibile confermare l'evento.";
+ }
+ })
+ .withFailureHandler(err => {
+ endActionOverlay();
+ document.getElementById("disponibilita-msg").textContent = _messaggioErroreServer(err);
+ })
+ .orgConfermaEvento({ eventId: DISP_EVENT_ID, sessioni, conferme });
+}
+
 function evCardHtml(ev, conAzioni) {
  const body = `
  <div class="row2">
@@ -15599,7 +16016,8 @@ function evCardHtml(ev, conAzioni) {
  const btnStatoAvviso = conAzioni
  ? `<button class="btn btn-o btn-sm" onclick="event.stopPropagation();apriAvvisoEventoPopup('${ev.eventId}', '${ev.nome.replace(/'/g,"\\'").replace(/"/g,"&quot;")}')">📬 Stato avviso</button>`
  : "";
- const btnAttivaDisattiva = conAzioni && (ev.attivo === false
+ // Un evento proposto si attiva solo dopo la conferma (fase confermata).
+ const btnAttivaDisattiva = conAzioni && ev.fase !== "proposta" && (ev.attivo === false
  ? `<button class="btn btn-g btn-sm" onclick="event.stopPropagation();chiediConferma('Attivare l\\'evento &quot;${ev.nome.replace(/"/g, "&quot;")}&quot;?',()=>attivaEv('${ev.eventId}'))">▶ Attiva</button>`
  : `<button class="btn btn-d btn-sm" onclick="event.stopPropagation();chiediConferma('Disattivare l\\'evento &quot;${ev.nome.replace(/"/g, "&quot;")}&quot;?',()=>disattivaEv('${ev.eventId}'))">⏸ Disattiva</button>`);
  const btnAnnullato = conAzioni
@@ -15608,8 +16026,14 @@ function evCardHtml(ev, conAzioni) {
  const btnNonPresenti = conAzioni
  ? `<button class="btn btn-o btn-sm" onclick="event.stopPropagation();orgNonPresentatiConferma('${ev.eventId}')">📭 Mail ai non presentati</button>`
  : "";
+ const fasePill = ev.fase === "proposta" ? `<span class="ev-attivo-pill pill-proposta">Proposta</span>`
+ : (ev.fase === "confermata" ? `<span class="ev-attivo-pill pill-si">Confermata</span>` : "");
+ const btnDisponibilita = conAzioni && ev.fase
+ ? `<button class="btn btn-o btn-sm" onclick="event.stopPropagation();apriDisponibilitaPopup('${ev.eventId}')">📋 Disponibilità</button>`
+ : "";
  const azioni = conAzioni
- ? `${btnStatoAvviso}
+ ? `${btnDisponibilita}
+ ${btnStatoAvviso}
  ${EXPORT_CSV_EVENTO_ENABLED ? `<button class="btn btn-g btn-sm" onclick="event.stopPropagation();esportaCsvEvento('${ev.eventId}')">📤 Esporta CSV evento</button>` : ""}
  <button class="btn btn-o btn-sm" onclick="event.stopPropagation();modificaEvento('${ev.eventId}')">✏️ Modifica</button>
  ${btnAttivaDisattiva}
@@ -15621,6 +16045,7 @@ function evCardHtml(ev, conAzioni) {
  <div class="ev-head" onclick="this.nextElementSibling.classList.toggle('hidden')">
  <h3>🎲 ${ev.nome} <span style="font-size:12px;color:var(--ash);font-weight:400;font-family:'Crimson Pro',serif;font-style:italic">${escapeHtml(labelDataEvento(ev) || "")}</span></h3>
  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+ ${fasePill}
  ${pill}
  ${azioni}
  </div>
@@ -15898,6 +16323,7 @@ document.getElementById("ev-tipo-sessioni") && (document.getElementById("ev-tipo
  const evLocNuovo = document.getElementById("ev-locandina");
  if (evLocNuovo) evLocNuovo.value = "";
  document.getElementById("ev-attivo").checked = true;
+ _impostaCampiProposta({});
  const cbAvviso = document.getElementById("ev-avviso-nuovi-tavoli");
  if (cbAvviso) cbAvviso.checked = false;
  const cbGiochi = document.getElementById("ev-avviso-nuovi-giochi");
@@ -16197,6 +16623,7 @@ if (document.getElementById("ev-tipo-sessioni")) document.getElementById("ev-tip
  const evLoc = document.getElementById("ev-locandina");
  if (evLoc) evLoc.value = ev.locandinaDriveId || "";
  document.getElementById("ev-attivo").checked = (ev.attivo !== false);
+ _impostaCampiProposta(ev);
  const cbAvviso = document.getElementById("ev-avviso-nuovi-tavoli");
  if (cbAvviso) cbAvviso.checked = false;
  const cbGiochi = document.getElementById("ev-avviso-nuovi-giochi");
@@ -16600,6 +17027,10 @@ function salvaEventoForm() {
  flash("org-fa","⚠️ ID evento: usa solo lettere minuscole, numeri e underscore.","err");
  return;
  }
+ if (_faseDaForm() === "proposta" && !document.getElementById("ev-disponibilita-entro")?.value) {
+ flash("org-fa","⚠️ Per un evento proposto indica fino a quando i membri possono rispondere.","err");
+ return;
+ }
 
  const sessioni = Array.from(document.getElementById("sessioni-list").querySelectorAll(".sess-item")).map(s => {
  const tipoSessione = normalizzaTipoSessione(s.querySelector(".sess-tiposessione")?.value || "PRENOTAZIONI_TAVOLI");
@@ -16685,6 +17116,11 @@ function salvaEventoForm() {
  linkPrenotazioneEsterna: linkEsterno,
  locandinaDriveId: String(document.getElementById("ev-locandina")?.value || "").trim(),
  attivo: document.getElementById("ev-attivo").checked,
+ fase: _faseDaForm(),
+ disponibilitaEntro: _faseDaForm() ? String(document.getElementById("ev-disponibilita-entro")?.value || "").trim() : "",
+ sceltaUnica: _faseDaForm() ? !!document.getElementById("ev-scelta-unica")?.checked : false,
+ tipoGioco: _faseDaForm() ? (document.getElementById("ev-tipo-gioco")?.value || "gdr") : "gdr",
+ avventureEntro: _faseDaForm() && document.getElementById("ev-tipo-gioco")?.value !== "gdt" ? String(document.getElementById("ev-avventure-entro")?.value || "").trim() : "",
  inviaAvvisoNuoviTavoli: !!document.getElementById("ev-avviso-nuovi-tavoli")?.checked,
  inviaAvvisoNuoviGiochi: !!document.getElementById("ev-avviso-nuovi-giochi")?.checked,
  sessioni,

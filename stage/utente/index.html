@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=98758e6">
-<script src="../assets/js/config.js?v=98758e6" defer></script>
-<script src="../assets/js/environment.js?v=98758e6" defer></script>
-<script src="../assets/js/api-client.js?v=98758e6" defer></script>
-<script src="../assets/js/bootstrap.js?v=98758e6" defer></script>
-<script src="../assets/js/app.js?v=98758e6" defer></script>
-<script src="../assets/js/session.js?v=98758e6" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=68c01a0">
+<script src="../assets/js/config.js?v=68c01a0" defer></script>
+<script src="../assets/js/environment.js?v=68c01a0" defer></script>
+<script src="../assets/js/api-client.js?v=68c01a0" defer></script>
+<script src="../assets/js/bootstrap.js?v=68c01a0" defer></script>
+<script src="../assets/js/app.js?v=68c01a0" defer></script>
+<script src="../assets/js/session.js?v=68c01a0" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -38,7 +38,8 @@
  </nav>
  
  <nav id="master-macro-tabs" class="org-macro-tabs" aria-label="Sezioni master" hidden>
- <button type="button" class="tab-btn org-macro-btn master-macro-btn active" data-master-panel="m-panel-avventure" onclick="switchMasterMacroTab('m-panel-avventure',this)" title="Le tue avventure">🎲 Avventure</button>
+ <button type="button" class="tab-btn org-macro-btn master-macro-btn" data-master-panel="m-panel-eventi" data-master-tab="eventi" onclick="switchMasterMacroTab('m-panel-eventi',this)" title="Eventi proposti e tuoi turni confermati">📅 Eventi</button>
+ <button type="button" class="tab-btn org-macro-btn master-macro-btn active" data-master-panel="m-panel-avventure" data-master-tab="avventure" onclick="switchMasterMacroTab('m-panel-avventure',this)" title="Le tue avventure">🎲 Avventure</button>
  <button type="button" class="tab-btn org-macro-btn master-macro-btn" data-master-panel="m-panel-tavoli" onclick="switchMasterMacroTab('m-panel-tavoli',this)" title="Sessioni dove proporre">📅 Sessioni</button>
  <button type="button" class="tab-btn org-macro-btn master-macro-btn" data-master-panel="m-panel-impegni" onclick="switchMasterMacroTab('m-panel-impegni',this)" title="Le avventure che porterai">🧳 Impegni</button>
  </nav>
@@ -813,6 +814,19 @@
  <div id="mail-detail-content"></div>
  <div class="dlg-btns">
  <button type="button" class="btn btn-o btn-sm" onclick="chiudiMailDetailPopup()">Chiudi</button>
+ </div>
+ </div>
+ </div>
+
+ <div id="disponibilita-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiDisponibilitaPopup()" role="dialog" aria-modal="true" aria-labelledby="disponibilita-title">
+ <div class="dialog disponibilita-dialog" onclick="event.stopPropagation()">
+ <h3 id="disponibilita-title">📋 Disponibilità</h3>
+ <div id="disponibilita-subtitle" style="font-size:13px;color:var(--smoke)"></div>
+ <div id="disponibilita-body" class="disponibilita-body"></div>
+ <div id="disponibilita-msg" class="hint" style="color:#b71c1c;min-height:1em"></div>
+ <div class="dlg-btns">
+ <button type="button" id="disponibilita-conferma-btn" class="btn btn-p btn-sm" onclick="confermaEventoDaDisponibilita()">✅ Conferma evento</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="chiudiDisponibilitaPopup()">Chiudi</button>
  </div>
  </div>
  </div>

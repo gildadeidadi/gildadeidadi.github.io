@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=98758e6">
-<script src="../assets/js/config.js?v=98758e6" defer></script>
-<script src="../assets/js/environment.js?v=98758e6" defer></script>
-<script src="../assets/js/api-client.js?v=98758e6" defer></script>
-<script src="../assets/js/bootstrap.js?v=98758e6" defer></script>
-<script src="../assets/js/app.js?v=98758e6" defer></script>
-<script src="../assets/js/session.js?v=98758e6" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=68c01a0">
+<script src="../assets/js/config.js?v=68c01a0" defer></script>
+<script src="../assets/js/environment.js?v=68c01a0" defer></script>
+<script src="../assets/js/api-client.js?v=68c01a0" defer></script>
+<script src="../assets/js/bootstrap.js?v=68c01a0" defer></script>
+<script src="../assets/js/app.js?v=68c01a0" defer></script>
+<script src="../assets/js/session.js?v=68c01a0" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -38,7 +38,8 @@
  </nav>
  
  <nav id="master-macro-tabs" class="org-macro-tabs" aria-label="Sezioni master" hidden>
- <button type="button" class="tab-btn org-macro-btn master-macro-btn active" data-master-panel="m-panel-avventure" onclick="switchMasterMacroTab('m-panel-avventure',this)" title="Le tue avventure">🎲 Avventure</button>
+ <button type="button" class="tab-btn org-macro-btn master-macro-btn" data-master-panel="m-panel-eventi" data-master-tab="eventi" onclick="switchMasterMacroTab('m-panel-eventi',this)" title="Eventi proposti e tuoi turni confermati">📅 Eventi</button>
+ <button type="button" class="tab-btn org-macro-btn master-macro-btn active" data-master-panel="m-panel-avventure" data-master-tab="avventure" onclick="switchMasterMacroTab('m-panel-avventure',this)" title="Le tue avventure">🎲 Avventure</button>
  <button type="button" class="tab-btn org-macro-btn master-macro-btn" data-master-panel="m-panel-tavoli" onclick="switchMasterMacroTab('m-panel-tavoli',this)" title="Sessioni dove proporre">📅 Sessioni</button>
  <button type="button" class="tab-btn org-macro-btn master-macro-btn" data-master-panel="m-panel-impegni" onclick="switchMasterMacroTab('m-panel-impegni',this)" title="Le avventure che porterai">🧳 Impegni</button>
  </nav>
@@ -442,7 +443,7 @@
  <div class="eventi-subtabs">
  <button type="button" class="tab-btn utenti-subtab active" data-utenti-panel="utenti-panel-utenti" onclick="switchUtentiSubtab('utenti-panel-utenti',this)">👤 Utenti</button>
  <button type="button" class="tab-btn utenti-subtab" data-utenti-panel="utenti-panel-partecipanti" onclick="switchUtentiSubtab('utenti-panel-partecipanti',this)">🎯 Partecipanti</button>
- <button type="button" class="tab-btn utenti-subtab" data-utenti-panel="utenti-panel-masters" onclick="switchUtentiSubtab('utenti-panel-masters',this)">🧙 Masters</button>
+ <button type="button" class="tab-btn utenti-subtab" data-utenti-panel="utenti-panel-masters" onclick="switchUtentiSubtab('utenti-panel-masters',this)">👥 Membri</button>
  <button type="button" class="tab-btn utenti-subtab" data-utenti-panel="utenti-panel-sedi" onclick="switchUtentiSubtab('utenti-panel-sedi',this)">🤝 Co-organizzatori</button>
  </div>
 
@@ -532,20 +533,20 @@
 
  <div id="utenti-panel-masters" class="utenti-panel hidden">
  <p class="org-tab-desc">
- Elenco master con riepilogo tavoli assegnati e storico attività.
+ Elenco dei membri (master, staff o entrambi) con riepilogo tavoli assegnati e storico attività.
  </p>
  <div class="org-list-toolbar">
  <div class="filtri">
- <input type="search" id="f-masters" placeholder="Cerca master…" oninput="renderMastersOrg()" autocomplete="off">
+ <input type="search" id="f-masters" placeholder="Cerca membro…" oninput="renderMastersOrg()" autocomplete="off">
  </div>
  <div id="masters-cnt" class="org-tbl-count"></div>
  <div class="org-list-toolbar-actions">
- <button type="button" class="btn btn-s btn-sm" onclick="orgNuovoMasterForm()">➕ Nuovo master</button>
+ <button type="button" class="btn btn-s btn-sm" onclick="orgNuovoMasterForm()">➕ Nuovo membro</button>
  </div>
  </div>
  <div id="org-master-form" class="org-disclose" data-focus="#org-master-nome">
  <button type="button" class="org-disclose-toggle" onclick="toggleOrgDisclose('org-master-form')" aria-expanded="false">
- <span id="org-master-form-title">Nuovo master</span>
+ <span id="org-master-form-title">Nuovo membro</span>
  <span class="org-disclose-chevron" aria-hidden="true">▾</span>
  </button>
  <div class="org-disclose-body">
@@ -570,8 +571,18 @@
  <input type="text" id="org-master-cell" placeholder="+39 ..." autocomplete="tel">
  </div>
  </div>
+ <div class="row2">
+ <div class="field first">
+ <label class="lbl" for="org-master-ruolo">Ruolo</label>
+ <select id="org-master-ruolo">
+ <option value="master">Master: porta un'avventura</option>
+ <option value="staff">Staff: aiuta, non porta avventure</option>
+ <option value="entrambi">Entrambi: master e staff</option>
+ </select>
+ </div>
+ </div>
  <div class="act-bar" style="margin-top:12px">
- <button type="button" class="btn btn-s btn-sm" onclick="orgAggiungiMasterForm()">Salva master</button>
+ <button type="button" class="btn btn-s btn-sm" onclick="orgAggiungiMasterForm()">Salva membro</button>
  <button type="button" class="btn btn-o btn-sm" onclick="toggleOrgDisclose('org-master-form', false)">Annulla</button>
  </div>
  <p class="hint" style="margin:8px 0 0">Se il master esiste già, il record viene aggiornato.</p>
@@ -582,6 +593,7 @@
  <thead><tr>
  <th>Nome</th>
  <th>Nick</th>
+ <th>Ruolo</th>
  <th>Email</th>
  <th class="org-col-optional">Cellulare</th>
  <th class="td-num">Tavoli</th>
@@ -783,6 +795,33 @@
  <input type="checkbox" id="ev-attivo" checked style="width:auto;accent-color:var(--ember)">
  Evento attivo (visibile agli utenti)
  </label>
+ </div>
+ <div class="field">
+ <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;color:var(--smoke)">
+ <input type="checkbox" id="ev-proposta" style="width:auto;accent-color:var(--ember)" onchange="aggiornaUiEventoProposto()">
+ Evento proposto: raccogli le disponibilità dei membri
+ </label>
+ <div id="ev-proposta-campi" class="hidden" style="margin-top:10px">
+ <label class="lbl" for="ev-tipo-gioco">Tipo di evento</label>
+ <select id="ev-tipo-gioco" onchange="aggiornaUiEventoProposto()" style="max-width:260px">
+ <option value="gdr">GDR (giochi di ruolo)</option>
+ <option value="gdt">GDT (gioco libero)</option>
+ <option value="gdr_gdt">GDR e GDT</option>
+ </select>
+ <p id="ev-tipo-hint" class="hint" style="margin:6px 0 10px"></p>
+ <label class="lbl" for="ev-disponibilita-entro">Rispondere entro</label>
+ <input type="date" id="ev-disponibilita-entro" style="max-width:220px">
+ <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;font-size:13px;color:var(--smoke)">
+ <input type="checkbox" id="ev-scelta-unica" style="width:auto;accent-color:var(--ember)">
+ Una sola data: confermerò una sola opzione tra quelle proposte (aggiungi una sessione per ogni data e orario possibile)
+ </label>
+ <div id="ev-avventure-campo" style="margin-top:10px">
+ <label class="lbl" for="ev-avventure-entro">Associare l'avventura entro</label>
+ <input type="date" id="ev-avventure-entro" style="max-width:220px">
+ <p class="hint" style="margin:6px 0 0">Dopo questa data i master confermati non possono più assegnare l'avventura alle sessioni. Lascia vuoto per non avere scadenza.</p>
+ </div>
+ <p class="hint" style="margin:6px 0 0">Dopo questa data i membri non cambiano più la disponibilità. Un evento proposto resta nascosto al pubblico finché non lo confermi e lo attivi.</p>
+ </div>
  </div>
  </div>
  <div class="ev-form-section ev-sessioni-section">
@@ -1415,6 +1454,19 @@
  <div id="mail-detail-content"></div>
  <div class="dlg-btns">
  <button type="button" class="btn btn-o btn-sm" onclick="chiudiMailDetailPopup()">Chiudi</button>
+ </div>
+ </div>
+ </div>
+
+ <div id="disponibilita-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiDisponibilitaPopup()" role="dialog" aria-modal="true" aria-labelledby="disponibilita-title">
+ <div class="dialog disponibilita-dialog" onclick="event.stopPropagation()">
+ <h3 id="disponibilita-title">📋 Disponibilità</h3>
+ <div id="disponibilita-subtitle" style="font-size:13px;color:var(--smoke)"></div>
+ <div id="disponibilita-body" class="disponibilita-body"></div>
+ <div id="disponibilita-msg" class="hint" style="color:#b71c1c;min-height:1em"></div>
+ <div class="dlg-btns">
+ <button type="button" id="disponibilita-conferma-btn" class="btn btn-p btn-sm" onclick="confermaEventoDaDisponibilita()">✅ Conferma evento</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="chiudiDisponibilitaPopup()">Chiudi</button>
  </div>
  </div>
  </div>

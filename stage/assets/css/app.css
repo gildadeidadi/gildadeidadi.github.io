@@ -4835,6 +4835,23 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
 .pill-no{background:rgba(183,28,28,.1);color:#7f0000;border:1px solid rgba(183,28,28,.2)}
 .pill-past{background:rgba(0,0,0,.06);color:var(--ash);border:1px solid rgba(0,0,0,.1)}
 .pill-no{background:rgba(128,128,128,.12);color:#555;border:1px solid rgba(128,128,128,.25)}
+.pill-proposta{background:rgba(255,152,0,.12);color:#8a4b00;border:1px solid rgba(255,152,0,.35)}
+
+/* Disponibilità dei membri (popup org) */
+.disponibilita-dialog{max-width:1000px;width:min(1000px,95vw);max-height:88vh;display:flex;flex-direction:column}
+.disponibilita-body{overflow:auto;min-height:0}
+.disp-tbl th{vertical-align:top;font-size:12px}
+.disp-tbl td{vertical-align:top;font-size:13px}
+.disp-sub{font-size:11px;color:var(--ash);font-weight:400}
+.disp-muted{color:var(--ash);font-style:italic}
+.disp-chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.disp-si{background:rgba(46,125,50,.12);color:#1b5e20}
+.disp-forse{background:rgba(255,152,0,.14);color:#8a4b00}
+.disp-no{background:rgba(128,128,128,.14);color:#555}
+.disp-conta{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+.disp-best{margin-top:4px;font-size:11px;font-weight:700;color:var(--ember)}
+.disp-tieni,.disp-conf{display:block;font-size:11px;margin-top:4px;cursor:pointer}
+.disp-ruolo{margin-top:4px;font-size:12px;max-width:150px}
 
 /* ═══════════════════════════════════════════
  DIVIDER
@@ -8408,3 +8425,63 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .reg-tav-card .rtc-head:has(.rtc-qty-wrap:not(.hidden)) .rtc-nome{padding-right:140px}
 .reg-tav-card .rtc-head .qty-btn{width:34px;height:34px;min-width:34px;min-height:34px;font-size:20px}
 .reg-tav-card .rtc-head .qty-val{font-size:19px;min-width:24px}
+
+/* ═══════════════════════════════════════════
+ EVENTI PROPOSTI · design Stitch (area membri, popup Disponibilità, form evento proposto)
+ Stessi colori della prenotazione; font e testata restano quelli del portale.
+═══════════════════════════════════════════ */
+#m-panel-eventi,.disponibilita-dialog,#ev-proposta-campi{--st-line:#DEC0B6;--st-strip:#FFF1E4;--st-peach:#FDEBDD;--st-ink:#231A0D;--st-muted:#57423A;--st-primary:#933400;--st-green:#1E6C2E}
+
+/* Area membri: card evento */
+.mev-card{background:#FFFBF7;border:1px solid var(--st-line);border-radius:12px;padding:16px 18px;margin-top:14px}
+.mev-proposta{border-top:4px solid var(--st-primary)}
+.mev-confermata{border-top:4px solid var(--st-green)}
+.mev-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mev-title{flex:1 1 auto;font-size:18px;font-weight:700;color:var(--st-ink)}
+.mev-date{font-size:13px;font-weight:400;color:var(--st-muted)}
+.mev-badge{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 10px;border-radius:999px}
+.mev-badge-proposta{background:#FFDBCB;color:var(--st-primary)}
+.mev-badge-ok{background:#C8EFCB;color:#0B5A1E}
+.mev-entro{font-size:12px;color:var(--st-primary);border:1px solid var(--st-line);border-radius:999px;padding:2px 10px;background:#fff}
+.mev-info{font-size:13px;color:var(--st-muted);margin:8px 0 2px}
+.mev-alert{font-size:13px;color:var(--st-primary);background:#FFE4DC;border:1px solid #F2C2B3;border-radius:8px;padding:8px 12px;margin:8px 0}
+.mev-row,.mev-turno{background:var(--st-peach);border:1px solid #F3D9C4;border-radius:10px;padding:10px 12px;margin-top:10px}
+.mev-row-title{font-weight:700;color:var(--st-ink)}
+.mev-row-sub{font-weight:400;font-size:13px;color:var(--st-muted)}
+.mev-risp-group{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mev-risp{border-radius:999px;min-width:60px}
+.mev-risp.btn-s{background:var(--st-green);border-color:var(--st-green);color:#fff}
+.mev-risp.btn-o{background:#fff;border:1px solid var(--st-line);color:var(--st-muted)}
+.mev-nota{width:100%;border:1px solid var(--st-line);border-radius:8px;padding:8px 10px;background:#fff}
+.mev-foot{margin-top:14px;display:flex;justify-content:flex-end}
+.mev-turno{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.mev-ruolo{font-size:13px;color:var(--st-muted)}
+.mev-scad{font-size:12px;color:var(--st-primary);margin-top:2px}
+.mev-scad-no{color:#B3261E;font-weight:700}
+.mev-turno-azioni{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mev-turno-azioni .mev-nota{width:200px}
+
+/* Popup Disponibilità (organizzatore) */
+.disponibilita-dialog{background:#FFFBF7;border:1px solid var(--st-line);border-radius:14px}
+.disponibilita-dialog h3{color:var(--st-ink)}
+.disp-tbl thead th{background:var(--st-strip);border-bottom:1px solid var(--st-line)}
+.disp-tbl th,.disp-tbl td{padding:10px 12px}
+.disp-tbl tbody tr{border-top:1px solid #F0DCCB}
+.disp-best{display:inline-block;background:var(--st-primary);color:#fff;border-radius:999px;padding:1px 10px;font-size:11px;font-weight:700}
+.disp-tieni{font-weight:600;color:var(--st-ink)}
+
+/* Form evento: blocco «evento proposto» */
+#ev-proposta-campi{background:var(--st-strip);border:1px solid var(--st-line);border-radius:10px;padding:14px 16px}
+#ev-proposta-campi select,#ev-proposta-campi input[type=date]{border:1px solid var(--st-line);border-radius:8px;background:#fff}
+
+@media (max-width:600px){
+  .mev-card{padding:14px}
+  .mev-title{font-size:16px}
+  .mev-turno-azioni{width:100%}
+  .mev-turno-azioni .mev-nota{width:100%}
+  .mev-turno-azioni .btn{flex:1 1 auto}
+}
+.mev-risp-group .mev-risp{flex:1 1 0;width:auto;min-width:0;padding-left:8px;padding-right:8px}
+.disponibilita-dialog .disp-tbl thead th{background:var(--st-strip);color:var(--st-ink);border-bottom:1px solid var(--st-line);text-transform:none;letter-spacing:0}
+.disponibilita-dialog .disp-tbl thead th .disp-sub{color:var(--st-muted)}
+.disponibilita-dialog .disp-tbl tbody td{background:transparent}
