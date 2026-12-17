@@ -8516,3 +8516,9 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .pill-confermata{background:rgba(255,193,7,.16);color:#7a5a00;border:1px solid rgba(255,193,7,.45)}
 .pill-aperto{background:rgba(46,125,50,.12);color:#1b5e20;border:1px solid rgba(46,125,50,.35)}
 .pill-chiuso{background:rgba(0,0,0,.06);color:#555;border:1px solid rgba(0,0,0,.15)}
+
+/* Sessione: tipo a tre pulsanti */
+.sess-tipo-seg{display:flex;gap:6px;flex-wrap:wrap}
+.sess-tipo-btn{flex:1 1 0;min-width:110px;padding:9px 10px;border:1px solid var(--border,#d8cfc2);border-radius:8px;background:#fff;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.sess-tipo-btn.is-on{background:var(--brown,#6b4226);border-color:var(--brown,#6b4226);color:#fff;font-weight:600}
+.sess-altre{margin-top:12px}
