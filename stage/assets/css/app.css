@@ -8563,3 +8563,12 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 #ev-stepper .reg-step{flex:0 0 120px}
 
 #ev-form-panel.ev-wizard .modal-card .card-body{padding-top:0}
+
+/* Sessione: Tipologia come tab (Tavoli / Panel) */
+.sess-tabs{display:flex;gap:4px;border-bottom:1px solid var(--st-line,#DEC0B6)}
+.sess-tab{margin-bottom:-1px;padding:9px 20px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;font:inherit;font-size:13px;color:var(--smoke);cursor:pointer}
+.sess-tab.is-on{background:#fff;border-color:var(--st-line,#DEC0B6);color:#933400;font-weight:700}
+.sess-tab:disabled{opacity:.5;cursor:not-allowed}
+.sess-tabpanel{border:1px solid var(--st-line,#DEC0B6);border-top:0;border-radius:0 0 10px 10px;padding:4px 14px 14px;background:#fff}
+.sess-tabpanel .sess-opz-card{border:0;border-bottom:1px solid var(--st-line,#DEC0B6);border-radius:0;padding:12px 0}
+.sess-tabpanel .sess-opz-card:last-child{border-bottom:0;padding-bottom:0}

@@ -16279,10 +16279,10 @@ function syncSessUi(item) {
  vis(".sess-gdr-box", gdr);
  vis(".sess-gdt-box", gdt);
  vis(".sess-nomax-wrap", solo || panel);
- vis(".sess-maxposti-wrap", (gdr || panel) && !noMax);
+ vis(".sess-maxposti-wrap", gdr && gdt);
  vis(".sess-fascia-min-wrap", solo || panel);
  vis(".sess-giochi-wrap", solo || panel);
- vis(".sess-altre", gdr || solo || panel);
+ vis(".sess-altre", solo || panel);
  const area = item.querySelector(".sess-postigdt");
  if (area) area.disabled = solo && noMax;
 }
@@ -16956,9 +16956,9 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  </div>
  <div class="field first" style="margin-top:10px">
  <label class="lbl">Tipologia</label>
- <div class="sess-tipo-seg" role="tablist">
- <button type="button" class="sess-tipo-btn${panel ? "" : " is-on"}" role="tab">Tavoli</button>
- <button type="button" class="sess-tipo-btn${panel ? " is-on" : ""}" role="tab" disabled title="In arrivo">Panel · in arrivo</button>
+ <div class="sess-tabs" role="tablist">
+ <button type="button" class="sess-tab${panel ? "" : " is-on"}" role="tab">Tavoli</button>
+ <button type="button" class="sess-tab${panel ? " is-on" : ""}" role="tab" disabled title="In arrivo">Panel · in arrivo</button>
  </div>
  <select class="sess-tiposessione hidden">
  <option value="PRENOTAZIONI_TAVOLI"${tipoSess==="PRENOTAZIONI_TAVOLI"?" selected":""}></option>
@@ -16966,7 +16966,7 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <option value="PANEL"${tipoSess==="PANEL"?" selected":""}></option>
  </select>
  </div>
- <div class="sess-tavoli-opz">
+ <div class="sess-tavoli-opz sess-tabpanel">
  <div class="sess-opz-card">
  <label class="sess-opz-check"><input type="checkbox" class="sess-gdr-on"${gdrOn ? " checked" : ""} onchange="onSessTavoliChange(this)"> <strong>Tavoli GDR</strong></label>
  <div class="sess-gdr-box field first">
@@ -16980,6 +16980,11 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <div class="sess-gdt-box field first">
  <label class="lbl">Numero max posti area GDT</label>
  <input type="number" class="sess-postigdt" min="0" max="500" value="${areaVal || 10}" style="max-width:160px">
+ <div class="field first sess-maxposti-wrap" style="margin-top:10px">
+ <label class="lbl">Max posti sessione (opzionale)</label>
+ <input type="number" class="sess-maxposti" min="0" max="500" value="${noMax ? 0 : (maxPostiNum || (panel ? 40 : 0))}" style="max-width:160px">
+ <div class="hint">Tetto complessivo di persone nella sessione, tavoli GDR più area GDT. 0 = nessun tetto.</div>
+ </div>
  </div>
  </div>
  </div>
@@ -16987,11 +16992,6 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <details class="ev-altre-opzioni sess-altre"${gdtSolo || panel ? " open" : ""}>
  <summary>Altre opzioni</summary>
  <div class="ev-altre-body">
- <div class="field first sess-maxposti-wrap">
- <label class="lbl">Max posti sessione (opzionale)</label>
- <input type="number" class="sess-maxposti" min="0" max="500" value="${noMax ? 0 : (maxPostiNum || (panel ? 40 : 0))}">
- <div class="hint">Tetto complessivo di persone, oltre ai posti dei tavoli.</div>
- </div>
  <label class="sess-nomax-wrap" style="display:flex;align-items:flex-start;gap:10px;margin-top:12px;cursor:pointer;font-size:13px;color:var(--smoke)">
  <input type="checkbox" class="sess-nomax" style="margin-top:3px"${noMax ? " checked" : ""} onchange="onSessNoMaxChange(this)">
  <span><strong>Nessun numero massimo di posti</strong><br><span class="hint" style="margin:0">Nessun tetto: chiunque può inviare le informazioni.</span></span>
