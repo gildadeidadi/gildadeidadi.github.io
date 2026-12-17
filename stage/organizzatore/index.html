@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=0b048d8">
-<script src="../assets/js/config.js?v=0b048d8" defer></script>
-<script src="../assets/js/environment.js?v=0b048d8" defer></script>
-<script src="../assets/js/api-client.js?v=0b048d8" defer></script>
-<script src="../assets/js/bootstrap.js?v=0b048d8" defer></script>
-<script src="../assets/js/app.js?v=0b048d8" defer></script>
-<script src="../assets/js/session.js?v=0b048d8" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=5686829">
+<script src="../assets/js/config.js?v=5686829" defer></script>
+<script src="../assets/js/environment.js?v=5686829" defer></script>
+<script src="../assets/js/api-client.js?v=5686829" defer></script>
+<script src="../assets/js/bootstrap.js?v=5686829" defer></script>
+<script src="../assets/js/app.js?v=5686829" defer></script>
+<script src="../assets/js/session.js?v=5686829" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -728,7 +728,7 @@
  <!-- Form evento -->
  <div id="ev-form-panel" class="modal-overlay hidden" onclick="chiudiFormEventoBackdrop(event)">
  <div class="card modal-card" style="animation-delay:.05s">
- <div class="card-head"><div class="card-head-icon">✏️</div><h2 id="ev-form-title">Nuovo evento</h2></div>
+ <div class="card-head"><div class="card-head-icon">✏️</div><h2 id="ev-form-title">Nuovo evento</h2><span id="ev-fase-badge" class="pill hidden" style="margin-left:10px"></span></div>
  <div class="card-body">
   <div id="ev-stepper" class="ev-stepper">
  <button type="button" class="ev-step-chip" data-go="1" onclick="evVaiStep(1)"><span>1</span> Evento</button>
@@ -809,6 +809,7 @@
  <div class="ev-form-section ev-sessioni-section" data-step="2">
  <div class="divider">Sessioni</div>
  <p id="ev-sessioni-desc" style="font-size:14px;color:var(--smoke);font-style:italic;margin:0 0 10px">Ogni sessione è un appuntamento (data e orario) con tavoli GDR e/o area GDT. Il tipo di evento dipende dalle sessioni che aggiungi.</p>
+ <div class="ev-tipo-chip">Tipo evento: <strong id="ev-tipo-chip-txt">GDR</strong></div>
  <div id="sessioni-list" class="ev-accordion-list"></div>
  <div class="ev-add-accordion">
  <p class="hint">Aggiungi una nuova sessione in fondo alla lista.</p>
@@ -850,13 +851,13 @@
  <div id="ev-proposta-campi" class="hidden ev-disp-box">
  <div class="ev-disp-title">Disponibilità dei membri</div>
  <p class="hint" style="margin:0 0 10px">L'evento nasce come proposta: i membri rispondono sì, forse o no per ogni sessione. Dopo averlo confermato lo apri al pubblico dal pannello dell'evento.</p>
- <label class="lbl" for="ev-tipo-gioco">Tipo di evento</label>
- <select id="ev-tipo-gioco" onchange="aggiornaUiEventoProposto()" style="max-width:260px">
+ <label class="lbl hidden" for="ev-tipo-gioco">Tipo di evento</label>
+ <select id="ev-tipo-gioco" class="hidden" style="max-width:260px">
  <option value="gdr">GDR (giochi di ruolo)</option>
  <option value="gdt">GDT (gioco libero)</option>
  <option value="gdr_gdt">GDR e GDT</option>
  </select>
- <p id="ev-tipo-hint" class="hint" style="margin:6px 0 10px"></p>
+ <p id="ev-tipo-hint" class="hint hidden" style="margin:6px 0 10px"></p>
  <label class="lbl" for="ev-disponibilita-entro">Rispondere entro</label>
  <input type="date" id="ev-disponibilita-entro" style="max-width:220px">
  <p class="hint" style="margin:6px 0 0">Dopo questa data i membri non cambiano più la disponibilità.</p>

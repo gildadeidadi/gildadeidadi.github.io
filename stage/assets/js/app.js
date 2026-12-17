@@ -16257,6 +16257,7 @@ function onSessTavoliChange(el) {
  if (gdt && !(parseInt(inp.value || 0, 10) > 0) && !item.querySelector(".sess-nomax").checked) inp.value = "10";
  if (gdt && !gdr) item.querySelector(".sess-altre").open = true;
  syncSessUi(item);
+ _updateSessioneAccordionTitle(item);
  syncTavoliSectionFromSessioni();
 }
 
@@ -16287,7 +16288,24 @@ function syncSessUi(item) {
 }
 
 /** Mostra/nasconde la sezione tavoli se esiste almeno una sessione a prenotazione tavoli. */
+/** Il tipo dell'evento lo decidono le sessioni: GDR, GDT oppure GDR e GDT. */
+function _aggiornaTipoEventoDaSessioni() {
+ let gdr = false, gdt = false;
+ document.querySelectorAll("#sessioni-list .sess-item").forEach(el => {
+ const st = _statoSessioneForm(el);
+ gdr = gdr || st.gdr;
+ gdt = gdt || st.gdt;
+ });
+ const tipo = gdr && gdt ? "gdr_gdt" : (gdt ? "gdt" : "gdr");
+ const sel = document.getElementById("ev-tipo-gioco");
+ if (sel) sel.value = tipo;
+ const chip = document.getElementById("ev-tipo-chip-txt");
+ if (chip) chip.textContent = tipo === "gdr_gdt" ? "GDR e GDT" : tipo.toUpperCase();
+ aggiornaUiEventoProposto();
+}
+
 function syncTavoliSectionFromSessioni() {
+ _aggiornaTipoEventoDaSessioni();
  if (document.getElementById("ev-proposta")?.checked) {
  document.querySelector(".ev-tavoli-section")?.classList.add("hidden");
  return;
@@ -16696,6 +16714,12 @@ function _evAggiornaWizard() {
  c.classList.toggle("is-on", n === _evStep);
  c.classList.toggle("is-done", n < _evStep);
  });
+ const badge = document.getElementById("ev-fase-badge");
+ if (badge) {
+ const fase = _faseDaForm();
+ badge.className = "pill " + (fase === "proposta" ? "pill-proposta" : fase === "confermata" ? "pill-confermata" : "hidden");
+ badge.textContent = fase === "proposta" ? "Proposta: raccolta disponibilità" : (fase === "confermata" ? "Confermato" : "");
+ }
  const ultimo = _evStep >= max;
  document.getElementById("ev-next-btn").classList.toggle("hidden", ultimo);
  document.getElementById("ev-prev-btn").classList.toggle("hidden", _evStep <= 1);
@@ -16758,7 +16782,9 @@ function _updateSessioneAccordionTitle(sessItem) {
  const orario = String(sessItem.querySelector(".sess-orario")?.value || "").trim();
  const label = nome || id || "Nuova sessione";
  const dataLbl = data && typeof formatDataItaliana === "function" ? (formatDataItaliana(data) || data) : data;
- const coda = [dataLbl, orario].filter(Boolean).join(" · ");
+ const st = _statoSessioneForm(sessItem);
+ const tipoLbl = st.panel ? "Panel" : (st.gdr && st.gdt ? "GDR + GDT" : (st.gdt ? "Solo GDT" : (st.gdr ? "Solo GDR" : "")));
+ const coda = [dataLbl, orario, tipoLbl].filter(Boolean).join(" · ");
  _setEvAccordionTitle(sessItem, `🧭 ${label}${coda ? " · " + coda : ""}`);
 }
 
@@ -17215,6 +17241,7 @@ function salvaEventoForm() {
  if (errSess) { flash("org-fa", "⚠️ " + errSess, "err"); return; }
  const tavoliFiltrati = sessioniTavoli.length ? tavoli : [];
 
+ _aggiornaTipoEventoDaSessioni();
  _syncEvDataDaSessioni();
  const payload = {
  eventId: evId,
