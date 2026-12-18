@@ -16698,7 +16698,15 @@ if (document.getElementById("ev-tipo-sessioni")) document.getElementById("ev-tip
 }
 
 function chiudiFormEvento() {
- chiediConferma("Chiudere senza salvare? Le modifiche all'evento andranno perse.", _chiudiFormEventoOra);
+ const ov = document.getElementById("overlay");
+ const testi = [ov?.querySelector("h3"), document.getElementById("ov-no"), document.getElementById("ov-ok")];
+ if (!ov || testi.some(el => !el)) return;
+ // La finestra di conferma è condivisa: testi e stile del wizard valgono solo per questa apertura.
+ const prima = testi.map(el => el.textContent);
+ const ripristina = () => { ov.classList.remove("ov-ev-close"); testi.forEach((el, i) => { el.textContent = prima[i]; }); };
+ ov.classList.add("ov-ev-close");
+ ["Chiudere senza salvare?", "Continua a modificare", "Chiudi"].forEach((t, i) => { testi[i].textContent = t; });
+ chiediConferma("Le modifiche all'evento andranno perse.", () => { ripristina(); _chiudiFormEventoOra(); }, ripristina);
 }
 function _chiudiFormEventoOra() {
  hide("ev-form-panel");

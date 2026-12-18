@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=fa9d63b">
-<script src="../assets/js/config.js?v=fa9d63b" defer></script>
-<script src="../assets/js/environment.js?v=fa9d63b" defer></script>
-<script src="../assets/js/api-client.js?v=fa9d63b" defer></script>
-<script src="../assets/js/bootstrap.js?v=fa9d63b" defer></script>
-<script src="../assets/js/app.js?v=fa9d63b" defer></script>
-<script src="../assets/js/session.js?v=fa9d63b" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=8921c7e">
+<script src="../assets/js/config.js?v=8921c7e" defer></script>
+<script src="../assets/js/environment.js?v=8921c7e" defer></script>
+<script src="../assets/js/api-client.js?v=8921c7e" defer></script>
+<script src="../assets/js/bootstrap.js?v=8921c7e" defer></script>
+<script src="../assets/js/app.js?v=8921c7e" defer></script>
+<script src="../assets/js/session.js?v=8921c7e" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -739,7 +739,7 @@
  </div>
  <div class="ev-form-sections">
  <div class="ev-form-section ev-main" data-step="1">
- <div class="row2">
+ <div class="row2 ev-row-3">
  <div class="field first">
  <label class="lbl">Nome evento *</label>
  <input type="text" id="ev-nome" placeholder="Biblioteca in Gioco" oninput="aggiornIdEvento(this)">
@@ -750,6 +750,7 @@
  <div id="ev-id-dup" class="hint hidden">Esiste già un evento con questo nome: ho aggiunto un numero al codice.</div>
  </div>
  </div>
+ <div class="row2 ev-row-3">
  <div class="field">
  <label class="lbl">Luogo con indirizzo</label>
  <div class="tav-sistema-wrap">
@@ -767,6 +768,7 @@
  <input type="checkbox" id="ev-giornata-singola" checked style="width:auto;margin-top:2px;accent-color:var(--ember)" onchange="_applicaGiornataSingola()">
  <span>Evento di una sola giornata</span>
  </label>
+ </div>
  </div>
  <div class="field">
  <label class="lbl">Descrizione</label>

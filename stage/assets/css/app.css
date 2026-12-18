@@ -8610,20 +8610,67 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .ev-disp-unica input{width:auto;accent-color:var(--ember)}
 @media (max-width:640px){.ev-disp-date{grid-template-columns:1fr}}
 
-/* Wizard evento: tipografia e pulsanti come nei canvas Stitch */
-#ev-form-panel.ev-wizard .modal-card :is(label,input,select,textarea,summary,.btn,.hint,.lbl,.sess-tab,.ev-acc-title,.sess-opz-tag,.ev-tipo-chip,.rs-lbl,.pill,p){font-family:'DM Mono',monospace!important;text-transform:none;letter-spacing:0;font-style:normal}
-#ev-form-panel.ev-wizard #ev-next-btn{background:#933400;border-color:#933400}
-#ev-form-panel.ev-wizard .ev-form-footer{background:#fff3e6;margin:12px -24px 0!important;padding:12px 24px!important;border-top:1px solid var(--st-line,#DEC0B6)!important}
-#ev-form-panel.ev-wizard .ev-cancel-btn{margin-right:auto}
-#ev-form-panel.ev-wizard .ev-form-footer .btn{text-transform:none}
-#ev-form-panel #ev-stepper .rs-num{width:26px;height:26px;font-size:12px}
-#ev-form-panel #ev-stepper .rs-line{margin-top:13px}
+/* Wizard evento: misure e colori dall'export Stitch; font solo locali del portale (Lato) */
+#ev-form-panel.ev-wizard .modal-card{max-width:768px;width:100%;border-radius:16px}
+#ev-form-panel.ev-wizard .card-head{background:#FFF1E4;margin:0;padding:16px 24px;border-bottom:0}
+#ev-form-panel.ev-wizard .card-head h2{font-size:20px;line-height:28px;font-weight:700;letter-spacing:0;text-transform:none}
+#ev-form-panel.ev-wizard #ev-fase-badge{border:0;border-radius:999px;background:#FBDCD1;color:#933400;font-size:12px;font-weight:700;padding:4px 8px}
+#ev-form-panel.ev-wizard .ev-x{width:36px;height:36px}
+#ev-form-panel.ev-wizard .modal-card .card-body{padding:0 24px}
+#ev-form-panel.ev-wizard :is(.card-body label,.card-body input,.card-body select,.card-body textarea,summary,.btn,.hint,.lbl,.sess-tab,.ev-acc-title,.sess-opz-tag,.ev-tipo-chip,.rs-lbl,p){font-family:var(--font-b);text-transform:none;letter-spacing:0;font-style:normal}
+#ev-form-panel.ev-wizard .card-body .lbl{font-size:13px;line-height:18px;font-weight:700;color:#231A0D;margin-bottom:4px}
+#ev-form-panel.ev-wizard .card-body :is(input[type=text],input[type=date],input[type=number],input[type=url],input[type=time],select,textarea){font-size:14px;line-height:20px;padding:8px 16px;min-height:0;border:1px solid #DEC0B6;border-radius:12px;color:#231A0D;font-variant-numeric:tabular-nums}
+#ev-form-panel.ev-wizard .card-body .id-auto-field{background:#FFF1E4;border-style:solid;color:#57423A;font-size:13px}
+#ev-form-panel.ev-wizard .btn-add-sistema{width:40px;height:40px;border-radius:12px}
+#ev-form-panel.ev-wizard .hint{font-size:13px;line-height:19px;color:#57423A}
+#ev-form-panel.ev-wizard .field{margin:0 0 16px}
+#ev-form-panel.ev-wizard #ev-stepper{box-sizing:border-box;width:calc(100% + 48px);max-width:none;margin:0 -24px 24px;padding:4px max(24px,calc((100% - 400px)/2)) 16px;background:#FFF1E4;border-bottom:1px solid #DEC0B6}
+#ev-form-panel.ev-wizard #ev-stepper .rs-num{width:32px;height:32px;font-size:13px}
+#ev-form-panel.ev-wizard #ev-stepper .rs-lbl{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.25px;text-transform:uppercase}
+#ev-form-panel.ev-wizard #ev-stepper .rs-line{height:1px;margin-top:16px}
+#ev-form-panel.ev-wizard .ev-main .row2.ev-row-3{display:grid;grid-template-columns:2fr 1fr;gap:0 16px;align-items:start}
+#ev-form-panel.ev-wizard .ev-row-3>.field{margin-bottom:16px;min-width:0}
+#ev-form-panel.ev-wizard .ev-row-3 #ev-data{max-width:none!important;width:100%}
+#ev-form-panel.ev-wizard details.ev-altre-opzioni{background:#FFF1E4;border:1px solid #DEC0B6;border-radius:12px}
+#ev-form-panel.ev-wizard details.ev-altre-opzioni>summary{padding:8px 16px;font-size:13px;font-weight:700}
+#ev-form-panel.ev-wizard .sess-item{border:1px solid #DEC0B6;border-radius:16px;overflow:hidden;background:#fff}
+#ev-form-panel.ev-wizard .sess-item>.ev-acc-head{background:#FFF1E4;padding:8px 16px}
+#ev-form-panel.ev-wizard .sess-item .ev-acc-title{font-size:13px;line-height:18px;font-weight:700;color:#231A0D}
+#ev-form-panel.ev-wizard .sess-item>.ev-acc-body{padding:16px;background:#fff}
+#ev-form-panel.ev-wizard .sess-item .row2:first-of-type{grid-template-columns:2fr 1fr}
+#ev-form-panel.ev-wizard .sess-item .lbl{font-size:12px;line-height:16px}
+#ev-form-panel.ev-wizard .sess-item :is(input[type=text],input[type=date],input[type=number],select,textarea){font-size:13px;line-height:19px;padding:4px 8px}
+#ev-form-panel.ev-wizard .sess-tab{font-size:13px;font-weight:700;padding:4px 16px}
+#ev-form-panel.ev-wizard .sess-tabpanel .sess-opz-card{background:#FFF1E4;border-radius:12px;padding:8px}
+#ev-form-panel.ev-wizard .ev-disp-box{padding:16px;border:1px solid rgba(147,52,0,.35);border-radius:12px;background:rgba(251,220,209,.6)}
+#ev-form-panel.ev-wizard .ev-disp-title{font-size:16px;line-height:24px;font-weight:700;color:#933400}
+#ev-form-panel.ev-wizard .ev-form-footer{background:#FFF1E4;margin:0!important;padding:16px 24px!important;border-top:1px solid #DEC0B6!important;gap:8px}
+#ev-form-panel.ev-wizard .ev-form-footer .btn{font-size:13px;line-height:18px;font-weight:700;padding:8px 16px;min-height:0;border-radius:12px;box-shadow:none;background:#fff}
+#ev-form-panel.ev-wizard .ev-form-footer .ev-cancel-btn{margin-right:auto;color:#933400;border:1px solid #DEC0B6}
+#ev-form-panel.ev-wizard .ev-form-footer #ev-prev-btn{color:#231A0D;border:1px solid #DEC0B6}
+#ev-form-panel.ev-wizard .ev-form-footer #ev-next-btn{background:#933400;border:1px solid #933400;color:#fff;padding:8px 24px}
+#ev-form-panel.ev-wizard .ev-form-footer #ev-form-save-btn{background:#1E6C2E;border:1px solid #1E6C2E;color:#fff;padding:8px 24px}
 #ev-giornata-singola,#ev-scelta-unica,.sess-opz-check input{accent-color:#933400}
 .ev-altre-ico{margin-right:4px}
+/* Conferma di chiusura del wizard */
+.ov-ev-close .dialog{max-width:448px;width:100%;padding:24px;border-radius:16px;border:1px solid #DEC0B6;text-align:left}
+.ov-ev-close h3{font-size:18px;line-height:26px;color:#231A0D;text-transform:none;letter-spacing:0}
+.ov-ev-close p{font-size:14px;line-height:21px;color:#57423A}
+.ov-ev-close .dlg-btns{flex-direction:row;justify-content:flex-end;gap:8px;padding-top:16px;border-top:1px solid #DEC0B6}
+.ov-ev-close .dlg-btns .btn{flex:0 0 auto;width:auto;font-size:13px;padding:8px 16px;border-radius:12px;box-shadow:none;text-transform:none;letter-spacing:0}
+.ov-ev-close #ov-no{background:#fff;color:#231A0D;border:1px solid #DEC0B6}
+.ov-ev-close #ov-ok{background:#933400;color:#fff;border:1px solid #933400;padding:8px 24px}
 @media (max-width:640px){
- #ev-form-panel.ev-wizard .ev-form-footer .ev-cancel-btn{display:inline-flex;flex:0 0 auto!important;width:auto!important;margin-right:0;font-size:12px}
+ #ev-form-panel.ev-wizard .card-head{padding:8px 16px}
+ #ev-form-panel.ev-wizard .card-head h2{font-size:18px}
+ #ev-form-panel.ev-wizard .modal-card .card-body{padding:0 16px}
+ #ev-form-panel.ev-wizard #ev-stepper{width:calc(100% + 32px);margin:0 -16px 16px;padding:4px 16px 8px}
+ #ev-form-panel.ev-wizard #ev-stepper .rs-num{width:28px;height:28px;font-size:12px}
+ #ev-form-panel.ev-wizard #ev-stepper .rs-line{margin-top:14px}
+ #ev-form-panel.ev-wizard .ev-main .row2.ev-row-3,#ev-form-panel.ev-wizard .sess-item .row2:first-of-type{grid-template-columns:1fr}
+ #ev-form-panel.ev-wizard .ev-form-footer{margin:0!important;padding:8px 16px!important}
  #ev-form-panel.ev-wizard .ev-form-footer .btn{width:auto!important}
- #ev-form-panel.ev-wizard .ev-form-footer{margin:12px 0 0!important;padding:10px 12px!important}
+ #ev-form-panel.ev-wizard .ev-form-footer .ev-cancel-btn{display:inline-flex;flex:0 0 auto!important;margin-right:0}
 }
-#ev-form-panel.ev-wizard .modal-card .card-body{padding-bottom:0}
-@media (max-width:640px){#ev-form-panel.ev-wizard .ev-form-footer{margin:12px 0 0!important}}
+#ev-form-panel.ev-wizard .ev-form-section{border-top:0;padding-top:0}
+#ev-form-panel.ev-wizard .ev-form-sections{padding-top:0}
