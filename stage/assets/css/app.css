@@ -8570,8 +8570,6 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .sess-tab.is-on{background:#fff;border-color:var(--st-line,#DEC0B6);color:#933400;font-weight:700}
 .sess-tab:disabled{opacity:.5;cursor:not-allowed}
 .sess-tabpanel{border:1px solid var(--st-line,#DEC0B6);border-top:0;border-radius:0 0 10px 10px;padding:4px 14px 14px;background:#fff}
-.sess-tabpanel .sess-opz-card{border:0;border-bottom:1px solid var(--st-line,#DEC0B6);border-radius:0;padding:12px 0}
-.sess-tabpanel .sess-opz-card:last-child{border-bottom:0;padding-bottom:0}
 
 /* Wizard evento: layout (design Stitch) */
 #ev-form-panel .card-head{display:flex;align-items:center}
@@ -8582,7 +8580,6 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .sess-item .ev-acc-head{min-width:0}
 .sess-tabpanel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sess-tabpanel .sess-opz-card{border:1px solid var(--st-line,#DEC0B6);border-radius:10px;padding:10px 12px;margin:0;background:#fff7ee}
-.sess-tabpanel .sess-opz-card:last-child{padding-bottom:10px}
 .sess-tabpanel .sess-opz-card.hidden{display:none}
 @media (max-width:700px){
  .sess-tabpanel{grid-template-columns:1fr}
@@ -8674,3 +8671,9 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 }
 #ev-form-panel.ev-wizard .ev-form-section{border-top:0;padding-top:0}
 #ev-form-panel.ev-wizard .ev-form-sections{padding-top:0}
+/* Tipologia: tab attaccati al pannello, contenuti rientrati sotto la spunta */
+#ev-form-panel.ev-wizard .sess-item .field:has(>.sess-tabs){margin-bottom:0}
+#ev-form-panel.ev-wizard .sess-tabpanel{padding:16px;border-radius:0 12px 12px 12px}
+#ev-form-panel.ev-wizard .sess-tabpanel .sess-opz-card .field{margin:8px 0 0;padding-left:24px}
+#ev-form-panel.ev-wizard .sess-opz-card .hint{margin:4px 0 0}
+#ev-form-panel.ev-wizard .sess-tabpanel .sess-opz-card .field .field{padding-left:0}
