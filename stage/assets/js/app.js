@@ -16254,7 +16254,7 @@ function onSessTavoliChange(el) {
  const sel = item.querySelector(".sess-tiposessione");
  if (sel.value !== "PANEL") sel.value = (gdt && !gdr) ? "GDT" : "PRENOTAZIONI_TAVOLI";
  const inp = item.querySelector(".sess-postigdt");
- if (gdt && !(parseInt(inp.value || 0, 10) > 0) && !item.querySelector(".sess-nomax").checked) inp.value = "10";
+ if (gdt && inp.value.trim() === "") inp.value = "10";
  if (gdt && !gdr) item.querySelector(".sess-altre").open = true;
  syncSessUi(item);
  _updateSessioneAccordionTitle(item);
@@ -16272,18 +16272,16 @@ function syncSessUi(item) {
  const gdr = !panel && item.querySelector(".sess-gdr-on").checked;
  const gdt = !panel && item.querySelector(".sess-gdt-on").checked;
  const solo = gdt && !gdr;
- const noMax = (solo || panel) && item.querySelector(".sess-nomax").checked;
+ const noMax = panel && item.querySelector(".sess-nomax").checked;
  const vis = (sel, on) => item.querySelector(sel)?.classList.toggle("hidden", !on);
  vis(".sess-tavoli-opz", !panel);
  vis(".sess-panel-nota", panel);
  vis(".sess-gdr-box", gdr);
  vis(".sess-gdt-box", gdt);
- vis(".sess-nomax-wrap", solo || panel);
+ vis(".sess-nomax-wrap", panel);
  vis(".sess-fascia-min-wrap", solo || panel);
  vis(".sess-giochi-wrap", solo || panel);
  vis(".sess-altre", solo || panel);
- const area = item.querySelector(".sess-postigdt");
- if (area) area.disabled = solo && noMax;
 }
 
 /** Mostra/nasconde la sezione tavoli se esiste almeno una sessione a prenotazione tavoli. */
@@ -17000,7 +16998,8 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <label class="sess-opz-check"><input type="checkbox" class="sess-gdt-on"${gdtOn ? " checked" : ""} onchange="onSessTavoliChange(this)"> <strong>Tavoli GDT</strong> <span class="sess-opz-tag">Giochi da Tavolo</span></label>
  <div class="sess-gdt-box field first">
  <label class="lbl">Numero max posti area GDT</label>
- <input type="number" class="sess-postigdt" min="0" max="500" value="${areaVal || 10}" style="max-width:160px">
+ <input type="number" class="sess-postigdt" min="0" max="500" value="${id && gdtOn ? (areaVal >= 9999 ? 0 : areaVal) : 10}" style="max-width:160px">
+ <div class="hint">0 = nessun limite.</div>
  <input type="hidden" class="sess-maxposti" value="${panel && !noMax ? (maxPostiNum || 40) : 0}">
  </div>
  </div>
@@ -17199,7 +17198,7 @@ function _statoSessioneForm(s) {
  panel, gdr, gdt,
  tipoSessione: panel ? "PANEL" : (solo ? "GDT" : "PRENOTAZIONI_TAVOLI"),
  senza: panel || solo,
- noMax: (panel || solo) && !!s.querySelector(".sess-nomax")?.checked
+ noMax: panel ? !!s.querySelector(".sess-nomax")?.checked : solo && (parseInt(s.querySelector(".sess-postigdt")?.value || 0, 10) || 0) === 0
  };
 }
 
@@ -17209,7 +17208,7 @@ function _erroreSessioniForm() {
  const nome = el.querySelector(".sess-nome")?.value.trim() || "senza nome";
  const st = _statoSessioneForm(el);
  if (!st.panel && !st.gdr && !st.gdt) return "Sessione «" + nome + "»: scegli Tavoli GDR e/o Tavoli GDT.";
- if (st.gdt && !st.noMax && !(parseInt(el.querySelector(".sess-postigdt")?.value || 0, 10) > 0)) return "Sessione «" + nome + "»: indica il numero max posti area GDT.";
+ if (st.gdt && !/^\d+$/.test(String(el.querySelector(".sess-postigdt")?.value || "").trim())) return "Sessione «" + nome + "»: indica il numero max posti area GDT (0 = nessun limite).";
  if (st.panel && !st.noMax && !(parseInt(el.querySelector(".sess-maxposti")?.value || 0, 10) > 0)) return "Sessione «" + nome + "»: indica la capienza, oppure «Nessun numero massimo».";
  }
  return "";
@@ -17252,7 +17251,7 @@ function salvaEventoForm() {
  data: dataSess,
  attivo: true,
  maxPosti: st.tipoSessione === "GDT" ? (st.noMax ? 0 : area) : (st.noMax ? 0 : maxRaw),
- postiGdt: st.gdr && st.gdt ? area : 0,
+ postiGdt: st.gdr && st.gdt ? (area || 9999) : 0,
  maxTavoliGdr: st.gdr ? (parseInt(s.querySelector(".sess-maxtavoli")?.value || 0, 10) || 0) : 0,
  tipoSessione: st.tipoSessione,
  fasciaEtaMinima: st.senza
