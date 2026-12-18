@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=f447518">
-<script src="../assets/js/config.js?v=f447518" defer></script>
-<script src="../assets/js/environment.js?v=f447518" defer></script>
-<script src="../assets/js/api-client.js?v=f447518" defer></script>
-<script src="../assets/js/bootstrap.js?v=f447518" defer></script>
-<script src="../assets/js/app.js?v=f447518" defer></script>
-<script src="../assets/js/session.js?v=f447518" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=fa9d63b">
+<script src="../assets/js/config.js?v=fa9d63b" defer></script>
+<script src="../assets/js/environment.js?v=fa9d63b" defer></script>
+<script src="../assets/js/api-client.js?v=fa9d63b" defer></script>
+<script src="../assets/js/bootstrap.js?v=fa9d63b" defer></script>
+<script src="../assets/js/app.js?v=fa9d63b" defer></script>
+<script src="../assets/js/session.js?v=fa9d63b" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -745,13 +745,13 @@
  <input type="text" id="ev-nome" placeholder="Biblioteca in Gioco" oninput="aggiornIdEvento(this)">
  </div>
  <div class="field first">
- <label class="lbl">ID Evento <span class="id-auto-badge">auto</span></label>
+ <label class="lbl">ID automatico</label>
  <input type="text" id="ev-id" placeholder="biblioteca_in_gioco" class="id-auto-field" readonly>
  <div id="ev-id-dup" class="hint hidden">Esiste già un evento con questo nome: ho aggiunto un numero al codice.</div>
  </div>
  </div>
  <div class="field">
- <label class="lbl">Luogo</label>
+ <label class="lbl">Luogo con indirizzo</label>
  <div class="tav-sistema-wrap">
  <select id="ev-luogo" style="width:100%" onchange="onEvLuogoChange()">
  <option value="">Seleziona luogo</option>
@@ -765,7 +765,7 @@
  <input type="date" id="ev-data" min="2020-01-01" max="2030-12-31" style="max-width:220px" oninput="_applicaGiornataSingola()" onchange="_applicaGiornataSingola()">
  <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin-top:8px;font-size:13px;color:var(--smoke)">
  <input type="checkbox" id="ev-giornata-singola" checked style="width:auto;margin-top:2px;accent-color:var(--ember)" onchange="_applicaGiornataSingola()">
- <span><strong>Evento di una sola giornata</strong><br><span class="hint" style="margin:0">La data vale per tutte le sessioni e non si modifica nelle sessioni. Toglila per eventi su più giorni.</span></span>
+ <span>Evento di una sola giornata</span>
  </label>
  </div>
  <div class="field">
@@ -779,7 +779,7 @@
  </label>
  </div>
   <details class="ev-altre-opzioni">
- <summary>Altre opzioni <span class="ev-altre-hint">co-organizzatori, link esterno, locandina</span></summary>
+ <summary><span class="ev-altre-ico" aria-hidden="true">⚙</span> Altre opzioni <span class="ev-altre-hint">co-organizzatori, link esterno, locandina</span></summary>
  <div class="ev-altre-body">
  <div class="field hidden">
  <label class="lbl">Tipo di sessioni</label>

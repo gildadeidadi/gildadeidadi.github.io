@@ -8594,7 +8594,7 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
  #ev-stepper{box-sizing:border-box;width:calc(100% + 24px);max-width:none;margin-left:-12px;margin-right:-12px;padding:10px 12px 8px;justify-content:space-between}
  #ev-form-panel .card-head h2{font-size:18px;white-space:nowrap}
  #ev-stepper .reg-step{flex:0 0 auto;min-width:74px}
- #ev-stepper .rs-line{margin-top:16px}
+ 
  #ev-stepper .rs-lbl{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:9px;letter-spacing:0}
  #ev-stepper .rs-line{min-width:14px}
 }
@@ -8609,3 +8609,21 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .ev-disp-unica{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;font-size:13px;color:var(--smoke)}
 .ev-disp-unica input{width:auto;accent-color:var(--ember)}
 @media (max-width:640px){.ev-disp-date{grid-template-columns:1fr}}
+
+/* Wizard evento: tipografia e pulsanti come nei canvas Stitch */
+#ev-form-panel.ev-wizard .modal-card :is(label,input,select,textarea,summary,.btn,.hint,.lbl,.sess-tab,.ev-acc-title,.sess-opz-tag,.ev-tipo-chip,.rs-lbl,.pill,p){font-family:'DM Mono',monospace!important;text-transform:none;letter-spacing:0;font-style:normal}
+#ev-form-panel.ev-wizard #ev-next-btn{background:#933400;border-color:#933400}
+#ev-form-panel.ev-wizard .ev-form-footer{background:#fff3e6;margin:12px -24px 0!important;padding:12px 24px!important;border-top:1px solid var(--st-line,#DEC0B6)!important}
+#ev-form-panel.ev-wizard .ev-cancel-btn{margin-right:auto}
+#ev-form-panel.ev-wizard .ev-form-footer .btn{text-transform:none}
+#ev-form-panel #ev-stepper .rs-num{width:26px;height:26px;font-size:12px}
+#ev-form-panel #ev-stepper .rs-line{margin-top:13px}
+#ev-giornata-singola,#ev-scelta-unica,.sess-opz-check input{accent-color:#933400}
+.ev-altre-ico{margin-right:4px}
+@media (max-width:640px){
+ #ev-form-panel.ev-wizard .ev-form-footer .ev-cancel-btn{display:inline-flex;flex:0 0 auto!important;width:auto!important;margin-right:0;font-size:12px}
+ #ev-form-panel.ev-wizard .ev-form-footer .btn{width:auto!important}
+ #ev-form-panel.ev-wizard .ev-form-footer{margin:12px 0 0!important;padding:10px 12px!important}
+}
+#ev-form-panel.ev-wizard .modal-card .card-body{padding-bottom:0}
+@media (max-width:640px){#ev-form-panel.ev-wizard .ev-form-footer{margin:12px 0 0!important}}

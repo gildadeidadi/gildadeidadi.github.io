@@ -16387,6 +16387,15 @@ function populateEvLuogoSelect(selectedNome, selectedIndirizzo) {
  sel.innerHTML = html;
  const inpAddr = document.getElementById("ev-luogo-indirizzo");
  if (inpAddr) inpAddr.value = currAddr || String(sel.selectedOptions?.[0]?.getAttribute("data-indirizzo") || "");
+ _syncEvIndirizzoVisibile();
+}
+/** L'indirizzo si mostra solo se non è già quello del luogo scelto (scritto nella voce del menu). */
+function _syncEvIndirizzoVisibile() {
+ const sel = document.getElementById("ev-luogo");
+ const inp = document.getElementById("ev-luogo-indirizzo");
+ if (!sel || !inp) return;
+ const a = String(sel.selectedOptions?.[0]?.getAttribute("data-indirizzo") || "").trim();
+ inp.classList.toggle("hidden", !sel.value || (!!a && inp.value.trim() === a));
 }
 function onEvLuogoChange() {
  const sel = document.getElementById("ev-luogo");
@@ -16394,6 +16403,7 @@ function onEvLuogoChange() {
  if (!sel || !inpAddr) return;
  const addr = String(sel.selectedOptions?.[0]?.getAttribute("data-indirizzo") || "").trim();
  inpAddr.value = addr;
+ _syncEvIndirizzoVisibile();
 }
 function populateEvSedeCoorgList(selectedIds) {
  const box = document.getElementById("ev-sede-coorg-list");
@@ -16637,6 +16647,7 @@ if (document.getElementById("ev-tipo-sessioni")) document.getElementById("ev-tip
  document.getElementById("ev-luogo").value = luogoNome;
  const evLuogoInd = document.getElementById("ev-luogo-indirizzo");
  if (evLuogoInd) evLuogoInd.value = luogoInd;
+ _syncEvIndirizzoVisibile();
  const coorgIds = Array.isArray(ev.sedeCoorgIds) ? ev.sedeCoorgIds : [];
  document.getElementById("ev-desc").value = ev.descrizione||"";
  const evLink = document.getElementById("ev-link-esterno");
@@ -16941,7 +16952,7 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  oninput="aggiornaIdSessione(this);_updateSessioneAccordionTitle(this.closest('.sess-item'))">
  </div>
  <div class="field first">
- <label class="lbl">ID sessione <span class="id-auto-badge">auto</span></label>
+ <label class="lbl">ID automatico</label>
  <input type="text" class="sess-id id-auto-field" placeholder="turno_unico" value="${id||""}" readonly data-manuale="${id ? "1" : "0"}">
  </div>
  </div>
