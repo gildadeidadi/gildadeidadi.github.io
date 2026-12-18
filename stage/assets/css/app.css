@@ -8201,6 +8201,9 @@ body.reg-sending #app.wrap{ min-height:calc(100dvh / .81); }
 #reg-panel:has(#reg-s4:not(.hidden)) .reg-evb > .reg-evb-tav,
 #reg-panel:has(#reg-s5:not(.hidden)) .reg-evb > .reg-evb-conf{display:inline-flex}
 
+/* Al passo 3, se sotto ci sono i pulsanti delle sessioni, le date nella barra sarebbero doppie */
+#reg-panel:has(#reg-s2:not(.hidden) :is(#reg-sess-wrap, #reg-gdt-sess-wrap):not(.hidden)) .reg-evb-sess{display:none}
+
 /* Step 4 partecipanti (stile Stitch): card per tavolo, chip esperienza piene con spunta, box "prenoto per altri" */
 #reg-panel #reg-owner-wrap{background:#FFF1E4;border:1px solid var(--st-line);border-radius:16px;padding:16px 20px}
 #reg-panel #reg-s4 .part-tavolo{background:#fff;border:1px solid var(--st-line);border-radius:16px;padding:18px 20px;margin-bottom:12px}
