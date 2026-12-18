@@ -8683,3 +8683,9 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 .ev-form-mode-giochi .sess-item:not(.sess-target){display:none}
 .ev-form-mode-giochi .sess-target .ev-acc-body>:not(.sess-giochi-wrap){display:none}
 .ev-form-mode-giochi :is(#ev-stepper,#ev-next-btn,#ev-prev-btn){display:none}
+/* Pannello evento su mobile: pulsanti due per riga, l'eventuale dispari a tutta larghezza */
+@media(max-width:600px){
+ #mappa-action-actions,.mappa-evento-azioni{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+ #mappa-action-actions>.btn,.mappa-evento-azioni>.btn{width:100%;margin:0;min-width:0}
+ #mappa-action-actions>.btn:last-child:nth-child(odd),.mappa-evento-azioni>.btn:last-child:nth-child(odd){grid-column:1/-1}
+}
