@@ -13487,26 +13487,6 @@ function _applyMappaModeForSessione(sess) {
  }
 }
 
-function apriModificaSessioniDaMappa(evId, sessId) {
- const sid = String(sessId || "").trim();
- _evFormOriginMappa = { evId: String(evId || "").trim(), sessId: sid };
- apriMappaVistaAvanzata();
- modificaEvento(evId, "sessioni", true);
- if (!sid) return;
- const items = Array.from(document.querySelectorAll("#sessioni-list .sess-item"));
- items.forEach(item => {
- const curId = String(item.querySelector(".sess-id")?.value || "").trim();
- const headBtn = item.querySelector(".ev-acc-head");
- if (!headBtn) return;
- toggleEvAccordion(headBtn, _normSessJS(curId) === _normSessJS(sid));
- });
- const active = items.find(item => {
- const curId = String(item.querySelector(".sess-id")?.value || "").trim();
- return _normSessJS(curId) === _normSessJS(sid);
- });
- if (active) active.scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
 function _renderMappaDetailHead() {
  const titleEl = document.getElementById("mappa-ev-title");
  const metaEl = document.getElementById("mappa-ev-meta");
@@ -13575,7 +13555,7 @@ function _renderMappaActionPanel() {
  if (!actionsEl) return;
  const ev = mappaEvSelezionato ? _mappaEventoCorrente() : null;
  if (!ev) {
- actionsEl.innerHTML = mappaEvSelezionato ? `<button type="button" class="btn btn-o btn-sm" onclick="caricaOrg()">↺ Aggiorna dati</button>` : "";
+ actionsEl.innerHTML = "";
  if (infoEl) infoEl.innerHTML = "";
  return;
  }
@@ -13603,7 +13583,7 @@ function _renderMappaActionPanel() {
  <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Data</span>${ev.data ? escapeHtml(formatDataItaliana(ev.data)) : "—"}</div>
  <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Luogo</span>${escapeHtml(ev.luogo || "—")}</div>
  <div class="mappa-evento-riga"><span class="mappa-evento-etichetta">Sessioni</span><span>${sessioniOrd.length ? sessioniOrd.map(s => escapeHtml((s.nome || s.sessioneId) + (s.orario ? " · " + s.orario : ""))).join(" &nbsp;•&nbsp; ") : "Nessuna sessione"}</span></div>
- <div class="mappa-evento-azioni">${btnDisp}${btnModifica}<button type="button" class="btn btn-o btn-sm" onclick="apriModificaSessioniDaMappa('${ev.eventId}','${sessIdEsc}')">Sessioni</button>${btnCopiaLink}${btnAvviso}${btnStatoEv}${btnCsv}</div>
+ <div class="mappa-evento-azioni">${btnDisp}${btnModifica}${btnCopiaLink}${btnAvviso}${btnStatoEv}${btnCsv}</div>
  </div>`;
  }
 
@@ -13623,7 +13603,7 @@ function _renderMappaActionPanel() {
  ? ""
  : `<button type="button" class="btn btn-s btn-sm" onclick="apriAggiungiTavoloDaMappa('${ev.eventId}','${sessIdEsc}')">+ Tavolo</button>`;
  const btnAggiungiIscritto = senzaTav
- ? `<button type="button" class="btn btn-s btn-sm" onclick="apriOrgAggiungiIscritto('${String(ev.eventId || "").replace(/'/g,"\\'")}','${sessIdEsc}','SESSIONE_LIBERA')">+ Iscrizione</button>`
+ ? `<button type="button" class="btn btn-s btn-sm" onclick="apriOrgAggiungiIscritto('${String(ev.eventId || "").replace(/'/g,"\\'")}','${sessIdEsc}','SESSIONE_LIBERA')">+ Iscritto</button>`
  : "";
  actionsEl.innerHTML = `${btnAggiungiTavolo}${btnAggiungiIscritto}${btnGiochi}`;
 }
@@ -14462,7 +14442,7 @@ function renderMappaIscrizioniSessione(evId, sessId, sessNome, sessMeta) {
  <div class="mtav-partecipanti">${personeHtml}</div>
  <div style="margin-top:12px;font-size:12px;color:var(--ash)">${prenSess.length} iscrizion${prenSess.length === 1 ? "e" : "i"}</div>
  <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">${_orgFeedbackBtnHtml(evId, sessId, "GDT")}
- <button type="button" class="btn btn-o btn-sm" onclick="event.stopPropagation();apriOrgAggiungiIscritto('${String(evId || "").replace(/'/g,"\\'")}','${String(sessId || "").replace(/'/g,"\\'")}','SESSIONE_LIBERA')">➕ Aggiungi iscrizione</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="event.stopPropagation();apriOrgAggiungiIscritto('${String(evId || "").replace(/'/g,"\\'")}','${String(sessId || "").replace(/'/g,"\\'")}','SESSIONE_LIBERA')">+ Iscritto</button>
  </div>
  </div>
  </div>`;
@@ -16589,18 +16569,14 @@ function _setEvFormMode(mode) {
  const panel = document.getElementById("ev-form-panel");
  const saveBtn = document.getElementById("ev-form-save-btn");
  const m = String(mode || "full").toLowerCase();
- const onlySessioni = m === "sessioni";
  const onlyTavoli = m === "tavoli";
  const onlyGiochi = m === "giochi";
  if (panel) {
- panel.classList.toggle("ev-form-mode-sessioni", onlySessioni);
  panel.classList.toggle("ev-form-mode-tavoli", onlyTavoli);
  panel.classList.toggle("ev-form-mode-giochi", onlyGiochi);
  }
  if (saveBtn) {
- saveBtn.textContent = onlySessioni
- ? "💾 Salva sessioni"
- : (onlyTavoli ? "💾 Salva tavoli" : (onlyGiochi ? "💾 Salva giochi" : "💾 Salva evento"));
+ saveBtn.textContent = onlyTavoli ? "💾 Salva tavoli" : (onlyGiochi ? "💾 Salva giochi" : "💾 Salva evento");
  }
 }
 
@@ -16739,7 +16715,7 @@ function _evStepMax() {
 }
 function _evWizardAttiva(nuovo) {
  const panel = document.getElementById("ev-form-panel");
- const full = !["sessioni", "tavoli", "giochi"].some(m => panel.classList.contains("ev-form-mode-" + m));
+ const full = !["tavoli", "giochi"].some(m => panel.classList.contains("ev-form-mode-" + m));
  panel.classList.toggle("ev-wizard", full);
  _evWizardNuovo = !!nuovo;
  _evStep = 1;
@@ -16881,7 +16857,7 @@ function sortSessioniPerDataOra(sessioni) {
 /** «Evento di una sola giornata» attivo (non nei pannelli parziali sessioni/tavoli, dove manca la data evento). */
 function _giornataSingolaAttiva() {
  const panel = document.getElementById("ev-form-panel");
- if (["sessioni", "tavoli", "giochi"].some(m => panel.classList.contains("ev-form-mode-" + m))) return false;
+ if (["tavoli", "giochi"].some(m => panel.classList.contains("ev-form-mode-" + m))) return false;
  return !!document.getElementById("ev-giornata-singola")?.checked;
 }
 

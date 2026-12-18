@@ -1391,10 +1391,6 @@ textarea{resize:vertical;min-height:80px;line-height:1.5}
  padding:12px;
  background:var(--parch3);
 }
-.ev-form-mode-sessioni .ev-form-section.ev-main,
-.ev-form-mode-sessioni .ev-form-section.ev-tavoli-section{
- display:none;
-}
 .ev-form-mode-tavoli .ev-form-section.ev-main,
 .ev-form-mode-tavoli .ev-form-section.ev-sessioni-section{
  display:none;
