@@ -5166,6 +5166,21 @@ function renderFasceIn(el, attuale, minRef) {
  });
 }
 
+/** Non più fasce che posti: toglie le altre, mai quella appena toccata. */
+function regLimitaFasce(el, max, tenuta) {
+ if (!el) return "";
+ const scelte = Array.from(el.querySelectorAll("input:checked"));
+ let extra = scelte.length - Math.max(1, max || 1);
+ for (const c of scelte) {
+  if (extra <= 0) break;
+  if (c === tenuta) continue;
+  c.checked = false;
+  c.closest(".fchip")?.classList.remove("on");
+  extra--;
+ }
+ return getFasce(el);
+}
+
 function getFasce(el) {
  return Array.from(el.querySelectorAll("input:checked")).map(c => c.value).join(", ");
 }
@@ -5386,6 +5401,8 @@ function regGdtCambiaQty(delta) {
  // Sempre fino a 50: se il gruppo supera i posti liberi → lista d'attesa (backend + UI).
  const max = 50;
  regGdtNumPersone = Math.max(1, Math.min(max, (regGdtNumPersone || 1) + delta));
+ const chips = document.getElementById("reg-gdt-fasce-chips");
+ if (chips && chips.querySelector("input:checked")) regGdtFasciaEta = regLimitaFasce(chips, regGdtNumPersone);
  const el = document.getElementById("reg-gdt-num-val");
  if (el) el.textContent = String(regGdtNumPersone);
  regGdtAggiornaCapienzaUI();
@@ -5561,7 +5578,7 @@ function regGdtRenderFasce() {
  const cb = lbl.querySelector("input");
  cb.checked = !cb.checked;
  lbl.classList.toggle("on", cb.checked);
- regGdtFasciaEta = getFasce(chips);
+ regGdtFasciaEta = regLimitaFasce(chips, regGdtNumPersone, cb);
  _aggiornaRiepilogoGlobale();
  document.getElementById("reg-gdt-fasce-req")?.classList.toggle("visible", !String(regGdtFasciaEta || "").trim());
  });
@@ -7307,7 +7324,7 @@ function renderFasceInlineIn(container, tavId, sKey, minLabel) {
  lbl.classList.toggle("on", cb.checked);
  // Aggiorna lo stato nel dizionario
  if (regTavoliSelezionati[tavId]) {
- regTavoliSelezionati[tavId].fasciaEta = getFasce(container);
+ regTavoliSelezionati[tavId].fasciaEta = regLimitaFasce(container, regTavoliSelezionati[tavId].num, cb);
  }
  const fasceSel = getFasce(container);
  logRegForm("fascia_tavolo", labelsFasciaCsv(fasceSel) || fasceSel, {
@@ -7332,6 +7349,8 @@ function regCambiaQty(id, liberi, delta) {
  const cur = regTavoliSelezionati[id].num;
  const nuova = Math.max(1, Math.min(liberi, cur + delta));
  regTavoliSelezionati[id].num = nuova;
+ const chips = document.getElementById(`fasce-chips-${sKey}-${id}`);
+ if (chips && chips.querySelector("input:checked")) regTavoliSelezionati[id].fasciaEta = regLimitaFasce(chips, nuova);
  const qv = document.getElementById(`qval-${sKey}-${id}`);
  if (qv) qv.textContent = nuova;
  logRegForm("tavolo_posti", `${nuova} posti`, { eventId: evId, sessioneId: sessId, tavolo: id });
@@ -8383,8 +8402,8 @@ function apriAttesaPopup(tavId) {
  const chipsContainer = document.getElementById("reg-attesa-fasce-chips");
  if (!window._regAttesaFasceWired && chipsContainer) {
  window._regAttesaFasceWired = true;
- chipsContainer.addEventListener("click", function() {
- regAttesaFasciaEta = getFasce(chipsContainer);
+ chipsContainer.addEventListener("click", function(e) {
+ regAttesaFasciaEta = regLimitaFasce(chipsContainer, regAttesaNumPersone, e.target.closest(".fchip")?.querySelector("input"));
  logRegForm("attesa_fascia", labelsFasciaCsv(regAttesaFasciaEta) || regAttesaFasciaEta);
  document.getElementById("reg-attesa-fasce-req")?.classList.toggle("visible", !regAttesaFasciaEta.trim());
  aggiornaRegSummary();
@@ -8427,6 +8446,8 @@ function regAttesaCambiaQty(delta) {
  if (!regAttesaSelezionata) return;
  const nuova = Math.max(1, Math.min(10, regAttesaNumPersone + delta));
  regAttesaNumPersone = nuova;
+ const chips = document.getElementById("reg-attesa-fasce-chips");
+ if (chips && chips.querySelector("input:checked")) regAttesaFasciaEta = regLimitaFasce(chips, nuova);
  const vEl = document.getElementById("reg-attesa-num-val");
  if (vEl) vEl.textContent = nuova;
  logRegForm("attesa_posti", `${nuova} persone`);
