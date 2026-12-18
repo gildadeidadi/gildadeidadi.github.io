@@ -5670,8 +5670,8 @@ function inviaRegGdt() {
  if (!evId) { popupErrorePrenotazione("⚠️ Nessun evento selezionato."); return; }
  if (!sessId) { popupErrorePrenotazione("⚠️ Seleziona una sessione."); return; }
  if (!nome) { popupErrorePrenotazione("⚠️ Inserisci nome e cognome."); return; }
- if (!email || email.indexOf("@") < 0) { popupErrorePrenotazione("⚠️ L'indirizzo email deve contenere @."); return; }
- if (!String(document.getElementById("r-cell")?.value || "").trim()) { popupErrorePrenotazione("⚠️ Inserisci il cellulare."); return; }
+ const erroreContatto = regErroreContatto("r-email") || regErroreContatto("r-cell");
+ if (erroreContatto) { popupErrorePrenotazione("⚠️ " + erroreContatto); return; }
  const chips = document.getElementById("reg-gdt-fasce-chips");
  regGdtFasciaEta = chips ? getFasce(chips) : (regGdtFasciaEta || "");
  if (!String(regGdtFasciaEta || "").trim()) {
@@ -7525,10 +7525,26 @@ function _espOwnerPrimo() {
  return g ? _espOwnerPer(g.key) : "";
 }
 
+function regEmailValida(v) {
+ return v.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+}
+
+function regCellValido(v) {
+ return v.length <= 20 && /^[+\d ]+$/.test(v) && v.replace(/\D/g, "").length >= 8;
+}
+
+/** Campo già compilato dal profilo (sola lettura): non si ricontrolla, l'utente non potrebbe correggerlo. */
+function regErroreContatto(id) {
+ const el = document.getElementById(id);
+ const v = String(el?.value || "").trim();
+ if (id === "r-cell") return !v ? "Campo obbligatorio." : (el.readOnly || regCellValido(v) ? "" : "Scrivi un numero con almeno 8 cifre (solo cifre, spazi e +).");
+ return v.indexOf("@") >= 0 && (el.readOnly || regEmailValida(v)) ? "" : "Inserisci un'email valida (es. nome@dominio.it).";
+}
+
 /** Step dati: evidenzia i campi mancanti (stile Stitch) e ritorna true se sono tutti validi. */
 function regValidaDatiMostraErrori() {
  const valori = { "r-nome": String(document.getElementById("r-nome")?.value || "").trim(), "r-email": String(document.getElementById("r-email")?.value || "").trim(), "r-cell": String(document.getElementById("r-cell")?.value || "").trim() };
- const errori = { "r-nome": !valori["r-nome"] ? "Inserisci nome e cognome." : "", "r-email": valori["r-email"].indexOf("@") < 0 ? "Inserisci un'email valida (deve contenere @)." : "", "r-cell": !valori["r-cell"] ? "Campo obbligatorio." : "" };
+ const errori = { "r-nome": !valori["r-nome"] ? "Inserisci nome e cognome." : "", "r-email": regErroreContatto("r-email"), "r-cell": regErroreContatto("r-cell") };
  let ok = true;
  Object.keys(errori).forEach((id) => {
   const inp = document.getElementById(id);
@@ -8180,8 +8196,8 @@ function inviaReg() {
  regPrenotantePartecipa = !(ownerCb && ownerCb.checked);
 
  if (!nome) { logRegForm("invio_bloccato", "Nome mancante"); popupErrorePrenotazione("⚠️ Inserisci nome e cognome."); return; }
- if (!email||!email.includes("@")) { logRegForm("invio_bloccato", "Email non valida"); popupErrorePrenotazione("⚠️ Email non valida."); return; }
- if (!String(document.getElementById("r-cell")?.value || "").trim()) { logRegForm("invio_bloccato", "Cellulare mancante"); popupErrorePrenotazione("⚠️ Inserisci il cellulare."); return; }
+ const erroreContatto = regErroreContatto("r-email") || regErroreContatto("r-cell");
+ if (erroreContatto) { logRegForm("invio_bloccato", erroreContatto); popupErrorePrenotazione("⚠️ " + erroreContatto); return; }
  if (!evId) { logRegForm("invio_bloccato", "Evento non selezionato"); popupErrorePrenotazione("⚠️ Nessun evento selezionato."); return; }
  const gruppiInvio = _sessioniDaInviare();
  if (!gruppiInvio.length) { logRegForm("invio_bloccato", "Nessun tavolo selezionato"); popupErrorePrenotazione("⚠️ Seleziona almeno un tavolo."); return; }
