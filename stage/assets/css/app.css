@@ -8679,3 +8679,11 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
 #ev-form-panel.ev-wizard .sess-tabpanel .sess-opz-card .field .field{padding-left:0}
 #ev-form-panel.ev-wizard .sess-tabs{border-bottom:0}
 #ev-form-panel.ev-wizard .sess-tab.is-on{position:relative;z-index:1}
+/* Giochi e avvisi email si gestiscono dal pannello evento, non dal wizard */
+#ev-form-panel:not(.ev-form-mode-giochi) :is(.sess-giochi-wrap,.ev-avviso-giochi){display:none}
+#ev-form-panel:not(.ev-form-mode-tavoli) .ev-avviso-tavoli{display:none}
+.ev-form-mode-giochi .ev-form-section:not(.ev-sessioni-section){display:none}
+.ev-form-mode-giochi .ev-sessioni-section>:not(#sessioni-list):not(.ev-avviso-giochi){display:none}
+.ev-form-mode-giochi .sess-item:not(.sess-target){display:none}
+.ev-form-mode-giochi .sess-target .ev-acc-body>:not(.sess-giochi-wrap){display:none}
+.ev-form-mode-giochi :is(#ev-stepper,#ev-next-btn,#ev-prev-btn){display:none}

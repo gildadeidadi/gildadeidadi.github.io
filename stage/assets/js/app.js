@@ -13613,13 +13613,19 @@ function _renderMappaActionPanel() {
  return;
  }
  const senzaTav = sessioneSenzaTavoli(sess);
- const btnAggiungiTavolo = senzaTav
+ // Una sessione GDR + GDT senza tavoli ancora creati risulta «senza tavoli»: i tavoli previsti dicono che il GDR c'è.
+ const haGdr = !senzaTav || Number(sess.maxTavoliGdr || 0) > 0;
+ const haGdt = normalizzaTipoSessione(sess.tipoSessione) === "GDT" || !!sess.areaGdt || Number(sess.postiGdt || 0) > 0;
+ const btnGiochi = haGdt
+ ? `<button type="button" class="btn btn-o btn-sm" onclick="apriGiochiDaMappa('${ev.eventId}','${sessIdEsc}')">Giochi presenti</button>`
+ : "";
+ const btnAggiungiTavolo = !haGdr
  ? ""
  : `<button type="button" class="btn btn-s btn-sm" onclick="apriAggiungiTavoloDaMappa('${ev.eventId}','${sessIdEsc}')">+ Tavolo</button>`;
  const btnAggiungiIscritto = senzaTav
  ? `<button type="button" class="btn btn-s btn-sm" onclick="apriOrgAggiungiIscritto('${String(ev.eventId || "").replace(/'/g,"\\'")}','${sessIdEsc}','SESSIONE_LIBERA')">+ Iscrizione</button>`
  : "";
- actionsEl.innerHTML = `${btnAggiungiTavolo}${btnAggiungiIscritto}`;
+ actionsEl.innerHTML = `${btnAggiungiTavolo}${btnAggiungiIscritto}${btnGiochi}`;
 }
 
 /** Riporta il dettaglio evento al primo passo (Evento). */
@@ -16280,7 +16286,6 @@ function syncSessUi(item) {
  vis(".sess-gdt-box", gdt);
  vis(".sess-nomax-wrap", panel);
  vis(".sess-fascia-min-wrap", solo || panel);
- vis(".sess-giochi-wrap", solo || panel);
  vis(".sess-altre", solo || panel);
 }
 
@@ -16586,15 +16591,31 @@ function _setEvFormMode(mode) {
  const m = String(mode || "full").toLowerCase();
  const onlySessioni = m === "sessioni";
  const onlyTavoli = m === "tavoli";
+ const onlyGiochi = m === "giochi";
  if (panel) {
  panel.classList.toggle("ev-form-mode-sessioni", onlySessioni);
  panel.classList.toggle("ev-form-mode-tavoli", onlyTavoli);
+ panel.classList.toggle("ev-form-mode-giochi", onlyGiochi);
  }
  if (saveBtn) {
  saveBtn.textContent = onlySessioni
  ? "💾 Salva sessioni"
- : (onlyTavoli ? "💾 Salva tavoli" : "💾 Salva evento");
+ : (onlyTavoli ? "💾 Salva tavoli" : (onlyGiochi ? "💾 Salva giochi" : "💾 Salva evento"));
  }
+}
+
+/** «Giochi presenti» dal pannello evento: il form mostra solo i giochi di quella sessione e l'avviso email. */
+function apriGiochiDaMappa(evId, sessId) {
+ const sid = String(sessId || "").trim();
+ _evFormOriginMappa = { evId: String(evId || "").trim(), sessId: sid };
+ apriMappaVistaAvanzata();
+ modificaEvento(evId, "giochi", true);
+ document.querySelectorAll("#sessioni-list .sess-item").forEach(item => {
+  const mia = _normSessJS(item.querySelector(".sess-id")?.value || "") === _normSessJS(sid);
+  item.classList.toggle("sess-target", mia);
+  const head = item.querySelector(".ev-acc-head");
+  if (mia && head) toggleEvAccordion(head, true);
+ });
 }
 
 function apriAggiungiTavoloDaMappa(evId, sessId) {
@@ -16718,7 +16739,7 @@ function _evStepMax() {
 }
 function _evWizardAttiva(nuovo) {
  const panel = document.getElementById("ev-form-panel");
- const full = !panel.classList.contains("ev-form-mode-sessioni") && !panel.classList.contains("ev-form-mode-tavoli");
+ const full = !["sessioni", "tavoli", "giochi"].some(m => panel.classList.contains("ev-form-mode-" + m));
  panel.classList.toggle("ev-wizard", full);
  _evWizardNuovo = !!nuovo;
  _evStep = 1;
@@ -16860,7 +16881,7 @@ function sortSessioniPerDataOra(sessioni) {
 /** «Evento di una sola giornata» attivo (non nei pannelli parziali sessioni/tavoli, dove manca la data evento). */
 function _giornataSingolaAttiva() {
  const panel = document.getElementById("ev-form-panel");
- if (panel.classList.contains("ev-form-mode-sessioni") || panel.classList.contains("ev-form-mode-tavoli")) return false;
+ if (["sessioni", "tavoli", "giochi"].some(m => panel.classList.contains("ev-form-mode-" + m))) return false;
  return !!document.getElementById("ev-giornata-singola")?.checked;
 }
 
@@ -17017,13 +17038,13 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <select class="sess-fascia-min" style="width:100%;max-width:360px"></select>
  <div class="hint">Restano selezionabili solo questa fascia e quelle superiori.</div>
  </div>
+ </div>
+ </details>
  <div class="field sess-giochi-wrap" style="margin-top:10px">
  <label class="lbl">Giochi presenti</label>
  <textarea class="sess-giochi" rows="5" placeholder="Uno per riga, es.&#10;Catan&#10;Ticket to Ride&#10;Azul" style="width:100%;resize:vertical">${giochiTxt}</textarea>
  <div class="hint">Visibile ai partecipanti nella prenotazione. Un gioco per riga (oppure separati da ;).</div>
  </div>
- </div>
- </details>
  <div class="ev-acc-actions">
  <button class="rm-btn" type="button" onclick="removeSessione(this)" title="Rimuovi sessione">🗑 Rimuovi sessione</button>
  </div>
@@ -17257,7 +17278,7 @@ function salvaEventoForm() {
  fasciaEtaMinima: st.senza
  ? String(s.querySelector(".sess-fascia-min")?.value || "").trim()
  : "",
- giochiDisponibili: st.senza
+ giochiDisponibili: st.senza || st.gdt
  ? _parseGiochiDisponibiliUI(s.querySelector(".sess-giochi")?.value || "")
  : []
  };
