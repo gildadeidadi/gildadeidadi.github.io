@@ -8180,10 +8180,8 @@ body.reg-sending #app.wrap{ min-height:calc(100dvh / .81); }
 #reg-panel textarea{border-radius:8px !important;border-color:var(--st-line) !important}
 .home-recupera-bar{background:#fff;border:1px solid var(--st-line);border-radius:16px;box-shadow:none}
 
-/* Step 3 (stile Stitch): testata unica con Torna ai dati e titolo; la card evento del passo 1-2 si nasconde */
-#reg-panel:has(#reg-s2:not(.hidden)) #reg-evento-info{display:none}
-#reg-panel .reg-s2-head{background:#fff;border:1px solid var(--st-line);border-radius:16px;padding:16px 20px;margin-bottom:16px}
-#reg-panel .reg-s2-head .reg-step-desc{text-align:left;margin:8px 0 0}
+/* Step 3: titolo e pulsante stanno nella barra evento, qui resta solo la descrizione */
+#reg-panel .reg-s2-head .reg-step-title{display:none !important}
 
 /* Step 2 (stile Stitch): barra evento con Cambia evento a sinistra, dati in un'unica card, consensi dentro la card */
 #reg-panel #reg-evento-info{border:0 !important;padding:0 !important;background:none !important;margin-bottom:16px !important}
@@ -8195,6 +8193,13 @@ body.reg-sending #app.wrap{ min-height:calc(100dvh / .81); }
 #reg-panel #reg-s3-dati select{background:#FFF1E4 !important}
 #reg-panel #reg-iscrizione-extra{border-top:1px solid var(--st-line) !important;padding-top:16px !important;margin-top:20px !important}
 #reg-panel #reg-iscrizione-extra label{font-size:13px !important;color:var(--st-muted) !important}
+
+/* Barra evento: il pulsante indietro sta sempre qui, uno per passo */
+#reg-panel .reg-evb > button:not(.reg-evb-ev),
+#reg-panel:has(#reg-s2:not(.hidden), #reg-s4:not(.hidden), #reg-s5:not(.hidden)) .reg-evb > .reg-evb-ev{display:none}
+#reg-panel:has(#reg-s2:not(.hidden)) .reg-evb > .reg-evb-dati,
+#reg-panel:has(#reg-s4:not(.hidden)) .reg-evb > .reg-evb-tav,
+#reg-panel:has(#reg-s5:not(.hidden)) .reg-evb > .reg-evb-conf{display:inline-flex}
 
 /* Step 4 partecipanti (stile Stitch): card per tavolo, chip esperienza piene con spunta, box "prenoto per altri" */
 #reg-panel #reg-owner-wrap{background:#FFF1E4;border:1px solid var(--st-line);border-radius:16px;padding:16px 20px}

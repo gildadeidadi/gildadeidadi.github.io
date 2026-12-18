@@ -7920,7 +7920,10 @@ function regRenderEventoInfo(ev) {
  ${meta ? `<div class="reg-evb-meta">${meta}</div>` : ""}
  ${pillole ? `<div class="reg-evb-sess">${pillole}</div>` : ""}
  </div>
- <button type="button" class="btn btn-o btn-sm" onclick="regTornaStep1()">← Cambia evento</button>
+ <button type="button" class="btn btn-o btn-sm reg-evb-ev" onclick="regTornaStep1()">← Cambia evento</button>
+ <button type="button" class="btn btn-o btn-sm reg-evb-dati" onclick="regTornaStep2()">← Torna ai dati</button>
+ <button type="button" class="btn btn-o btn-sm reg-evb-tav" onclick="regTornaStep3()">← Torna ai tavoli</button>
+ <button type="button" class="btn btn-o btn-sm reg-evb-conf" onclick="regTornaStep4()">← Torna ai partecipanti</button>
  </div>`;
  show("reg-evento-info");
 }
@@ -8107,7 +8110,8 @@ function initRegSwipe() {
   }
   const passo = visibile("reg-s4") ? "reg-s4" : visibile("reg-s2") ? "reg-s2" : visibile("reg-s3") ? "reg-s3" : "";
   if (!passo) return;
-  const indietro = document.querySelector("#" + passo + " button");
+  const nellaBarra = { "reg-s2": ".reg-evb-dati", "reg-s4": ".reg-evb-tav" }[passo];
+  const indietro = document.querySelector(nellaBarra ? "#reg-panel " + nellaBarra : "#" + passo + " button");
   clicca(indietro);
  }, { passive: true });
 }
