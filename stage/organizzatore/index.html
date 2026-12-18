@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=39e61fa">
-<script src="../assets/js/config.js?v=39e61fa" defer></script>
-<script src="../assets/js/environment.js?v=39e61fa" defer></script>
-<script src="../assets/js/api-client.js?v=39e61fa" defer></script>
-<script src="../assets/js/bootstrap.js?v=39e61fa" defer></script>
-<script src="../assets/js/app.js?v=39e61fa" defer></script>
-<script src="../assets/js/session.js?v=39e61fa" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=f447518">
+<script src="../assets/js/config.js?v=f447518" defer></script>
+<script src="../assets/js/environment.js?v=f447518" defer></script>
+<script src="../assets/js/api-client.js?v=f447518" defer></script>
+<script src="../assets/js/bootstrap.js?v=f447518" defer></script>
+<script src="../assets/js/app.js?v=f447518" defer></script>
+<script src="../assets/js/session.js?v=f447518" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -813,11 +813,12 @@
  </div>
  <div class="ev-form-section ev-sessioni-section" data-step="2">
  <div class="divider">Sessioni</div>
+ <div class="ev-sess-intro">
  <p id="ev-sessioni-desc" style="font-size:14px;color:var(--smoke);font-style:italic;margin:0 0 10px">Ogni sessione è un appuntamento (data e orario) con tavoli GDR e/o area GDT. Il tipo di evento dipende dalle sessioni che aggiungi.</p>
  <div class="ev-tipo-chip">Tipo evento: <strong id="ev-tipo-chip-txt">GDR</strong></div>
+ </div>
  <div id="sessioni-list" class="ev-accordion-list"></div>
  <div class="ev-add-accordion">
- <p class="hint">Aggiungi una nuova sessione in fondo alla lista.</p>
  <button class="btn btn-o btn-sm" type="button" onclick="aggiungiSessione()">+ Sessione</button>
  </div>
  <div class="field" style="margin-top:10px">
@@ -863,18 +864,22 @@
  <option value="gdr_gdt">GDR e GDT</option>
  </select>
  <p id="ev-tipo-hint" class="hint hidden" style="margin:6px 0 10px"></p>
+ <div class="ev-disp-date">
+ <div>
  <label class="lbl" for="ev-disponibilita-entro">Rispondere entro</label>
- <input type="date" id="ev-disponibilita-entro" style="max-width:220px">
- <p class="hint" style="margin:6px 0 0">Dopo questa data i membri non cambiano più la disponibilità.</p>
- <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;font-size:13px;color:var(--smoke)">
- <input type="checkbox" id="ev-scelta-unica" style="width:auto;accent-color:var(--ember)">
- Una sola data: confermerò una sola opzione tra quelle proposte (aggiungi una sessione per ogni data e orario possibile)
- </label>
- <div id="ev-avventure-campo" style="margin-top:10px">
- <label class="lbl" for="ev-avventure-entro">Associare l'avventura entro</label>
- <input type="date" id="ev-avventure-entro" style="max-width:220px">
- <p class="hint" style="margin:6px 0 0">Dopo questa data i master confermati non possono più assegnare l'avventura alle sessioni. Lascia vuoto per non avere scadenza.</p>
+ <input type="date" id="ev-disponibilita-entro">
+ <p class="hint">Poi le risposte si chiudono.</p>
  </div>
+ <div id="ev-avventure-campo">
+ <label class="lbl" for="ev-avventure-entro">Associare l'avventura entro</label>
+ <input type="date" id="ev-avventure-entro">
+ <p class="hint">Vuoto = nessuna scadenza.</p>
+ </div>
+ </div>
+ <label class="ev-disp-unica">
+ <input type="checkbox" id="ev-scelta-unica">
+ Una sola data da confermare
+ </label>
  </div>
  </div>
  </div>

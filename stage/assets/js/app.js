@@ -16797,9 +16797,12 @@ function _updateSessioneAccordionTitle(sessItem) {
  const orario = String(sessItem.querySelector(".sess-orario")?.value || "").trim();
  const label = nome || id || "Nuova sessione";
  const dm = String(data || "").match(/^\d{4}-(\d{2})-(\d{2})/);
- const dataLbl = dm ? dm[2] + "/" + dm[1] : data;
+ const esteso = dm && !window.matchMedia("(max-width:640px)").matches;
+ const dataLbl = !dm ? data : (esteso
+  ? new Date(data.slice(0, 10) + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })
+  : dm[2] + "/" + dm[1]);
  const st = _statoSessioneForm(sessItem);
- const tipoLbl = st.panel ? "Panel" : (st.gdr && st.gdt ? "GDR+GDT" : (st.gdt ? "Solo GDT" : (st.gdr ? "Solo GDR" : "")));
+ const tipoLbl = st.panel ? "Panel" : (st.gdr && st.gdt ? "GDR + GDT" : (st.gdt ? "Solo GDT" : (st.gdr ? "Solo GDR" : "")));
  const coda = [dataLbl, orario, tipoLbl].filter(Boolean).join(" · ");
  _setEvAccordionTitle(sessItem, `🧭 ${label}${coda ? " · " + coda : ""}`);
 }
@@ -16914,14 +16917,16 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  // GIOCO_LIBERO legacy → GDT. «Tavoli» = tavoli GDR e/o area GDT; PANEL solo se già presente.
  const tipoSess = normalizzaTipoSessione(tipoSessione);
  const panel = tipoSess === "PANEL";
- const gdtSolo = tipoSess === "GDT";
+ // Senza tavoli ancora creati una sessione GDR+GDT torna come "GDT": i tavoli previsti (>0) dicono che c'è anche il GDR.
+ const gdtMisto = tipoSess === "GDT" && maxTavNum > 0;
+ const gdtSolo = tipoSess === "GDT" && !gdtMisto;
  const gdrOn = !panel && !gdtSolo;
- const gdtOn = gdtSolo || (gdrOn && postiGdtNum > 0);
+ const gdtOn = gdtSolo || gdtMisto || (gdrOn && postiGdtNum > 0);
  const noMax = (panel || gdtSolo) && maxPostiNum < 1 && !!id;
  const isOpen = !id;
  const giochiTxt = escapeHtml(_giochiDisponibiliToTextarea(giochiDisponibili));
  const dataVal = dataItalianaToYYYYMMDD(data) || String(data || "").trim();
- const areaVal = gdtSolo ? maxPostiNum : postiGdtNum;
+ const areaVal = (gdtSolo || gdtMisto) ? maxPostiNum : postiGdtNum;
  div.classList.toggle("is-open", isOpen);
  div.innerHTML = `
  <button type="button" class="ev-acc-head" onclick="toggleEvAccordion(this)" aria-expanded="${isOpen ? "true" : "false"}">
@@ -16929,9 +16934,6 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <span class="ev-acc-chevron">⌄</span>
  </button>
  <div class="ev-acc-body${isOpen ? "" : " hidden"}">
- <div class="ev-acc-actions">
- <button class="rm-btn" type="button" onclick="removeSessione(this)" title="Rimuovi sessione">🗑 Rimuovi sessione</button>
- </div>
  <div class="row2">
  <div class="field first">
  <label class="lbl">Nome sessione</label>
@@ -16948,7 +16950,6 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <label class="lbl">Data sessione</label>
  <input type="date" class="sess-data" min="2020-01-01" max="2030-12-31" value="${escapeHtml(dataVal)}"
  oninput="_updateSessioneAccordionTitle(this.closest('.sess-item'));_syncEvDataDaSessioni()" onchange="ordinaSessioniForm()">
- <div class="hint">Per eventi su più giorni: una data per sessione.</div>
  </div>
  <div class="field first">
  <label class="lbl">Orario</label>
@@ -16984,7 +16985,7 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <input type="number" class="sess-postigdt" min="0" max="500" value="${areaVal || 10}" style="max-width:160px">
  <div class="field first sess-maxposti-wrap" style="margin-top:10px">
  <label class="lbl">Max posti sessione (opzionale)</label>
- <input type="number" class="sess-maxposti" min="0" max="500" value="${noMax ? 0 : (maxPostiNum || (panel ? 40 : 0))}" style="max-width:160px">
+ <input type="number" class="sess-maxposti" min="0" max="500" value="${noMax ? 0 : (gdtMisto ? 0 : (maxPostiNum || (panel ? 40 : 0)))}" style="max-width:160px">
  <div class="hint">Tetto complessivo, GDR più GDT. 0 = nessun tetto.</div>
  </div>
  </div>
@@ -17010,6 +17011,9 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  </div>
  </div>
  </details>
+ <div class="ev-acc-actions">
+ <button class="rm-btn" type="button" onclick="removeSessione(this)" title="Rimuovi sessione">🗑 Rimuovi sessione</button>
+ </div>
  </div>`;
  document.getElementById("sessioni-list").appendChild(div);
  if (!id && nome) {

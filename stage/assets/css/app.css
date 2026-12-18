@@ -8598,3 +8598,14 @@ body.reg-da-utente #reg-recupera-link{display:none !important}
  #ev-stepper .rs-lbl{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:9px;letter-spacing:0}
  #ev-stepper .rs-line{min-width:14px}
 }
+.ev-wizard .ev-step3>.divider,.ev-wizard .ev-sessioni-section>.divider{display:none}
+.ev-sess-intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.ev-sess-intro p{flex:1 1 320px;margin:0!important}
+.sess-item .ev-acc-body>.ev-acc-actions{margin:10px 0 0}
+.ev-add-accordion{justify-content:flex-start}
+.ev-disp-date{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ev-disp-date input{width:100%}
+.ev-disp-date .hint{margin:6px 0 0}
+.ev-disp-unica{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;font-size:13px;color:var(--smoke)}
+.ev-disp-unica input{width:auto;accent-color:var(--ember)}
+@media (max-width:640px){.ev-disp-date{grid-template-columns:1fr}}
