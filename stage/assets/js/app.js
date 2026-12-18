@@ -16279,7 +16279,6 @@ function syncSessUi(item) {
  vis(".sess-gdr-box", gdr);
  vis(".sess-gdt-box", gdt);
  vis(".sess-nomax-wrap", solo || panel);
- vis(".sess-maxposti-wrap", gdr && gdt);
  vis(".sess-fascia-min-wrap", solo || panel);
  vis(".sess-giochi-wrap", solo || panel);
  vis(".sess-altre", solo || panel);
@@ -17002,11 +17001,7 @@ function aggiungiSessione(id, nome, orario, maxPosti, tipoSessione, fasciaEtaMin
  <div class="sess-gdt-box field first">
  <label class="lbl">Numero max posti area GDT</label>
  <input type="number" class="sess-postigdt" min="0" max="500" value="${areaVal || 10}" style="max-width:160px">
- <div class="field first sess-maxposti-wrap" style="margin-top:10px">
- <label class="lbl">Max posti sessione (opzionale)</label>
- <input type="number" class="sess-maxposti" min="0" max="500" value="${noMax ? 0 : (gdtMisto ? 0 : (maxPostiNum || (panel ? 40 : 0)))}" style="max-width:160px">
- <div class="hint">Tetto complessivo, GDR più GDT. 0 = nessun tetto.</div>
- </div>
+ <input type="hidden" class="sess-maxposti" value="${panel && !noMax ? (maxPostiNum || 40) : 0}">
  </div>
  </div>
  </div>
