@@ -7659,6 +7659,7 @@ function regPassaStep4() {
  regPrenotantePartecipa = !(ownerCb && ownerCb.checked);
  renderRegRiepilogo();
  renderPartecipantiReg();
+ regVerificaSecondoTavolo();
  regSetStep3Lock(false);
  if (nextBtn) nextBtn.disabled = false;
  });
@@ -7696,6 +7697,29 @@ function regShowAvventuraWarning(msg) {
  }
  el.textContent = "⚠️ " + txt;
  el.classList.remove("hidden");
+}
+
+/** Passo partecipanti: chi ha già un posto nella sessione può prenotare un altro tavolo solo per altri. */
+function regShowSecondoTavoloWarning(seduto) {
+ const el = document.getElementById("reg-seduto-warning");
+ if (!el) return;
+ el.textContent = seduto ? "⚠️ Hai già un posto a un tavolo di questa sessione: una persona può sedere a un solo tavolo. Questo puoi prenotarlo solo per altri: spunta «Prenoto per altri e non partecipo personalmente» e indica un nome per ogni posto." : "";
+ el.classList.toggle("hidden", !seduto);
+}
+
+function regVerificaSecondoTavolo() {
+ regShowSecondoTavoloWarning(false);
+ const sessioneId = regSessSelezionata?.sessioneId || "";
+ if (regAttesaSelezionata || !Object.keys(regTavoliSelezionati || {}).length) return;
+ gildaRun()
+ .withSuccessHandler(res => { if (sessioneId === (regSessSelezionata?.sessioneId || "")) regShowSecondoTavoloWarning(!!res?.seduto); })
+ .withFailureHandler(() => {})
+ .verificaPostoInSessione({
+ nome: String(document.getElementById("r-nome")?.value || "").trim(),
+ email: String(document.getElementById("r-email")?.value || "").trim().toLowerCase(),
+ eventId: regEvSelezionato?.eventId || "",
+ sessioneId
+ });
 }
 
 function regShowDuplicatoTavoloWarning(msg) {
