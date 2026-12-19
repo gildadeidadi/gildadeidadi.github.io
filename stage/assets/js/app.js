@@ -11054,7 +11054,12 @@ function _accPrenotazioniEvento(evId) {
 function _accEventoAncoraAttivo(ev) {
  if (!ev || ev.attivo === false) return false;
  if (linkPrenotazioneEsterna(ev)) return false;
- return !eventoEPassato(ev);
+ // Resta fino a tutto il giorno dopo l'ultima data.
+ const date = _accSessioniEvento(ev.eventId).map(s => _accDataSessione(ev.eventId, s)).filter(Boolean).sort();
+ const ultima = date.pop() || _accDataSessione(ev.eventId, null);
+ const ieri = new Date(Date.now() - 86400000);
+ const pad = n => String(n).padStart(2, "0");
+ return !ultima || ultima >= `${ieri.getFullYear()}-${pad(ieri.getMonth() + 1)}-${pad(ieri.getDate())}`;
 }
 
 function _accEventiConPrenotazioni() {
