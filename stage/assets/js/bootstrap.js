@@ -46,9 +46,8 @@
       prenotazione: "Prenotazioni",
       utente: "Le mie prenotazioni",
       organizzatore: "Organizzatore",
-      master: "Master",
-      sede: "Co-organizzatore",
-      partner: "Partner",
+      membri: "Membri Gilda",
+      collaboratori: "Collaboratori",
       accoglienza: "Accoglienza",
       feedback: "Feedback"
     };

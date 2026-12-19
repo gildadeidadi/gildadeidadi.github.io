@@ -16,8 +16,8 @@
  *   ?uuid=…            area utente / invito
  *   ?pagina=…          prenotazione | utente | feedback | organizzatore | accoglienza | master | partner
  *   ?mode=org          forza la vista organizzatore
- *   ?masterToken=…&masterId=…
- *   ?sedeId=…
+ *   ?membroToken=…&membroId=…
+ *   ?collaboratoreId=…
  *   ?token=…           token invito co-prenotante
  *   ?evento=…&sessione=…  parametri del modulo feedback
  */
@@ -30,17 +30,21 @@
     return value === null ? "" : String(value).trim();
   };
 
+  // Nomi di pagina di prima (link già inviati e pagine WordPress)
+  var DI_PRIMA = { master: "membri", partner: "collaboratori", collaboratore: "collaboratori", sede: "collaboratori" };
   var pagina = get("pagina");
+  pagina = DI_PRIMA[pagina.toLowerCase()] || pagina;
   var baseUrl = window.location.origin + window.location.pathname;
   var redirect = "";
 
   // Pagine separate (GitHub Pages): ogni cartella ha <html data-pagina="…">.
   // I link con ?pagina=… (email, WordPress) vengono portati alla cartella giusta.
   var paginaFile = document.documentElement.getAttribute("data-pagina") || "";
+  paginaFile = DI_PRIMA[paginaFile] || paginaFile;
   if (paginaFile) {
     var cartelle = {
-      prenotazione: "", utente: "utente", organizzatore: "organizzatore", master: "master",
-      partner: "partner", sede: "partner", accoglienza: "accoglienza", feedback: "feedback"
+      prenotazione: "", utente: "utente", organizzatore: "organizzatore", membri: "membri",
+      collaboratori: "collaboratori", accoglienza: "accoglienza", feedback: "feedback"
     };
     var qui = paginaFile === "prenotazione" ? "" : paginaFile;
     var root = window.location.pathname.replace(/[^/]*$/, "");
@@ -51,8 +55,8 @@
     var richiesta = pagina.toLowerCase();
     if (!richiesta && !qui) {
       if (get("mode") === "org") richiesta = "organizzatore";
-      else if (get("masterId") || get("mid") || get("master")) richiesta = "master";
-      else if (get("sedeId") || get("sid") || get("sede")) richiesta = "partner";
+      else if (get("membroId") || get("mid") || get("master") || get("masterId")) richiesta = "membri";
+      else if (get("collaboratoreId") || get("sid") || get("collaboratore") || get("sedeId") || get("sede")) richiesta = "collaboratori";
       else if (get("uuid")) richiesta = "utente";
     }
     if (Object.prototype.hasOwnProperty.call(cartelle, richiesta) && cartelle[richiesta] !== qui) {
@@ -70,18 +74,18 @@
     mode: mode,
     pagina: pagina,
     otp: get("otp") || get("codice"),
-    masterToken: get("masterToken") || get("mt"),
-    masterId: get("masterId") || get("mid"),
-    sedeId: get("sedeId") || get("sid") || get("sede") ||
-      ((pagina === "partner" || pagina === "sede") ? get("uuid") : ""),
+    membroToken: get("membroToken") || get("masterToken") || get("mt"),
+    membroId: get("membroId") || get("mid") || get("masterId"),
+    collaboratoreId: get("collaboratoreId") || get("sid") || get("collaboratore") || get("sedeId") || get("sede") ||
+      ((pagina === "collaboratori") ? get("uuid") : ""),
     inviteToken: get("token") || get("invite"),
     buildId: "",
     orgNome: "Gilda dei Dadi",
     headerImageUrl: "",
     headerBackgroundImageUrl: "",
     webappUrlUtente: baseUrl,
-    webappUrlMaster: baseUrl,
-    webappUrlSede: baseUrl,
+    webappUrlMembro: baseUrl,
+    webappUrlCollaboratore: baseUrl,
     feedbackParams: { evento: get("evento"), sessione: get("sessione") },
     // Endpoint del backend. Vuoto = stesso origin, path /api/run.
     apiUrl: "",

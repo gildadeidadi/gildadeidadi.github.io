@@ -11,13 +11,13 @@
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="apple-touch-icon" href="https://www.wakeupvanzago.it/wp-content/uploads/2025/09/gilda-dei-dadi6.jpg">
 <link rel="preload" as="image" href="../assets/img/dice-parchment.jpg">
-<link rel="stylesheet" href="../assets/css/app.css?v=4c60760">
-<script src="../assets/js/config.js?v=4c60760" defer></script>
-<script src="../assets/js/environment.js?v=4c60760" defer></script>
-<script src="../assets/js/api-client.js?v=4c60760" defer></script>
-<script src="../assets/js/bootstrap.js?v=4c60760" defer></script>
-<script src="../assets/js/app.js?v=4c60760" defer></script>
-<script src="../assets/js/session.js?v=4c60760" defer></script>
+<link rel="stylesheet" href="../assets/css/app.css?v=2e8e883">
+<script src="../assets/js/config.js?v=2e8e883" defer></script>
+<script src="../assets/js/environment.js?v=2e8e883" defer></script>
+<script src="../assets/js/api-client.js?v=2e8e883" defer></script>
+<script src="../assets/js/bootstrap.js?v=2e8e883" defer></script>
+<script src="../assets/js/app.js?v=2e8e883" defer></script>
+<script src="../assets/js/session.js?v=2e8e883" defer></script>
 </head>
 <body><div aria-hidden="true" style="position:fixed;top:10px;left:10px;z-index:20;pointer-events:none;padding:5px 10px;border-radius:6px;background:rgba(192,57,43,.92);color:#fff;font:800 12px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.16em;">STAGE</div>
 <!-- ═══ HEADER ═══ -->
@@ -37,14 +37,14 @@
  <button type="button" class="tab-btn org-macro-btn" data-macro="macro-setup" onclick="switchOrgMacro('macro-setup',this)" title="Setup">🔧 Setup</button>
  </nav>
  
- <nav id="master-macro-tabs" class="org-macro-tabs" aria-label="Sezioni master" hidden>
- <button type="button" class="tab-btn org-macro-btn master-macro-btn" data-master-panel="m-panel-eventi" data-master-tab="eventi" onclick="switchMasterMacroTab('m-panel-eventi',this)" title="Eventi proposti e tuoi turni confermati">📅 Eventi</button>
- <button type="button" class="tab-btn org-macro-btn master-macro-btn active" data-master-panel="m-panel-avventure" data-master-tab="avventure" onclick="switchMasterMacroTab('m-panel-avventure',this)" title="Le tue avventure">🎲 Avventure</button>
- <button type="button" class="tab-btn org-macro-btn master-macro-btn" data-master-panel="m-panel-tavoli" onclick="switchMasterMacroTab('m-panel-tavoli',this)" title="Sessioni dove proporre">📅 Sessioni</button>
- <button type="button" class="tab-btn org-macro-btn master-macro-btn" data-master-panel="m-panel-impegni" onclick="switchMasterMacroTab('m-panel-impegni',this)" title="Le avventure che porterai">🧳 Impegni</button>
+ <nav id="membro-macro-tabs" class="org-macro-tabs" aria-label="Sezioni area membri" hidden>
+ <button type="button" class="tab-btn org-macro-btn membro-macro-btn" data-membro-panel="m-panel-eventi" data-membro-tab="eventi" onclick="switchMembroMacroTab('m-panel-eventi',this)" title="Eventi proposti e tuoi turni confermati">📅 Eventi</button>
+ <button type="button" class="tab-btn org-macro-btn membro-macro-btn active" data-membro-panel="m-panel-avventure" data-membro-tab="avventure" onclick="switchMembroMacroTab('m-panel-avventure',this)" title="Le tue avventure">🎲 Avventure</button>
+ <button type="button" class="tab-btn org-macro-btn membro-macro-btn" data-membro-panel="m-panel-tavoli" onclick="switchMembroMacroTab('m-panel-tavoli',this)" title="Sessioni dove proporre">📅 Sessioni</button>
+ <button type="button" class="tab-btn org-macro-btn membro-macro-btn" data-membro-panel="m-panel-impegni" onclick="switchMembroMacroTab('m-panel-impegni',this)" title="Le avventure che porterai">🧳 Impegni</button>
  </nav>
- <nav id="sede-macro-tabs" class="org-macro-tabs" aria-label="Sezioni co-organizzatore" hidden>
- <button type="button" class="tab-btn org-macro-btn sede-macro-btn active" title="Eventi del co-organizzatore">📅 Eventi</button>
+ <nav id="collaboratore-macro-tabs" class="org-macro-tabs" aria-label="Sezioni collaboratore" hidden>
+ <button type="button" class="tab-btn org-macro-btn collaboratore-macro-btn active" title="Eventi del collaboratore">📅 Eventi</button>
  </nav>
  <div class="h-trailing" id="h-trailing">
  <div class="h-meta">
@@ -57,17 +57,17 @@
  <button type="button" class="org-header-btn" onclick="logoutOrg()" title="Esci dall'area organizzatore">⇦ Esci</button>
  </div>
  
- <div id="h-master-actions" class="h-org-actions" aria-label="Azioni master">
- <button type="button" class="org-header-btn" onclick="apriMasterModificaInfoPopup()" title="Modifica info master">✏️ Info</button>
- <button type="button" class="org-header-btn" onclick="caricaAreaMaster()" title="Ricarica area master">↺ Aggiorna</button>
+ <div id="h-membro-actions" class="h-org-actions" aria-label="Azioni area membri">
+ <button type="button" class="org-header-btn" onclick="apriMembroModificaInfoPopup()" title="Modifica le tue informazioni">✏️ Info</button>
+ <button type="button" class="org-header-btn" onclick="caricaAreaMembro()" title="Ricarica area Membri Gilda">↺ Aggiorna</button>
  </div>
  <div id="h-acc-actions" class="h-org-actions" aria-label="Azioni accoglienza">
  <button type="button" class="org-header-btn" onclick="accRicarica()" title="Ricarica dati">↺ Aggiorna</button>
  <button type="button" class="org-header-btn" onclick="accLogout()" title="Esci">⇦ Esci</button>
  </div>
- <div id="h-sede-actions" class="h-org-actions" aria-label="Azioni co-organizzatore">
- <button type="button" class="org-header-btn" onclick="tornaAccessoSede()" title="Torna all'elenco co-organizzatori">⇦ Elenco</button>
- <button type="button" class="org-header-btn" onclick="caricaAreaSede()" title="Ricarica area co-organizzatore">↺ Aggiorna</button>
+ <div id="h-collaboratore-actions" class="h-org-actions" aria-label="Azioni collaboratore">
+ <button type="button" class="org-header-btn" onclick="tornaAccessoCollaboratore()" title="Torna all'elenco collaboratori">⇦ Elenco</button>
+ <button type="button" class="org-header-btn" onclick="caricaAreaCollaboratore()" title="Ricarica area collaboratore">↺ Aggiorna</button>
  </div>
  </div>
  </div>
@@ -440,8 +440,8 @@
  <div class="eventi-subtabs">
  <button type="button" class="tab-btn utenti-subtab active" data-utenti-panel="utenti-panel-utenti" onclick="switchUtentiSubtab('utenti-panel-utenti',this)">👤 Utenti</button>
  <button type="button" class="tab-btn utenti-subtab" data-utenti-panel="utenti-panel-partecipanti" onclick="switchUtentiSubtab('utenti-panel-partecipanti',this)">🎯 Partecipanti</button>
- <button type="button" class="tab-btn utenti-subtab" data-utenti-panel="utenti-panel-masters" onclick="switchUtentiSubtab('utenti-panel-masters',this)">👥 Membri</button>
- <button type="button" class="tab-btn utenti-subtab" data-utenti-panel="utenti-panel-sedi" onclick="switchUtentiSubtab('utenti-panel-sedi',this)">🤝 Co-organizzatori</button>
+ <button type="button" class="tab-btn utenti-subtab" data-utenti-panel="utenti-panel-membri" onclick="switchUtentiSubtab('utenti-panel-membri',this)">👥 Membri</button>
+ <button type="button" class="tab-btn utenti-subtab" data-utenti-panel="utenti-panel-collaboratori" onclick="switchUtentiSubtab('utenti-panel-collaboratori',this)">🤝 Collaboratori</button>
  </div>
 
  <div id="utenti-panel-utenti" class="utenti-panel">
@@ -528,61 +528,58 @@
  </div>
  </div>
 
- <div id="utenti-panel-masters" class="utenti-panel hidden">
+ <div id="utenti-panel-membri" class="utenti-panel hidden">
  <p class="org-tab-desc">
- Elenco dei membri (master, staff o entrambi) con riepilogo tavoli assegnati e storico attività.
+ Elenco dei membri (master e/o staff) con riepilogo tavoli assegnati e storico attività.
  </p>
  <div class="org-list-toolbar">
  <div class="filtri">
- <input type="search" id="f-masters" placeholder="Cerca membro…" oninput="renderMastersOrg()" autocomplete="off">
+ <input type="search" id="f-membri" placeholder="Cerca membro…" oninput="renderMembriOrg()" autocomplete="off">
  </div>
- <div id="masters-cnt" class="org-tbl-count"></div>
+ <div id="membri-cnt" class="org-tbl-count"></div>
  <div class="org-list-toolbar-actions">
- <button type="button" class="btn btn-s btn-sm" onclick="orgNuovoMasterForm()">➕ Nuovo membro</button>
+ <button type="button" class="btn btn-s btn-sm" onclick="orgNuovoMembroForm()">➕ Nuovo membro</button>
  </div>
  </div>
- <div id="org-master-form" class="org-disclose" data-focus="#org-master-nome">
- <button type="button" class="org-disclose-toggle" onclick="toggleOrgDisclose('org-master-form')" aria-expanded="false">
- <span id="org-master-form-title">Nuovo membro</span>
+ <div id="org-membro-form" class="org-disclose" data-focus="#org-membro-nome">
+ <button type="button" class="org-disclose-toggle" onclick="toggleOrgDisclose('org-membro-form')" aria-expanded="false">
+ <span id="org-membro-form-title">Nuovo membro</span>
  <span class="org-disclose-chevron" aria-hidden="true">▾</span>
  </button>
  <div class="org-disclose-body">
- <input type="hidden" id="org-master-id" value="">
+ <input type="hidden" id="org-membro-id" value="">
  <div class="row2">
  <div class="field first">
- <label class="lbl" for="org-master-nome">Nome *</label>
- <input type="text" id="org-master-nome" placeholder="Nome e cognome" autocomplete="name">
+ <label class="lbl" for="org-membro-nome">Nome *</label>
+ <input type="text" id="org-membro-nome" placeholder="Nome e cognome" autocomplete="name">
  </div>
  <div class="field first">
- <label class="lbl" for="org-master-nick">Nick (nome mostrato) *</label>
- <input type="text" id="org-master-nick" placeholder="Es. IlMastro">
- </div>
- </div>
- <div class="row2">
- <div class="field first">
- <label class="lbl" for="org-master-email">Email</label>
- <input type="email" id="org-master-email" placeholder="nome@email.it" autocomplete="email">
- </div>
- <div class="field first">
- <label class="lbl" for="org-master-cell">Cellulare</label>
- <input type="text" id="org-master-cell" placeholder="+39 ..." autocomplete="tel">
+ <label class="lbl" for="org-membro-nick">Nick (nome mostrato) *</label>
+ <input type="text" id="org-membro-nick" placeholder="Es. IlMastro">
  </div>
  </div>
  <div class="row2">
  <div class="field first">
- <label class="lbl" for="org-master-ruolo">Ruolo</label>
- <select id="org-master-ruolo">
- <option value="master">Master: porta un'avventura</option>
- <option value="staff">Staff: aiuta, non porta avventure</option>
- <option value="entrambi">Entrambi: master e staff</option>
- </select>
+ <label class="lbl" for="org-membro-email">Email</label>
+ <input type="email" id="org-membro-email" placeholder="nome@email.it" autocomplete="email">
+ </div>
+ <div class="field first">
+ <label class="lbl" for="org-membro-cell">Cellulare</label>
+ <input type="text" id="org-membro-cell" placeholder="+39 ..." autocomplete="tel">
+ </div>
+ </div>
+ <div class="row2">
+ <div class="field first">
+ <span class="lbl">Ruoli</span>
+ <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="org-membro-ruolo-master" checked> Master: porta un'avventura</label>
+ <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="org-membro-ruolo-staff"> Staff: aiuta, non porta avventure</label>
  </div>
  </div>
  <div class="act-bar" style="margin-top:12px">
- <button type="button" class="btn btn-s btn-sm" onclick="orgAggiungiMasterForm()">Salva membro</button>
- <button type="button" class="btn btn-o btn-sm" onclick="toggleOrgDisclose('org-master-form', false)">Annulla</button>
+ <button type="button" class="btn btn-s btn-sm" onclick="orgAggiungiMembroForm()">Salva membro</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="toggleOrgDisclose('org-membro-form', false)">Annulla</button>
  </div>
- <p class="hint" style="margin:8px 0 0">Se il master esiste già, il record viene aggiornato.</p>
+ <p class="hint" style="margin:8px 0 0">Se il membro esiste già, il record viene aggiornato.</p>
  </div>
  </div>
  <div class="tbl-wrap org-tbl-scroll">
@@ -598,86 +595,86 @@
  <th class="td-num org-col-optional">Sessioni</th>
  <th class="td-actions">Link</th>
  </tr></thead>
- <tbody id="org-masters-tbody"></tbody>
+ <tbody id="org-membri-tbody"></tbody>
  </table>
  </div>
  </div>
 
- <div id="utenti-panel-sedi" class="utenti-panel hidden">
+ <div id="utenti-panel-collaboratori" class="utenti-panel hidden">
  <p class="org-tab-desc">
- Partner ospitanti (biblioteche, librerie, associazioni). Il <strong>nome</strong> come <em>Luogo</em> o come <em>Co-organizzatore</em> sugli eventi apre la loro area.
+ Collaboratori ospitanti (biblioteche, librerie, associazioni). Il <strong>nome</strong> come <em>Luogo</em> o come <em>Collaboratore</em> sugli eventi apre la loro area.
  Accesso con <strong>OTP email</strong> e/o <strong>password</strong>.
- Opzione <strong>CC email</strong>: il co-organizzatore riceve in copia le mail di iscrizione, modifica e cancellazione.
+ Opzione <strong>CC email</strong>: il collaboratore riceve in copia le mail di iscrizione, modifica e cancellazione.
  </p>
  <div class="org-list-toolbar">
  <div class="filtri">
- <input type="search" id="f-sedi" placeholder="Cerca co-organizzatore…" oninput="renderSediOrg()" autocomplete="off">
+ <input type="search" id="f-collaboratori" placeholder="Cerca collaboratore…" oninput="renderCollaboratoriOrg()" autocomplete="off">
  </div>
- <div id="sedi-cnt" class="org-tbl-count"></div>
+ <div id="collaboratori-cnt" class="org-tbl-count"></div>
  <div class="org-list-toolbar-actions">
- <button type="button" class="btn btn-s btn-sm" onclick="orgNuovaSedeForm()">➕ Nuovo co-organizzatore</button>
+ <button type="button" class="btn btn-s btn-sm" onclick="orgNuovaCollaboratoreForm()">➕ Nuovo collaboratore</button>
  </div>
  </div>
- <div id="org-sede-form" class="org-disclose" data-focus="#org-sede-nome">
- <button type="button" class="org-disclose-toggle" onclick="toggleOrgDisclose('org-sede-form')" aria-expanded="false">
- <span id="org-sede-form-title">Nuovo co-organizzatore</span>
+ <div id="org-collaboratore-form" class="org-disclose" data-focus="#org-collaboratore-nome">
+ <button type="button" class="org-disclose-toggle" onclick="toggleOrgDisclose('org-collaboratore-form')" aria-expanded="false">
+ <span id="org-collaboratore-form-title">Nuovo collaboratore</span>
  <span class="org-disclose-chevron" aria-hidden="true">▾</span>
  </button>
  <div class="org-disclose-body">
- <input type="hidden" id="org-sede-id" value="">
+ <input type="hidden" id="org-collaboratore-id" value="">
  <div class="row2">
  <div class="field first">
- <label class="lbl" for="org-sede-nome">Nome *</label>
- <input type="text" id="org-sede-nome" placeholder="Es. Biblioteca Comunale">
+ <label class="lbl" for="org-collaboratore-nome">Nome *</label>
+ <input type="text" id="org-collaboratore-nome" placeholder="Es. Biblioteca Comunale">
  </div>
  <div class="field first">
- <label class="lbl" for="org-sede-indirizzo">Indirizzo</label>
- <input type="text" id="org-sede-indirizzo" placeholder="Via…">
- </div>
- </div>
- <div class="row2">
- <div class="field first">
- <label class="lbl" for="org-sede-referente">Referente</label>
- <input type="text" id="org-sede-referente" placeholder="Nome referente">
- </div>
- <div class="field first">
- <label class="lbl" for="org-sede-email">Email (OTP accesso)</label>
- <input type="email" id="org-sede-email" autocomplete="email">
+ <label class="lbl" for="org-collaboratore-indirizzo">Indirizzo</label>
+ <input type="text" id="org-collaboratore-indirizzo" placeholder="Via…">
  </div>
  </div>
  <div class="row2">
  <div class="field first">
- <label class="lbl" for="org-sede-cell">Cellulare</label>
- <input type="text" id="org-sede-cell" autocomplete="tel">
+ <label class="lbl" for="org-collaboratore-referente">Referente</label>
+ <input type="text" id="org-collaboratore-referente" placeholder="Nome referente">
  </div>
  <div class="field first">
- <label class="lbl" for="org-sede-note">Note</label>
- <input type="text" id="org-sede-note" placeholder="Opzionale">
+ <label class="lbl" for="org-collaboratore-email">Email (OTP accesso)</label>
+ <input type="email" id="org-collaboratore-email" autocomplete="email">
+ </div>
+ </div>
+ <div class="row2">
+ <div class="field first">
+ <label class="lbl" for="org-collaboratore-cell">Cellulare</label>
+ <input type="text" id="org-collaboratore-cell" autocomplete="tel">
+ </div>
+ <div class="field first">
+ <label class="lbl" for="org-collaboratore-note">Note</label>
+ <input type="text" id="org-collaboratore-note" placeholder="Opzionale">
  </div>
  </div>
  <div class="field" style="margin-top:4px">
  <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:13px;line-height:1.4">
- <input type="checkbox" id="org-sede-cc-email" style="width:auto;margin-top:2px;accent-color:var(--ember)">
+ <input type="checkbox" id="org-collaboratore-cc-email" style="width:auto;margin-top:2px;accent-color:var(--ember)">
  <span>CC email su <strong>iscrizione</strong>, <strong>modifica</strong> e <strong>cancellazione</strong> (richiede email)</span>
  </label>
  </div>
  <div class="field" style="margin-top:4px">
- <label class="lbl" for="org-sede-accesso">Permessi</label>
- <select id="org-sede-accesso">
- <option value="gestione">Gestione iscrizioni</option>
- <option value="monitoraggio">Solo monitoraggio (sola lettura)</option>
+ <label class="lbl" for="org-collaboratore-accesso">Ruolo</label>
+ <select id="org-collaboratore-accesso">
+ <option value="gestore">Gestore: gestisce le iscrizioni</option>
+ <option value="monitoraggio">Monitoraggio (sola lettura)</option>
  </select>
  </div>
  <div class="row2">
  <div class="field first" style="display:flex;align-items:center;gap:8px;padding-top:18px">
  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px">
- <input type="checkbox" id="org-sede-attivo" checked style="width:auto;accent-color:var(--ember)">
+ <input type="checkbox" id="org-collaboratore-attivo" checked style="width:auto;accent-color:var(--ember)">
  Attivo
  </label>
  </div>
  <div class="field first" style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
- <button type="button" class="btn btn-s btn-sm" onclick="orgAggiungiSedeForm()">Salva</button>
- <button type="button" class="btn btn-o btn-sm" onclick="orgResetSedeForm();toggleOrgDisclose('org-sede-form', false)">Annulla</button>
+ <button type="button" class="btn btn-s btn-sm" onclick="orgAggiungiCollaboratoreForm()">Salva</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="orgResetCollaboratoreForm();toggleOrgDisclose('org-collaboratore-form', false)">Annulla</button>
  </div>
  </div>
  </div>
@@ -691,7 +688,7 @@
  <th class="org-col-optional">Stato</th>
  <th class="td-actions">Azioni</th>
  </tr></thead>
- <tbody id="org-sedi-tbody"></tbody>
+ <tbody id="org-collaboratori-tbody"></tbody>
  </table>
  </div>
  </div>
@@ -778,7 +775,7 @@
  </label>
  </div>
   <details class="ev-altre-opzioni">
- <summary><span class="ev-altre-ico" aria-hidden="true">⚙</span> Altre opzioni <span class="ev-altre-hint">co-organizzatori, link esterno, locandina</span></summary>
+ <summary><span class="ev-altre-ico" aria-hidden="true">⚙</span> Altre opzioni <span class="ev-altre-hint">collaboratori, link esterno, locandina</span></summary>
  <div class="ev-altre-body">
  <div class="field hidden">
  <label class="lbl">Tipo di sessioni</label>
@@ -791,11 +788,11 @@
  <p class="hint" style="margin:6px 0 0">Decide come l'email e l'accoglienza presentano la sessione prenotata.</p>
  </div>
  <div class="field">
- <label class="lbl">Co-organizzatori <span style="opacity:.65;font-weight:400">(facoltativi)</span></label>
- <!-- caselle riempite da populateEvSedeCoorgList -->
- <div id="ev-sede-coorg-list"
+ <label class="lbl">Collaboratori <span style="opacity:.65;font-weight:400">(facoltativi)</span></label>
+ <!-- caselle riempite da populateEvCollaboratoriList -->
+ <div id="ev-collaboratori-list"
  style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow:auto"></div>
- <p class="hint" style="margin:6px 0 0">Ogni co-organizzatore selezionato vede l’evento nella sua area (oltre al luogo principale).</p>
+ <p class="hint" style="margin:6px 0 0">Ogni collaboratore selezionato vede l’evento nella sua area (oltre al luogo principale).</p>
  </div>
  <div class="field">
  <label class="lbl">Link prenotazione esterna <span style="opacity:.65;font-weight:400">(facoltativo)</span></label>
@@ -967,14 +964,14 @@
  <div class="setup-check" id="chk-eventi">⬜ Foglio <strong>Eventi</strong> (eventId / nome / data / luogo / indirizzoLuogo / descrizione / attivo)</div>
  <div class="setup-check" id="chk-sessioni">⬜ Foglio <strong>Sessioni</strong> (eventId / sessioneId / nome / orario / attivo / maxPosti / tipoSessione / fasciaEtaMinima / giochiDisponibili)</div>
  <div class="setup-check" id="chk-tavoli">⬜ Foglio <strong>Tavoli</strong> (eventId / sessioneId / id / gioco / tipo / max / occupati / fasce / partecipanti / attivo / sistemaGioco / titoloAvventura / descrizione / fasciaEtaMinima / master / mostraMaster / descrizioneTavolo)</div>
- <div class="setup-check" id="chk-avventure">⬜ Foglio <strong>Avventure</strong> (avventuraId / masterId / masterNick / titoloAvventura / sistemaGioco / livello / tipo / max / occupati / descrizione / tema / ambientazione / fasciaEtaMinima / mostraMaster / attivo / createdAt / updatedAt / tono / tematicheSensibili)</div>
+ <div class="setup-check" id="chk-avventure">⬜ Foglio <strong>Avventure</strong> (avventuraId / membroId / membroNick / titoloAvventura / sistemaGioco / livello / tipo / max / occupati / descrizione / tema / ambientazione / fasciaEtaMinima / mostraMaster / attivo / createdAt / updatedAt / tono / tematicheSensibili)</div>
  <div class="setup-check" id="chk-avventure-tavoli">⬜ Foglio <strong>AvventureTavoli</strong> (linkId / avventuraId / tavoloId / createdAt – FK verso tavolo; evento/sessione solo sul foglio Tavoli)</div>
  <div class="setup-check" id="chk-fasce-eta">⬜ Foglio <strong>FasceEta</strong> (fasciaId / fascia / ordine / attivo / note)</div>
  <div class="setup-check" id="chk-sistemi-gioco">⬜ Foglio <strong>SistemiGioco</strong> (sistema / attivo / ordine / note)</div>
  <div class="setup-check" id="chk-luoghi">⬜ Foglio <strong>Luoghi</strong> (nomeLuogo / indirizzo / attivo / createdAt / updatedAt / note)</div>
  <div class="setup-check" id="chk-utenti">⬜ Foglio <strong>Utenti</strong> (uuid / email / nome / cellulare / primaPrenotazione / ultimaPrenotazione / totPrenotazioni / eventiDiversi / note)</div>
  <div class="setup-check" id="chk-avvisi-eventi">⬜ Foglio <strong>AvvisiEventi</strong> (storico invii evento/utente – avvisoId / eventId / uuid / email / nome / destinatarioTipo / stato / sentAt / errore / note)</div>
- <div class="setup-check" id="chk-masters">⬜ Foglio <strong>Masters</strong> (masterId / nome / nick / email / cellulare / primaAssegnazione / ultimaAssegnazione / totTavoli / eventiDiversi / sessioniDiverse / note)</div>
+ <div class="setup-check" id="chk-membri">⬜ Foglio <strong>Membri</strong> (membroId / nome / nick / email / cellulare / primaAssegnazione / ultimaAssegnazione / totTavoli / eventiDiversi / sessioniDiverse / note)</div>
  <div class="setup-check" id="chk-partecipanti">⬜ Foglio <strong>Partecipanti</strong> (co-prenotanti / inviti – participantId / bookingId / eventId / sessioneId / ownerUuid / participantUuid / nome / email / statoInvito / ruolo / inviteToken / tokenScadenzaIso / createdAt / updatedAt / nomeCompleto)</div>
  <div class="setup-check" id="chk-amicizie">⬜ Foglio <strong>Amicizie</strong> (rubrica utente – friendId / ownerUuid / nome / email / cellulare / note / createdAt / updatedAt / stato)</div>
  <div class="setup-check" id="chk-migrazioni">⬜ Foglio <strong>Migrazioni</strong> (id / descrizione / data_esecuzione – log migrazioni schema)</div>
@@ -1226,7 +1223,7 @@
  Esegui questo job per popolare o riallineare il foglio <code>Utenti</code> usando <strong>tutte</strong> le prenotazioni presenti nel file Risposte (anche storiche).
  </p>
  <button class="btn btn-o btn-sm" onclick="runRicostruisciUtenti()">🧮 Ricostruisci elenco utenti da Risposte</button>
- <button class="btn btn-o btn-sm" onclick="runRicostruisciMasters()">🧙 Ricostruisci elenco master da Tavoli</button>
+ <button class="btn btn-o btn-sm" onclick="runRicostruisciMembri()">🧙 Ricostruisci elenco membri da Tavoli</button>
  <button class="btn btn-o btn-sm" onclick="orgRicostruisciAvventureLegacyDaTavoli()">🧩 Ricostruisci Avventure (legacy)</button>
  <button class="btn btn-o btn-sm" onclick="runRipristinoStoricoSicuro()">🩹 Ripristino storico sicuro</button>
  <div style="height:10px"></div>
@@ -1288,26 +1285,26 @@
  </div>
 
  <!-- OVERLAY PASSWORD CO-ORGANIZZATORE -->
- <div id="sede-pwd-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiSedePwdOverlay()" role="dialog" aria-modal="true" aria-labelledby="sede-pwd-title">
+ <div id="collaboratore-pwd-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiCollaboratorePwdOverlay()" role="dialog" aria-modal="true" aria-labelledby="collaboratore-pwd-title">
  <div class="dialog modifica-dialog" onclick="event.stopPropagation()">
- <h3 id="sede-pwd-title" class="modifica-dialog-title">🔑 Password co-organizzatore</h3>
+ <h3 id="collaboratore-pwd-title" class="modifica-dialog-title">🔑 Password collaboratore</h3>
  <div class="modifica-content">
- <p id="sede-pwd-sub" style="font-size:13.5px;color:var(--smoke);margin-bottom:12px"></p>
- <label class="lbl" for="sede-pwd-new">Nuova password (min. 6 caratteri)</label>
+ <p id="collaboratore-pwd-sub" style="font-size:13.5px;color:var(--smoke);margin-bottom:12px"></p>
+ <label class="lbl" for="collaboratore-pwd-new">Nuova password (min. 6 caratteri)</label>
  <div class="pwd-wrap">
- <input type="password" id="sede-pwd-new" autocomplete="new-password" placeholder="••••••••••" onkeydown="if(event.key==='Enter')document.getElementById('sede-pwd-confirm').focus()">
- <button class="pwd-tog" onclick="togglePwd('sede-pwd-new')" type="button" aria-label="Mostra password">👁</button>
+ <input type="password" id="collaboratore-pwd-new" autocomplete="new-password" placeholder="••••••••••" onkeydown="if(event.key==='Enter')document.getElementById('collaboratore-pwd-confirm').focus()">
+ <button class="pwd-tog" onclick="togglePwd('collaboratore-pwd-new')" type="button" aria-label="Mostra password">👁</button>
  </div>
- <label class="lbl" for="sede-pwd-confirm" style="margin-top:10px">Ripeti password</label>
+ <label class="lbl" for="collaboratore-pwd-confirm" style="margin-top:10px">Ripeti password</label>
  <div class="pwd-wrap">
- <input type="password" id="sede-pwd-confirm" autocomplete="new-password" placeholder="••••••••••" onkeydown="if(event.key==='Enter')salvaSedePwdOverlay()">
- <button class="pwd-tog" onclick="togglePwd('sede-pwd-confirm')" type="button" aria-label="Mostra password">👁</button>
+ <input type="password" id="collaboratore-pwd-confirm" autocomplete="new-password" placeholder="••••••••••" onkeydown="if(event.key==='Enter')salvaCollaboratorePwdOverlay()">
+ <button class="pwd-tog" onclick="togglePwd('collaboratore-pwd-confirm')" type="button" aria-label="Mostra password">👁</button>
  </div>
- <p id="sede-pwd-err" class="hint" role="alert" style="color:#b71c1c;margin-top:8px;min-height:1em"></p>
+ <p id="collaboratore-pwd-err" class="hint" role="alert" style="color:#b71c1c;margin-top:8px;min-height:1em"></p>
  </div>
  <footer class="modifica-dialog-footer">
- <button type="button" class="btn btn-o btn-sm" onclick="chiudiSedePwdOverlay()">✕ Annulla</button>
- <button type="button" class="btn btn-s btn-sm" id="sede-pwd-save" onclick="salvaSedePwdOverlay()">🔑 Salva password</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="chiudiCollaboratorePwdOverlay()">✕ Annulla</button>
+ <button type="button" class="btn btn-s btn-sm" id="collaboratore-pwd-save" onclick="salvaCollaboratorePwdOverlay()">🔑 Salva password</button>
  </footer>
  </div>
  </div>
@@ -1609,7 +1606,7 @@
  <div class="field first" style="margin-top:10px">
  <label class="lbl">Messaggio per il prenotante</label>
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px">
- <button type="button" class="btn btn-o btn-sm" onclick="orgMoveApplicaTemplateMaster()">Master assente / avventura cambiata</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="orgMoveApplicaTemplateMembro()">Master assente / avventura cambiata</button>
  </div>
  <textarea id="org-move-motivo" rows="5" maxlength="500" placeholder="Es. per problemi organizzativi il master non potra essere presente; abbiamo spostato la prenotazione su un'altra avventura…" style="width:100%;resize:vertical;min-height:96px"></textarea>
  <div style="font-size:11px;color:var(--ash);margin-top:4px">Se invii l'email, questo testo viene mostrato al prenotante (puoi modificarlo prima di confermare).</div>
@@ -1690,7 +1687,7 @@
  <div class="row2" style="margin-top:8px">
  <div class="field first">
  <label class="lbl">Master</label>
- <select id="org-tav-edit-master-select" style="width:100%">
+ <select id="org-tav-edit-membro-select" style="width:100%">
  <option value="">Seleziona master</option>
  </select>
  </div>
@@ -1774,32 +1771,32 @@
  </div>
  </div>
 
- <!-- OVERLAY LINK AREA MASTER (anagrafica Masters) -->
- <div id="org-master-link-overlay" class="overlay hidden" onclick="if(event.target===this)hide('org-master-link-overlay')">
+ <!-- OVERLAY LINK AREA MASTER (anagrafica Membri) -->
+ <div id="org-membro-link-overlay" class="overlay hidden" onclick="if(event.target===this)hide('org-membro-link-overlay')">
  <div class="dialog modifica-dialog" style="max-width:520px" onclick="event.stopPropagation()">
- <h3 class="modifica-dialog-title">🔗 Link area master</h3>
+ <h3 class="modifica-dialog-title">🔗 Link area Membri Gilda</h3>
  <div class="modifica-content" style="padding-top:4px">
- <p id="org-master-link-sub" style="font-size:13px;color:var(--smoke);margin:0 0 10px;line-height:1.45">
- Condividi questo indirizzo con il master per accedere all’area personale.
+ <p id="org-membro-link-sub" style="font-size:13px;color:var(--smoke);margin:0 0 10px;line-height:1.45">
+ Condividi questo indirizzo con il membro per accedere all’area personale.
  </p>
- <input type="text" id="org-master-link-url" readonly style="width:100%;box-sizing:border-box;font-family:'DM Mono',monospace;font-size:12px;margin-bottom:12px">
+ <input type="text" id="org-membro-link-url" readonly style="width:100%;box-sizing:border-box;font-family:'DM Mono',monospace;font-size:12px;margin-bottom:12px">
  <div class="dlg-btns" style="flex-wrap:wrap;gap:8px;justify-content:flex-start;margin:0">
- <button type="button" class="btn btn-o btn-sm" onclick="orgCopiaLinkMaster()">📋 Copia</button>
- <button type="button" class="btn btn-s btn-sm" onclick="orgApriLinkMasterNuovaScheda()">Apri in nuova scheda</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="orgCopiaLinkMembro()">📋 Copia</button>
+ <button type="button" class="btn btn-s btn-sm" onclick="orgApriLinkMembroNuovaScheda()">Apri in nuova scheda</button>
  </div>
  </div>
  <footer class="modifica-dialog-footer">
- <button type="button" class="btn btn-s btn-sm" onclick="hide('org-master-link-overlay')">Chiudi</button>
+ <button type="button" class="btn btn-s btn-sm" onclick="hide('org-membro-link-overlay')">Chiudi</button>
  </footer>
  </div>
  </div>
 
- <!-- POPUP NUOVA AVVENTURA (area master) -->
- <div id="master-nuova-avventura-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMasterNuovaAvventuraPopup()">
+ <!-- POPUP NUOVA AVVENTURA (area Membri Gilda) -->
+ <div id="membro-nuova-avventura-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMembroNuovaAvventuraPopup()">
  <div class="dialog modifica-dialog" style="max-width:640px" onclick="event.stopPropagation()">
  <h3 class="modifica-dialog-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
  <span>➕ Nuova avventura</span>
- <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMasterNuovaAvventuraPopup()" aria-label="Chiudi">✕</button>
+ <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMembroNuovaAvventuraPopup()" aria-label="Chiudi">✕</button>
  </h3>
  <div class="modifica-content" style="padding-top:12px">
  <div class="row2">
@@ -1809,7 +1806,7 @@
  </div>
  <div class="field first">
  <label class="lbl">Sistema di gioco</label>
- <select id="m-new-sistema" onchange="masterOnSistemaGiocoChange()">
+ <select id="m-new-sistema" onchange="membroOnSistemaGiocoChange()">
  <option value="">— Seleziona sistema —</option>
  </select>
  <input type="text" id="m-new-sistema-custom" class="hidden" placeholder="Inserisci nuovo sistema di gioco" style="margin-top:8px">
@@ -1856,18 +1853,18 @@
  </div>
  <footer class="modifica-dialog-footer">
  <div class="act-bar">
- <button type="button" class="btn btn-o btn-sm" onclick="chiudiMasterNuovaAvventuraPopup()">Annulla</button>
- <button type="button" class="btn btn-s" id="m-new-submit" onclick="salvaNuovaAvventuraDaMaster()">💾 Crea avventura</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="chiudiMembroNuovaAvventuraPopup()">Annulla</button>
+ <button type="button" class="btn btn-s" id="m-new-submit" onclick="salvaNuovaAvventuraDaMembro()">💾 Crea avventura</button>
  </div>
  </footer>
  </div>
  </div>
 
- <div id="master-modifica-info-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMasterModificaInfoPopup()">
+ <div id="membro-modifica-info-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMembroModificaInfoPopup()">
  <div class="dialog modifica-dialog" style="max-width:540px" onclick="event.stopPropagation()">
  <h3 class="modifica-dialog-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
- <span>👤 Modifica informazioni master</span>
- <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMasterModificaInfoPopup()" aria-label="Chiudi">✕</button>
+ <span>👤 Modifica informazioni membro</span>
+ <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMembroModificaInfoPopup()" aria-label="Chiudi">✕</button>
  </h3>
  <div class="modifica-content" style="padding-top:12px">
  <div class="row2">
@@ -1893,18 +1890,18 @@
  </div>
  <footer class="modifica-dialog-footer">
  <div class="act-bar">
- <button type="button" class="btn btn-o btn-sm" onclick="chiudiMasterModificaInfoPopup()">Annulla</button>
- <button type="button" class="btn btn-s btn-sm" id="m-info-submit" onclick="salvaMasterInfoDaPopup()">💾 Salva</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="chiudiMembroModificaInfoPopup()">Annulla</button>
+ <button type="button" class="btn btn-s btn-sm" id="m-info-submit" onclick="salvaMembroInfoDaPopup()">💾 Salva</button>
  </div>
  </footer>
  </div>
  </div>
 
- <div id="master-gestione-avventura-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMasterGestioneAvventuraPopup()">
+ <div id="membro-gestione-avventura-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMembroGestioneAvventuraPopup()">
  <div class="dialog modifica-dialog" style="max-width:680px" onclick="event.stopPropagation()">
  <h3 class="modifica-dialog-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
  <span>🧩 Gestisci avventura</span>
- <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMasterGestioneAvventuraPopup()" aria-label="Chiudi">✕</button>
+ <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMembroGestioneAvventuraPopup()" aria-label="Chiudi">✕</button>
  </h3>
  <div class="modifica-content" style="padding-top:12px">
  <input type="hidden" id="m-edit-avventura-id">
@@ -1973,21 +1970,21 @@
  </div>
  <footer class="modifica-dialog-footer">
  <div class="act-bar" style="justify-content:space-between;width:100%">
- <button type="button" class="btn btn-d btn-sm" onclick="masterEliminaAvventuraDaPopup()">🗑️ Elimina</button>
+ <button type="button" class="btn btn-d btn-sm" onclick="membroEliminaAvventuraDaPopup()">🗑️ Elimina</button>
  <div style="display:flex;gap:8px;flex-wrap:wrap">
- <button type="button" class="btn btn-o btn-sm" onclick="chiudiMasterGestioneAvventuraPopup()">Annulla</button>
- <button type="button" class="btn btn-s btn-sm" id="m-edit-submit" onclick="masterSalvaModificaAvventuraDaPopup()">💾 Salva modifiche</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="chiudiMembroGestioneAvventuraPopup()">Annulla</button>
+ <button type="button" class="btn btn-s btn-sm" id="m-edit-submit" onclick="membroSalvaModificaAvventuraDaPopup()">💾 Salva modifiche</button>
  </div>
  </div>
  </footer>
  </div>
  </div>
 
- <div id="master-prendi-tavolo-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMasterPrendiTavoloPopup()">
+ <div id="membro-prendi-tavolo-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMembroPrendiTavoloPopup()">
  <div class="dialog modifica-dialog" style="max-width:560px" onclick="event.stopPropagation()">
  <h3 class="modifica-dialog-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
  <span>🎯 Fai il Master</span>
- <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMasterPrendiTavoloPopup()" aria-label="Chiudi">✕</button>
+ <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMembroPrendiTavoloPopup()" aria-label="Chiudi">✕</button>
  </h3>
  <div class="modifica-content" style="padding-top:12px">
  <input type="hidden" id="m-prendi-event-id">
@@ -2005,40 +2002,40 @@
  </div>
  <footer class="modifica-dialog-footer">
  <div class="act-bar">
- <button type="button" class="btn btn-o btn-sm" onclick="chiudiMasterPrendiTavoloPopup()">Annulla</button>
- <button type="button" class="btn btn-s btn-sm" id="m-prendi-submit" onclick="confermaMasterPrendiTavolo()">🎯 Fai il Master</button>
+ <button type="button" class="btn btn-o btn-sm" onclick="chiudiMembroPrendiTavoloPopup()">Annulla</button>
+ <button type="button" class="btn btn-s btn-sm" id="m-prendi-submit" onclick="confermaMembroPrendiTavolo()">🎯 Fai il Master</button>
  </div>
  </footer>
  </div>
  </div>
 
- <div id="master-impegno-dettaglio-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMasterImpegnoDettaglioPopup()">
+ <div id="membro-impegno-dettaglio-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMembroImpegnoDettaglioPopup()">
  <div class="dialog modifica-dialog" style="max-width:620px" onclick="event.stopPropagation()">
  <h3 class="modifica-dialog-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
  <span>📋 Dettaglio avventura</span>
- <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMasterImpegnoDettaglioPopup()" aria-label="Chiudi">✕</button>
+ <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMembroImpegnoDettaglioPopup()" aria-label="Chiudi">✕</button>
  </h3>
  <div class="modifica-content" style="padding-top:12px">
  <div id="m-impegno-dettaglio-content" style="font-size:13.5px;line-height:1.6;color:var(--ink2)"></div>
  </div>
  <footer class="modifica-dialog-footer">
  <div class="act-bar">
- <button type="button" class="btn btn-s btn-sm" onclick="chiudiMasterImpegnoDettaglioPopup()">Chiudi</button>
+ <button type="button" class="btn btn-s btn-sm" onclick="chiudiMembroImpegnoDettaglioPopup()">Chiudi</button>
  </div>
  </footer>
  </div>
  </div>
 
- <div id="master-avventura-storico-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMasterStoricoAvventuraPopup()">
+ <div id="membro-avventura-storico-overlay" class="overlay hidden" onclick="if(event.target===this)chiudiMembroStoricoAvventuraPopup()">
  <div class="dialog modifica-dialog" style="max-width:700px" onclick="event.stopPropagation()">
  <h3 class="modifica-dialog-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
  <span id="m-storico-title">🗂️ Storico avventura</span>
- <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMasterStoricoAvventuraPopup()" aria-label="Chiudi">✕</button>
+ <button type="button" class="btn btn-o btn-sm user-detail-close" onclick="chiudiMembroStoricoAvventuraPopup()" aria-label="Chiudi">✕</button>
  </h3>
  <div class="modifica-content" style="padding-top:12px">
  <div class="field first" style="margin-bottom:10px;max-width:220px">
  <label class="lbl">Ordine</label>
- <select id="m-storico-order" onchange="renderMasterStoricoAvventuraContent()">
+ <select id="m-storico-order" onchange="renderMembroStoricoAvventuraContent()">
  <option value="desc">Decrescente</option>
  <option value="asc">Crescente</option>
  </select>
@@ -2047,7 +2044,7 @@
  </div>
  <footer class="modifica-dialog-footer">
  <div class="act-bar">
- <button type="button" class="btn btn-s btn-sm" onclick="chiudiMasterStoricoAvventuraPopup()">Chiudi</button>
+ <button type="button" class="btn btn-s btn-sm" onclick="chiudiMembroStoricoAvventuraPopup()">Chiudi</button>
  </div>
  </footer>
  </div>

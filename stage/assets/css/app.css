@@ -294,27 +294,27 @@ body::after{
 #app{
  padding-top:var(--org-header-offset, 120px);
 }
-body.mode-master #app.wrap{
+body.mode-membro #app.wrap{
  max-width:none;
  width:100%;
 }
 /* Master: niente texture beige sotto l'header (resta la fascia marrone ::after) */
-body.mode-master::before{
+body.mode-membro::before{
  display:none !important;
  content:none !important;
 }
-body.mode-master.master-dashboard,
-body.mode-master.sede-dashboard{
+body.mode-membro.membro-dashboard,
+body.mode-membro.collaboratore-dashboard{
  --shadow: 0 1px 0 rgba(26,14,6,.06);
  --shadow-l: 0 1px 0 rgba(26,14,6,.08);
 }
-body.mode-master #app-header,
-body.mode-master header,
-body.mode-master header.header-org{
+body.mode-membro #app-header,
+body.mode-membro header,
+body.mode-membro header.header-org{
  box-shadow:none !important;
 }
-body.mode-master.master-dashboard .card,
-body.mode-master.master-dashboard .card:hover{
+body.mode-membro.membro-dashboard .card,
+body.mode-membro.membro-dashboard .card:hover{
  box-shadow:var(--shadow);
 }
 /* Tablet: header a 2 righe se le macro non ci stanno in linea */
@@ -461,33 +461,33 @@ header:not(.header-org) .org-macro-tabs{
 header:not(.header-org) .h-trailing{
  display:contents;
 }
-#master-macro-tabs[hidden],
-#sede-macro-tabs[hidden]{
+#membro-macro-tabs[hidden],
+#collaboratore-macro-tabs[hidden]{
  display:none !important;
 }
-body:not(.mode-master) #h-master-actions,
-body:not(.master-dashboard) #h-master-actions,
-body.sede-dashboard #h-master-actions{
+body:not(.mode-membro) #h-membro-actions,
+body:not(.membro-dashboard) #h-membro-actions,
+body.collaboratore-dashboard #h-membro-actions{
  display:none !important;
 }
-body.mode-master.master-dashboard:not(.sede-dashboard) #h-master-actions.is-visible{
+body.mode-membro.membro-dashboard:not(.collaboratore-dashboard) #h-membro-actions.is-visible{
  display:inline-flex !important;
 }
-body:not(.sede-dashboard) #h-sede-actions,
-body:not(.mode-master) #h-sede-actions{
+body:not(.collaboratore-dashboard) #h-collaboratore-actions,
+body:not(.mode-membro) #h-collaboratore-actions{
  display:none !important;
 }
-body.mode-master.sede-dashboard #h-sede-actions.is-visible{
+body.mode-membro.collaboratore-dashboard #h-collaboratore-actions.is-visible{
  display:inline-flex !important;
 }
-.master-profile-grid{
+.membro-profile-grid{
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
  gap:12px;
 }
-/* Accesso sede (picker) */
-.sede-login-box{max-width:420px}
-.sede-login-list{
+/* Accesso collaboratore (picker) */
+.collaboratore-login-box{max-width:420px}
+.collaboratore-login-list{
  display:flex;
  flex-direction:column;
  gap:10px;
@@ -496,7 +496,7 @@ body.mode-master.sede-dashboard #h-sede-actions.is-visible{
  overflow:auto;
  padding-right:2px;
 }
-.sede-login-item{
+.collaboratore-login-item{
  display:flex;
  align-items:center;
  justify-content:space-between;
@@ -512,24 +512,24 @@ body.mode-master.sede-dashboard #h-sede-actions.is-visible{
  font:inherit;
  color:inherit;
 }
-.sede-login-item:hover{
+.collaboratore-login-item:hover{
  border-color:var(--ember);
  transform:translateY(-1px);
  box-shadow:var(--shadow);
 }
-.sede-login-item-nome{
+.collaboratore-login-item-nome{
  font-family:var(--font-d);
  font-size:15px;
  color:var(--ember2);
  letter-spacing:.03em;
 }
-.sede-login-item-addr{
+.collaboratore-login-item-addr{
  margin-top:3px;
  font-size:12px;
  color:var(--smoke);
  font-style:italic;
 }
-.sede-login-item-cta{
+.collaboratore-login-item-cta{
  font-family:var(--font-m);
  font-size:11px;
  font-weight:700;
@@ -539,7 +539,7 @@ body.mode-master.sede-dashboard #h-sede-actions.is-visible{
  white-space:nowrap;
  flex-shrink:0;
 }
-.sede-login-empty{
+.collaboratore-login-empty{
  text-align:center;
  padding:22px 12px;
  color:var(--ash);
@@ -548,26 +548,26 @@ body.mode-master.sede-dashboard #h-sede-actions.is-visible{
  border:2px dashed var(--vellum2);
  border-radius:var(--radius);
 }
-.sede-auth-nome{
+.collaboratore-auth-nome{
  font-family:var(--font-d);
  font-size:18px;
  color:var(--ember2);
  letter-spacing:.03em;
  margin-bottom:4px;
 }
-.sede-auth-meta{
+.collaboratore-auth-meta{
  font-size:13px;
  color:var(--smoke);
  font-style:italic;
  margin-bottom:14px;
 }
-.sede-auth-tabs{
+.collaboratore-auth-tabs{
  display:flex;
  gap:8px;
  margin-bottom:14px;
  flex-wrap:wrap;
 }
-.sede-auth-tab{
+.collaboratore-auth-tab{
  flex:1;
  min-width:120px;
  padding:9px 12px;
@@ -580,14 +580,14 @@ body.mode-master.sede-dashboard #h-sede-actions.is-visible{
  color:var(--smoke);
  cursor:pointer;
 }
-.sede-auth-tab.active{
+.collaboratore-auth-tab.active{
  background:linear-gradient(135deg,var(--ember2),var(--ember));
  border-color:var(--ember);
  color:#fff;
 }
 
-/* Area co-organizzatore */
-body.mode-master.sede-dashboard #app.wrap{
+/* Area collaboratore */
+body.mode-membro.collaboratore-dashboard #app.wrap{
  max-width:none;
  width:100%;
  margin-left:0;
@@ -596,7 +596,7 @@ body.mode-master.sede-dashboard #app.wrap{
  padding-right:0 !important;
  box-sizing:border-box;
 }
-#sede-main{
+#collaboratore-main{
  box-sizing:border-box;
  width:100%;
  max-width:none;
@@ -605,9 +605,9 @@ body.mode-master.sede-dashboard #app.wrap{
  padding-left:var(--page-inline);
  padding-right:var(--page-inline);
 }
-#sede-main .sede-profile-card{margin-bottom:14px}
-#sede-main .sede-profile-card .card-body{padding:10px 14px !important}
-#sede-main .sede-profile-meta{
+#collaboratore-main .collaboratore-profile-card{margin-bottom:14px}
+#collaboratore-main .collaboratore-profile-card .card-body{padding:10px 14px !important}
+#collaboratore-main .collaboratore-profile-meta{
  display:flex;
  flex-wrap:wrap;
  gap:4px 14px;
@@ -615,20 +615,20 @@ body.mode-master.sede-dashboard #app.wrap{
  color:var(--ink2);
  line-height:1.45;
 }
-#sede-main .sede-profile-meta span{color:var(--smoke)}
-#sede-main.is-event-open .sede-profile-card{display:none}
-#sede-main .mappa-ev-grid{margin-top:4px}
-#sede-main .coorg-events-head{margin:2px 0 14px}
-#sede-main .coorg-events-head .sec-title{margin:0 0 4px}
-#sede-main .coorg-events-head .org-tab-desc{margin:0}
-#sede-main .coorg-event-panel{
+#collaboratore-main .collaboratore-profile-meta span{color:var(--smoke)}
+#collaboratore-main.is-event-open .collaboratore-profile-card{display:none}
+#collaboratore-main .mappa-ev-grid{margin-top:4px}
+#collaboratore-main .coorg-events-head{margin:2px 0 14px}
+#collaboratore-main .coorg-events-head .sec-title{margin:0 0 4px}
+#collaboratore-main .coorg-events-head .org-tab-desc{margin:0}
+#collaboratore-main .coorg-event-panel{
  border:1px solid var(--vellum);
  background:var(--parch3);
  border-radius:var(--radius-l);
  padding:0;
  overflow:hidden;
 }
-#sede-main .coorg-event-top{
+#collaboratore-main .coorg-event-top{
  display:flex;
  align-items:flex-start;
  gap:12px;
@@ -636,11 +636,11 @@ body.mode-master.sede-dashboard #app.wrap{
  background:linear-gradient(180deg, rgba(253,246,236,.98), var(--parch3));
  border-bottom:1px solid var(--vellum);
 }
-#sede-main .sede-det-back{
+#collaboratore-main .collaboratore-det-back{
  flex:0 0 auto;
  margin:2px 0 0;
 }
-#sede-main .sede-det-bar{
+#collaboratore-main .collaboratore-det-bar{
  display:flex;
  align-items:flex-start;
  justify-content:space-between;
@@ -651,15 +651,15 @@ body.mode-master.sede-dashboard #app.wrap{
  padding:0;
  border:0;
 }
-#sede-main .sede-det-bar-left{min-width:0;flex:1}
-#sede-main #sede-det-title{
+#collaboratore-main .collaboratore-det-bar-left{min-width:0;flex:1}
+#collaboratore-main #collaboratore-det-title{
  font-family:var(--font-d);
  font-size:clamp(20px, 2.2vw, 26px);
  letter-spacing:.03em;
  color:var(--ember2);
  line-height:1.15;
 }
-#sede-main #sede-det-meta{
+#collaboratore-main #collaboratore-det-meta{
  display:flex;
  flex-wrap:wrap;
  align-items:center;
@@ -668,7 +668,7 @@ body.mode-master.sede-dashboard #app.wrap{
  font-size:13px;
  color:var(--smoke);
 }
-#sede-main .coorg-status{
+#collaboratore-main .coorg-status{
  display:inline-flex;
  align-items:center;
  padding:2px 8px;
@@ -679,10 +679,10 @@ body.mode-master.sede-dashboard #app.wrap{
  letter-spacing:.06em;
  text-transform:uppercase;
 }
-#sede-main .coorg-status.on{background:rgba(46,125,50,.12);color:#2e7d32}
-#sede-main .coorg-status.off{background:rgba(92,46,14,.08);color:var(--ash)}
-#sede-main .coorg-status.past{background:rgba(90,122,160,.14);color:#3d5a80}
-#sede-main .coorg-sess-bar{
+#collaboratore-main .coorg-status.on{background:rgba(46,125,50,.12);color:#2e7d32}
+#collaboratore-main .coorg-status.off{background:rgba(92,46,14,.08);color:var(--ash)}
+#collaboratore-main .coorg-status.past{background:rgba(90,122,160,.14);color:#3d5a80}
+#collaboratore-main .coorg-sess-bar{
  display:flex;
  align-items:center;
  gap:10px;
@@ -691,7 +691,7 @@ body.mode-master.sede-dashboard #app.wrap{
  border-bottom:1px solid var(--vellum);
  background:rgba(253,246,236,.45);
 }
-#sede-main .coorg-sess-label{
+#collaboratore-main .coorg-sess-label{
  font-family:var(--font-m);
  font-size:10px;
  letter-spacing:.1em;
@@ -700,8 +700,8 @@ body.mode-master.sede-dashboard #app.wrap{
  margin:0;
  flex:0 0 auto;
 }
-#sede-main .coorg-sess-tabs,
-#sede-main #sede-sess-tabs{
+#collaboratore-main .coorg-sess-tabs,
+#collaboratore-main #collaboratore-sess-tabs{
  display:flex;
  flex-wrap:wrap;
  gap:6px;
@@ -709,7 +709,7 @@ body.mode-master.sede-dashboard #app.wrap{
  flex:1 1 auto;
  min-width:0;
 }
-#sede-main .coorg-sess-tab{
+#collaboratore-main .coorg-sess-tab{
  display:inline-flex;
  align-items:baseline;
  gap:8px;
@@ -723,30 +723,30 @@ body.mode-master.sede-dashboard #app.wrap{
  text-align:left;
  transition:background .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
 }
-#sede-main .coorg-sess-tab:hover{
+#collaboratore-main .coorg-sess-tab:hover{
  background:rgba(192,90,30,.08);
  color:var(--ember2);
 }
-#sede-main .coorg-sess-tab.active{
+#collaboratore-main .coorg-sess-tab.active{
  border-color:var(--ember);
  background:linear-gradient(135deg,var(--ember2),var(--ember));
  color:#fff;
  box-shadow:0 2px 10px var(--glow-e);
 }
-#sede-main .coorg-sess-name{
+#collaboratore-main .coorg-sess-name{
  font-family:var(--font-d);
  font-size:13px;
  letter-spacing:.05em;
  line-height:1.1;
  color:inherit;
 }
-#sede-main .coorg-sess-time{
+#collaboratore-main .coorg-sess-time{
  font-family:var(--font-m);
  font-size:12px;
  opacity:.8;
  color:inherit;
 }
-#sede-main .coorg-sess-tab.single{
+#collaboratore-main .coorg-sess-tab.single{
  pointer-events:none;
  cursor:default;
  border-color:var(--vellum);
@@ -754,7 +754,7 @@ body.mode-master.sede-dashboard #app.wrap{
  color:var(--ember2);
  box-shadow:none;
 }
-#sede-main .sede-sess-summary{
+#collaboratore-main .collaboratore-sess-summary{
  display:flex;
  flex-wrap:wrap;
  gap:0;
@@ -762,7 +762,7 @@ body.mode-master.sede-dashboard #app.wrap{
  padding:0 8px;
  border-bottom:1px solid var(--vellum);
 }
-#sede-main .sede-chip{
+#collaboratore-main .collaboratore-chip{
  display:flex;
  flex-direction:column;
  justify-content:center;
@@ -780,8 +780,8 @@ body.mode-master.sede-dashboard #app.wrap{
  letter-spacing:.06em;
  text-transform:uppercase;
 }
-#sede-main .sede-chip:last-child{border-right:0}
-#sede-main .sede-chip strong{
+#collaboratore-main .collaboratore-chip:last-child{border-right:0}
+#collaboratore-main .collaboratore-chip strong{
  font-family:var(--font-d);
  font-size:22px;
  letter-spacing:.02em;
@@ -790,14 +790,14 @@ body.mode-master.sede-dashboard #app.wrap{
  font-weight:700;
  line-height:1.05;
 }
-#sede-main .sede-chip.ok strong{color:#2e7d32}
-#sede-main .sede-chip.warn strong{color:#e65100}
-#sede-main .sede-chip.full{
+#collaboratore-main .collaboratore-chip.ok strong{color:#2e7d32}
+#collaboratore-main .collaboratore-chip.warn strong{color:#e65100}
+#collaboratore-main .collaboratore-chip.full{
  background:rgba(198,40,40,.06);
 }
-#sede-main .sede-chip.full strong{color:#c62828}
-#sede-main .coorg-tavoli-wrap{padding:14px 16px 16px}
-#sede-main .coorg-tavoli-head{
+#collaboratore-main .collaboratore-chip.full strong{color:#c62828}
+#collaboratore-main .coorg-tavoli-wrap{padding:14px 16px 16px}
+#collaboratore-main .coorg-tavoli-head{
  display:flex;
  align-items:center;
  justify-content:space-between;
@@ -805,8 +805,8 @@ body.mode-master.sede-dashboard #app.wrap{
  flex-wrap:wrap;
  margin-bottom:8px;
 }
-#sede-main .coorg-tavoli-head .coorg-tavoli-label{margin:0}
-.sede-isc-pick-list{
+#collaboratore-main .coorg-tavoli-head .coorg-tavoli-label{margin:0}
+.collaboratore-isc-pick-list{
  display:flex;
  flex-direction:column;
  gap:10px;
@@ -814,19 +814,19 @@ body.mode-master.sede-dashboard #app.wrap{
  overflow:auto;
  padding:2px;
 }
-.sede-isc-pick-sess{
+.collaboratore-isc-pick-sess{
  border:1px solid var(--vellum);
  border-radius:10px;
  background:var(--parch3);
  padding:10px 12px;
 }
-.sede-isc-pick-sess-title{
+.collaboratore-isc-pick-sess-title{
  font-family:var(--font-d);
  font-size:13px;
  color:var(--ember2);
  margin:0 0 8px;
 }
-.sede-isc-pick-item{
+.collaboratore-isc-pick-item{
  display:flex;
  align-items:flex-start;
  gap:8px;
@@ -834,10 +834,10 @@ body.mode-master.sede-dashboard #app.wrap{
  line-height:1.35;
  margin:0 0 6px;
 }
-.sede-isc-pick-item:last-child{margin-bottom:0}
-.sede-isc-pick-item input{margin-top:3px;flex-shrink:0}
-.sede-isc-pick-meta{color:var(--ash);font-size:12px}
-#sede-main .coorg-tavoli-label{
+.collaboratore-isc-pick-item:last-child{margin-bottom:0}
+.collaboratore-isc-pick-item input{margin-top:3px;flex-shrink:0}
+.collaboratore-isc-pick-meta{color:var(--ash);font-size:12px}
+#collaboratore-main .coorg-tavoli-label{
  font-family:var(--font-m);
  font-size:10px;
  letter-spacing:.1em;
@@ -845,7 +845,7 @@ body.mode-master.sede-dashboard #app.wrap{
  color:var(--ash);
  margin:0 0 10px;
 }
-#sede-main .sede-role-badge{
+#collaboratore-main .collaboratore-role-badge{
  display:inline-block;
  margin-top:6px;
  padding:3px 9px;
@@ -856,10 +856,10 @@ body.mode-master.sede-dashboard #app.wrap{
  letter-spacing:.06em;
  text-transform:uppercase;
 }
-#sede-main .sede-role-badge.coorg{background:rgba(90,122,160,.14);color:#3d5a80}
-#sede-main .mtav-card.sede-mtav{display:flex;flex-direction:column;min-height:100%}
-#sede-main .mtav-card.sede-mtav .mtav-body{flex:1}
-#sede-main .mtav-card.sede-mtav .mtav-card-actions{
+#collaboratore-main .collaboratore-role-badge.coorg{background:rgba(90,122,160,.14);color:#3d5a80}
+#collaboratore-main .mtav-card.collaboratore-mtav{display:flex;flex-direction:column;min-height:100%}
+#collaboratore-main .mtav-card.collaboratore-mtav .mtav-body{flex:1}
+#collaboratore-main .mtav-card.collaboratore-mtav .mtav-card-actions{
  margin-top:auto;
  border-top:1px solid var(--vellum);
  padding:10px 12px;
@@ -867,7 +867,7 @@ body.mode-master.sede-dashboard #app.wrap{
  justify-content:flex-end;
  background:rgba(253,246,236,.55);
 }
-#sede-main .mtav-card.sede-mtav .sede-mtav-foot{
+#collaboratore-main .mtav-card.collaboratore-mtav .collaboratore-mtav-foot{
  margin-top:auto;
  border-top:1px solid var(--vellum);
  padding:8px 12px;
@@ -876,20 +876,20 @@ body.mode-master.sede-dashboard #app.wrap{
  font-style:italic;
  background:rgba(253,246,236,.4);
 }
-#sede-main .mappa-tav-grid{
+#collaboratore-main .mappa-tav-grid{
  gap:14px;
  grid-template-columns:repeat(auto-fill, minmax(260px,1fr));
 }
 @media (max-width:720px){
- #sede-main .coorg-event-top{flex-wrap:wrap}
- #sede-main .sede-sess-summary{padding:0}
- #sede-main .sede-chip{
+ #collaboratore-main .coorg-event-top{flex-wrap:wrap}
+ #collaboratore-main .collaboratore-sess-summary{padding:0}
+ #collaboratore-main .collaboratore-chip{
  flex:1 1 46%;
  border-right:0;
  border-bottom:1px solid var(--vellum);
  }
 }
-body.mode-master .wrap{
+body.mode-membro .wrap{
  overflow-x:hidden;
 }
 
@@ -961,15 +961,15 @@ header p.sub, #h-sub{
  box-shadow:0 8px 24px rgba(26,14,6,.22);
  }
  body.mode-org,
- body.mode-master,
- body:not(.mode-org):not(.mode-master){
+ body.mode-membro,
+ body:not(.mode-org):not(.mode-membro){
  padding-top:0 !important;
  }
  body.mode-org #app-header,
  body.mode-org header,
- body.mode-master #app-header,
- body.mode-master header,
- body:not(.mode-org):not(.mode-master) #app-header,
+ body.mode-membro #app-header,
+ body.mode-membro header,
+ body:not(.mode-org):not(.mode-membro) #app-header,
  header.header-org{
  position:fixed !important;
  top:0 !important;
@@ -1033,20 +1033,20 @@ header p.sub, #h-sub{
  /* Prenotazione/utente/org/master su phone: header fixed flush, offset su #app */
  body.mode-org,
  body.mode-org.mobile-topbar-on,
- body.mode-master,
- body.mode-master.mobile-topbar-on,
- body:not(.mode-org):not(.mode-master),
- body.mobile-topbar-on:not(.mode-org):not(.mode-master){
+ body.mode-membro,
+ body.mode-membro.mobile-topbar-on,
+ body:not(.mode-org):not(.mode-membro),
+ body.mobile-topbar-on:not(.mode-org):not(.mode-membro){
  padding-top:0 !important;
  }
  body.mode-org #app-header,
  body.mode-org header,
  body.mode-org header.mobile-compact,
- body.mode-master #app-header,
- body.mode-master header,
- body.mode-master header.mobile-compact,
- body:not(.mode-org):not(.mode-master) #app-header,
- body:not(.mode-org):not(.mode-master) header.mobile-compact{
+ body.mode-membro #app-header,
+ body.mode-membro header,
+ body.mode-membro header.mobile-compact,
+ body:not(.mode-org):not(.mode-membro) #app-header,
+ body:not(.mode-org):not(.mode-membro) header.mobile-compact{
  position:fixed !important;
  top:0 !important;
  left:0 !important;
@@ -3195,7 +3195,7 @@ textarea{resize:vertical;min-height:80px;line-height:1.5}
  body.mobile-topbar-on .tabs{
  top:78px;
  }
- body.mode-org.org-dashboard .tabs, body.mode-master.master-dashboard .tabs{
+ body.mode-org.org-dashboard .tabs, body.mode-membro.membro-dashboard .tabs{
  top:0;
  }
  body.mode-org .wrap{
@@ -3207,229 +3207,229 @@ textarea{resize:vertical;min-height:80px;line-height:1.5}
  }
 
  /* ── Org smartphone: scala ridotta su tutti i componenti ── */
- body.mode-org.org-dashboard, body.mode-master.master-dashboard{
+ body.mode-org.org-dashboard, body.mode-membro.membro-dashboard{
  font-size:14px;
  }
- body.mode-org.org-dashboard header.header-org, body.mode-master.master-dashboard header.header-org{
+ body.mode-org.org-dashboard header.header-org, body.mode-membro.membro-dashboard header.header-org{
  padding:10px 12px 12px;
  }
- body.mode-org.org-dashboard header.header-org .h-logo-wrap img, body.mode-master.master-dashboard header.header-org .h-logo-wrap img{
+ body.mode-org.org-dashboard header.header-org .h-logo-wrap img, body.mode-membro.membro-dashboard header.header-org .h-logo-wrap img{
  height:34px;
  }
- body.mode-org.org-dashboard header.header-org .h-org-name, body.mode-master.master-dashboard header.header-org .h-org-name{
+ body.mode-org.org-dashboard header.header-org .h-org-name, body.mode-membro.membro-dashboard header.header-org .h-org-name{
  font-size:15px;
  max-width:min(46vw, 170px);
  }
- body.mode-org.org-dashboard header.header-org #h-title, body.mode-master.master-dashboard header.header-org #h-title{
+ body.mode-org.org-dashboard header.header-org #h-title, body.mode-membro.membro-dashboard header.header-org #h-title{
  font-size:13px;
  }
- body.mode-org.org-dashboard header.header-org #h-sub, body.mode-master.master-dashboard header.header-org #h-sub{
+ body.mode-org.org-dashboard header.header-org #h-sub, body.mode-membro.membro-dashboard header.header-org #h-sub{
  font-size:11px;
  }
- body.mode-org.org-dashboard header.header-org .org-header-btn, body.mode-master.master-dashboard header.header-org .org-header-btn{
+ body.mode-org.org-dashboard header.header-org .org-header-btn, body.mode-membro.membro-dashboard header.header-org .org-header-btn{
  padding:7px 10px;
  font-size:11px;
  min-height:36px;
  }
- body.mode-org.org-dashboard header.header-org .org-macro-tabs, body.mode-master.master-dashboard header.header-org .org-macro-tabs{
+ body.mode-org.org-dashboard header.header-org .org-macro-tabs, body.mode-membro.membro-dashboard header.header-org .org-macro-tabs{
  gap:6px;
  }
- body.mode-org.org-dashboard header.header-org .org-macro-btn, body.mode-master.master-dashboard header.header-org .org-macro-btn{
+ body.mode-org.org-dashboard header.header-org .org-macro-btn, body.mode-membro.membro-dashboard header.header-org .org-macro-btn{
  padding:8px 10px;
  font-size:12px;
  min-height:40px;
  letter-spacing:.03em;
  }
- body.mode-org.org-dashboard .wrap.wide, body.mode-master.master-dashboard .wrap.wide{
+ body.mode-org.org-dashboard .wrap.wide, body.mode-membro.membro-dashboard .wrap.wide{
  max-width:100%;
  }
- body.mode-org.org-dashboard .card, body.mode-master.master-dashboard .card{
+ body.mode-org.org-dashboard .card, body.mode-membro.membro-dashboard .card{
  margin-bottom:12px;
  border-radius:10px;
  }
- body.mode-org.org-dashboard .card-head, body.mode-master.master-dashboard .card-head{
+ body.mode-org.org-dashboard .card-head, body.mode-membro.membro-dashboard .card-head{
  padding:10px 12px;
  gap:6px;
  }
- body.mode-org.org-dashboard .card-head h2, body.mode-master.master-dashboard .card-head h2{
+ body.mode-org.org-dashboard .card-head h2, body.mode-membro.membro-dashboard .card-head h2{
  font-size:14px;
  }
- body.mode-org.org-dashboard .card-head-icon, body.mode-master.master-dashboard .card-head-icon{
+ body.mode-org.org-dashboard .card-head-icon, body.mode-membro.membro-dashboard .card-head-icon{
  font-size:16px;
  }
- body.mode-org.org-dashboard .card-body, body.mode-master.master-dashboard .card-body{
+ body.mode-org.org-dashboard .card-body, body.mode-membro.membro-dashboard .card-body{
  padding:12px 12px;
  }
- body.mode-org.org-dashboard .org-tab-desc, body.mode-master.master-dashboard .org-tab-desc{
+ body.mode-org.org-dashboard .org-tab-desc, body.mode-membro.membro-dashboard .org-tab-desc{
  font-size:12px;
  margin-bottom:10px;
  }
- body.mode-org.org-dashboard .stats-grid, body.mode-master.master-dashboard .stats-grid,
- body.mode-org.org-dashboard #org-main #org-stats-page .stats-grid, body.mode-master.master-dashboard #org-main #org-stats-page .stats-grid{
+ body.mode-org.org-dashboard .stats-grid, body.mode-membro.membro-dashboard .stats-grid,
+ body.mode-org.org-dashboard #org-main #org-stats-page .stats-grid, body.mode-membro.membro-dashboard #org-main #org-stats-page .stats-grid{
  gap:8px;
  margin-bottom:12px;
  }
- body.mode-org.org-dashboard .stat-c, body.mode-master.master-dashboard .stat-c{
+ body.mode-org.org-dashboard .stat-c, body.mode-membro.membro-dashboard .stat-c{
  padding:10px 8px;
  }
- body.mode-org.org-dashboard .stat-n, body.mode-master.master-dashboard .stat-n{
+ body.mode-org.org-dashboard .stat-n, body.mode-membro.membro-dashboard .stat-n{
  font-size:22px;
  }
- body.mode-org.org-dashboard .stat-l, body.mode-master.master-dashboard .stat-l{
+ body.mode-org.org-dashboard .stat-l, body.mode-membro.membro-dashboard .stat-l{
  font-size:9px;
  }
- body.mode-org.org-dashboard .stat-s, body.mode-master.master-dashboard .stat-s{
+ body.mode-org.org-dashboard .stat-s, body.mode-membro.membro-dashboard .stat-s{
  font-size:10px;
  }
- body.mode-org.org-dashboard .tabs, body.mode-master.master-dashboard .tabs{
+ body.mode-org.org-dashboard .tabs, body.mode-membro.membro-dashboard .tabs{
  padding:4px;
  margin-bottom:12px;
  gap:4px;
  }
- body.mode-org.org-dashboard .tab-btn, body.mode-master.master-dashboard .tab-btn{
+ body.mode-org.org-dashboard .tab-btn, body.mode-membro.membro-dashboard .tab-btn{
  min-height:34px;
  padding:6px 4px;
  font-size:9px;
  border-radius:7px;
  }
- body.mode-org.org-dashboard .btn, body.mode-master.master-dashboard .btn{
+ body.mode-org.org-dashboard .btn, body.mode-membro.membro-dashboard .btn{
  padding:7px 10px;
  font-size:10px;
  min-height:34px;
  }
- body.mode-org.org-dashboard .btn-sm, body.mode-master.master-dashboard .btn-sm{
+ body.mode-org.org-dashboard .btn-sm, body.mode-membro.membro-dashboard .btn-sm{
  padding:5px 8px;
  font-size:9px;
  min-height:30px;
  }
- body.mode-org.org-dashboard .btn-lg, body.mode-master.master-dashboard .btn-lg{
+ body.mode-org.org-dashboard .btn-lg, body.mode-membro.membro-dashboard .btn-lg{
  padding:10px 14px;
  font-size:12px;
  }
- body.mode-org.org-dashboard input[type=text], body.mode-master.master-dashboard input[type=text],
- body.mode-org.org-dashboard input[type=email], body.mode-master.master-dashboard input[type=email],
- body.mode-org.org-dashboard input[type=tel], body.mode-master.master-dashboard input[type=tel],
- body.mode-org.org-dashboard input[type=number], body.mode-master.master-dashboard input[type=number],
- body.mode-org.org-dashboard input[type=date], body.mode-master.master-dashboard input[type=date],
- body.mode-org.org-dashboard input[type=search], body.mode-master.master-dashboard input[type=search],
- body.mode-org.org-dashboard input[type=password], body.mode-master.master-dashboard input[type=password],
- body.mode-org.org-dashboard select, body.mode-master.master-dashboard select,
- body.mode-org.org-dashboard textarea, body.mode-master.master-dashboard textarea{
+ body.mode-org.org-dashboard input[type=text], body.mode-membro.membro-dashboard input[type=text],
+ body.mode-org.org-dashboard input[type=email], body.mode-membro.membro-dashboard input[type=email],
+ body.mode-org.org-dashboard input[type=tel], body.mode-membro.membro-dashboard input[type=tel],
+ body.mode-org.org-dashboard input[type=number], body.mode-membro.membro-dashboard input[type=number],
+ body.mode-org.org-dashboard input[type=date], body.mode-membro.membro-dashboard input[type=date],
+ body.mode-org.org-dashboard input[type=search], body.mode-membro.membro-dashboard input[type=search],
+ body.mode-org.org-dashboard input[type=password], body.mode-membro.membro-dashboard input[type=password],
+ body.mode-org.org-dashboard select, body.mode-membro.membro-dashboard select,
+ body.mode-org.org-dashboard textarea, body.mode-membro.membro-dashboard textarea{
  font-size:16px; /* iOS zoom */
  min-height:38px;
  padding:8px 10px;
  }
- body.mode-org.org-dashboard .sec-title, body.mode-master.master-dashboard .sec-title{
+ body.mode-org.org-dashboard .sec-title, body.mode-membro.membro-dashboard .sec-title{
  font-size:13px;
  margin-bottom:8px;
  }
- body.mode-org.org-dashboard .mappa-action-panel, body.mode-master.master-dashboard .mappa-action-panel{
+ body.mode-org.org-dashboard .mappa-action-panel, body.mode-membro.membro-dashboard .mappa-action-panel{
  padding:10px;
  margin-bottom:10px;
  }
- body.mode-org.org-dashboard .mappa-action-panel h3, body.mode-master.master-dashboard .mappa-action-panel h3{
+ body.mode-org.org-dashboard .mappa-action-panel h3, body.mode-membro.membro-dashboard .mappa-action-panel h3{
  font-size:14px;
  }
- body.mode-org.org-dashboard .mappa-action-kicker, body.mode-master.master-dashboard .mappa-action-kicker{
+ body.mode-org.org-dashboard .mappa-action-kicker, body.mode-membro.membro-dashboard .mappa-action-kicker{
  font-size:9px;
  }
- body.mode-org.org-dashboard .mappa-action-subtitle, body.mode-master.master-dashboard .mappa-action-subtitle{
+ body.mode-org.org-dashboard .mappa-action-subtitle, body.mode-membro.membro-dashboard .mappa-action-subtitle{
  font-size:12px;
  margin:6px 0 8px;
  }
- body.mode-org.org-dashboard .mappa-ev-card, body.mode-master.master-dashboard .mappa-ev-card{
+ body.mode-org.org-dashboard .mappa-ev-card, body.mode-membro.membro-dashboard .mappa-ev-card{
  padding:14px 12px;
  }
- body.mode-org.org-dashboard .mev-nome, body.mode-master.master-dashboard .mev-nome{
+ body.mode-org.org-dashboard .mev-nome, body.mode-membro.membro-dashboard .mev-nome{
  font-size:14px;
  }
- body.mode-org.org-dashboard .mev-data, body.mode-master.master-dashboard .mev-data{
+ body.mode-org.org-dashboard .mev-data, body.mode-membro.membro-dashboard .mev-data{
  font-size:11px;
  }
- body.mode-org.org-dashboard .mev-stat-n, body.mode-master.master-dashboard .mev-stat-n{
+ body.mode-org.org-dashboard .mev-stat-n, body.mode-membro.membro-dashboard .mev-stat-n{
  font-size:16px;
  }
- body.mode-org.org-dashboard .mev-stat-l, body.mode-master.master-dashboard .mev-stat-l{
+ body.mode-org.org-dashboard .mev-stat-l, body.mode-membro.membro-dashboard .mev-stat-l{
  font-size:9px;
  }
- body.mode-org.org-dashboard .mappa-detail-title, body.mode-master.master-dashboard .mappa-detail-title{
+ body.mode-org.org-dashboard .mappa-detail-title, body.mode-membro.membro-dashboard .mappa-detail-title{
  font-size:16px;
  }
- body.mode-org.org-dashboard .mappa-detail-meta, body.mode-master.master-dashboard .mappa-detail-meta{
+ body.mode-org.org-dashboard .mappa-detail-meta, body.mode-membro.membro-dashboard .mappa-detail-meta{
  font-size:11px;
  }
- body.mode-org.org-dashboard .mappa-sess-btn, body.mode-master.master-dashboard .mappa-sess-btn{
+ body.mode-org.org-dashboard .mappa-sess-btn, body.mode-membro.membro-dashboard .mappa-sess-btn{
  padding:6px 10px;
  font-size:10px;
  min-height:32px;
  }
- body.mode-org.org-dashboard .mappa-sess-subtabs .sess-subtab, body.mode-master.master-dashboard .mappa-sess-subtabs .sess-subtab{
+ body.mode-org.org-dashboard .mappa-sess-subtabs .sess-subtab, body.mode-membro.membro-dashboard .mappa-sess-subtabs .sess-subtab{
  padding:6px 10px;
  font-size:10px;
  min-height:32px;
  }
- body.mode-org.org-dashboard .mappa-ctx-card, body.mode-master.master-dashboard .mappa-ctx-card{
+ body.mode-org.org-dashboard .mappa-ctx-card, body.mode-membro.membro-dashboard .mappa-ctx-card{
  padding:8px 10px;
  margin-bottom:8px;
  }
- body.mode-org.org-dashboard .mappa-ctx-kicker, body.mode-master.master-dashboard .mappa-ctx-kicker{
+ body.mode-org.org-dashboard .mappa-ctx-kicker, body.mode-membro.membro-dashboard .mappa-ctx-kicker{
  font-size:9px;
  }
- body.mode-org.org-dashboard .mappa-ctx-stat, body.mode-master.master-dashboard .mappa-ctx-stat{
+ body.mode-org.org-dashboard .mappa-ctx-stat, body.mode-membro.membro-dashboard .mappa-ctx-stat{
  padding:5px 6px;
  }
- body.mode-org.org-dashboard .mappa-ctx-stat .n, body.mode-master.master-dashboard .mappa-ctx-stat .n,
- body.mode-org.org-dashboard .mappa-ctx-kpi-grid .mappa-ctx-stat .n, body.mode-master.master-dashboard .mappa-ctx-kpi-grid .mappa-ctx-stat .n{
+ body.mode-org.org-dashboard .mappa-ctx-stat .n, body.mode-membro.membro-dashboard .mappa-ctx-stat .n,
+ body.mode-org.org-dashboard .mappa-ctx-kpi-grid .mappa-ctx-stat .n, body.mode-membro.membro-dashboard .mappa-ctx-kpi-grid .mappa-ctx-stat .n{
  font-size:14px;
  }
- body.mode-org.org-dashboard .mappa-ctx-stat .l, body.mode-master.master-dashboard .mappa-ctx-stat .l{
+ body.mode-org.org-dashboard .mappa-ctx-stat .l, body.mode-membro.membro-dashboard .mappa-ctx-stat .l{
  font-size:8px;
  }
- body.mode-org.org-dashboard .mtav-head, body.mode-master.master-dashboard .mtav-head{
+ body.mode-org.org-dashboard .mtav-head, body.mode-membro.membro-dashboard .mtav-head{
  padding:8px 10px;
  }
- body.mode-org.org-dashboard .mtav-nome, body.mode-master.master-dashboard .mtav-nome{
+ body.mode-org.org-dashboard .mtav-nome, body.mode-membro.membro-dashboard .mtav-nome{
  font-size:12px;
  }
- body.mode-org.org-dashboard .mtav-count, body.mode-master.master-dashboard .mtav-count{
+ body.mode-org.org-dashboard .mtav-count, body.mode-membro.membro-dashboard .mtav-count{
  font-size:16px;
  }
- body.mode-org.org-dashboard .mtav-body, body.mode-master.master-dashboard .mtav-body{
+ body.mode-org.org-dashboard .mtav-body, body.mode-membro.membro-dashboard .mtav-body{
  padding:8px 10px;
  }
- body.mode-org.org-dashboard .mtav-persona, body.mode-master.master-dashboard .mtav-persona{
+ body.mode-org.org-dashboard .mtav-persona, body.mode-membro.membro-dashboard .mtav-persona{
  padding:5px 6px;
  gap:4px;
  }
- body.mode-org.org-dashboard .mtav-avatar, body.mode-master.master-dashboard .mtav-avatar{
+ body.mode-org.org-dashboard .mtav-avatar, body.mode-membro.membro-dashboard .mtav-avatar{
  width:22px;
  height:22px;
  font-size:10px;
  }
- body.mode-org.org-dashboard .mtav-pnome, body.mode-master.master-dashboard .mtav-pnome{
+ body.mode-org.org-dashboard .mtav-pnome, body.mode-membro.membro-dashboard .mtav-pnome{
  font-size:10px;
  }
- body.mode-org.org-dashboard .mtav-pdetail, body.mode-master.master-dashboard .mtav-pdetail{
+ body.mode-org.org-dashboard .mtav-pdetail, body.mode-membro.membro-dashboard .mtav-pdetail{
  font-size:9px;
  }
- body.mode-org.org-dashboard table.pren, body.mode-master.master-dashboard table.pren,
- body.mode-org.org-dashboard table.pren-mappa, body.mode-master.master-dashboard table.pren-mappa{
+ body.mode-org.org-dashboard table.pren, body.mode-membro.membro-dashboard table.pren,
+ body.mode-org.org-dashboard table.pren-mappa, body.mode-membro.membro-dashboard table.pren-mappa{
  font-size:10px;
  }
- body.mode-org.org-dashboard table.pren th, body.mode-master.master-dashboard table.pren th,
- body.mode-org.org-dashboard table.pren td, body.mode-master.master-dashboard table.pren td,
- body.mode-org.org-dashboard table.pren-mappa th, body.mode-master.master-dashboard table.pren-mappa th,
- body.mode-org.org-dashboard table.pren-mappa td, body.mode-master.master-dashboard table.pren-mappa td{
+ body.mode-org.org-dashboard table.pren th, body.mode-membro.membro-dashboard table.pren th,
+ body.mode-org.org-dashboard table.pren td, body.mode-membro.membro-dashboard table.pren td,
+ body.mode-org.org-dashboard table.pren-mappa th, body.mode-membro.membro-dashboard table.pren-mappa th,
+ body.mode-org.org-dashboard table.pren-mappa td, body.mode-membro.membro-dashboard table.pren-mappa td{
  padding:5px 3px;
  }
- body.mode-org.org-dashboard .badge, body.mode-master.master-dashboard .badge{
+ body.mode-org.org-dashboard .badge, body.mode-membro.membro-dashboard .badge{
  font-size:9px;
  padding:2px 6px;
  }
- body.mode-org.org-dashboard .filtri, body.mode-master.master-dashboard .filtri{
+ body.mode-org.org-dashboard .filtri, body.mode-membro.membro-dashboard .filtri{
  gap:6px;
  }
- body.mode-org.org-dashboard .org-list-toolbar, body.mode-master.master-dashboard .org-list-toolbar{
+ body.mode-org.org-dashboard .org-list-toolbar, body.mode-membro.membro-dashboard .org-list-toolbar{
  gap:6px;
  margin-bottom:8px;
  }
@@ -3628,36 +3628,36 @@ textarea{resize:vertical;min-height:80px;line-height:1.5}
  .card-head h2{ font-size:17px; }
 
  /* Org phone: mantiene scala compatta (override touch 44px) */
- body.mode-org.org-dashboard .wrap, body.mode-master.master-dashboard .wrap{
+ body.mode-org.org-dashboard .wrap, body.mode-membro.membro-dashboard .wrap{
  padding:8px 10px max(56px, calc(40px + env(safe-area-inset-bottom, 0px)));
  }
- body.mode-org.org-dashboard .btn, body.mode-master.master-dashboard .btn{
+ body.mode-org.org-dashboard .btn, body.mode-membro.membro-dashboard .btn{
  min-height:34px;
  font-size:10px;
  padding:7px 10px;
  }
- body.mode-org.org-dashboard .btn-sm, body.mode-master.master-dashboard .btn-sm{
+ body.mode-org.org-dashboard .btn-sm, body.mode-membro.membro-dashboard .btn-sm{
  min-height:30px;
  padding:5px 8px;
  font-size:9px;
  }
- body.mode-org.org-dashboard .btn-lg, body.mode-master.master-dashboard .btn-lg{
+ body.mode-org.org-dashboard .btn-lg, body.mode-membro.membro-dashboard .btn-lg{
  min-height:38px;
  font-size:12px;
  padding:10px 14px;
  }
- body.mode-org.org-dashboard .card-body, body.mode-master.master-dashboard .card-body{ padding:12px; }
- body.mode-org.org-dashboard .card-head h2, body.mode-master.master-dashboard .card-head h2{ font-size:14px; }
- body.mode-org.org-dashboard .mtav-card-actions .btn, body.mode-master.master-dashboard .mtav-card-actions .btn,
- body.mode-org.org-dashboard .mtav-persona-actions .btn, body.mode-master.master-dashboard .mtav-persona-actions .btn{
+ body.mode-org.org-dashboard .card-body, body.mode-membro.membro-dashboard .card-body{ padding:12px; }
+ body.mode-org.org-dashboard .card-head h2, body.mode-membro.membro-dashboard .card-head h2{ font-size:14px; }
+ body.mode-org.org-dashboard .mtav-card-actions .btn, body.mode-membro.membro-dashboard .mtav-card-actions .btn,
+ body.mode-org.org-dashboard .mtav-persona-actions .btn, body.mode-membro.membro-dashboard .mtav-persona-actions .btn{
  min-height:30px;
  font-size:9px;
  padding:5px 8px;
  }
- body.mode-org.org-dashboard #org-main #org-stats .stat-n, body.mode-master.master-dashboard #org-main #org-stats .stat-n,
- body.mode-org.org-dashboard .stat-n, body.mode-master.master-dashboard .stat-n{ font-size:20px; }
- body.mode-org.org-dashboard #org-main #org-stats .stat-c, body.mode-master.master-dashboard #org-main #org-stats .stat-c,
- body.mode-org.org-dashboard .stat-c, body.mode-master.master-dashboard .stat-c{ padding:8px 6px; }
+ body.mode-org.org-dashboard #org-main #org-stats .stat-n, body.mode-membro.membro-dashboard #org-main #org-stats .stat-n,
+ body.mode-org.org-dashboard .stat-n, body.mode-membro.membro-dashboard .stat-n{ font-size:20px; }
+ body.mode-org.org-dashboard #org-main #org-stats .stat-c, body.mode-membro.membro-dashboard #org-main #org-stats .stat-c,
+ body.mode-org.org-dashboard .stat-c, body.mode-membro.membro-dashboard .stat-c{ padding:8px 6px; }
  .home-recupera-link{
  width:100%;
  text-align:center;
@@ -5519,62 +5519,62 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  overflow:hidden;
  text-overflow:ellipsis;
 }
-.master-impegno-card{
+.membro-impegno-card{
  margin-top:8px !important;
  margin-bottom:10px !important;
 }
-.master-impegno-card .card-body{
+.membro-impegno-card .card-body{
  padding:12px 14px !important;
 }
-.master-impegno-title{
+.membro-impegno-title{
  font-family:var(--font-d);
  font-size:15px;
  line-height:1.25;
 }
-.master-impegno-meta{
+.membro-impegno-meta{
  margin-top:0;
  font-size:12px;
  line-height:1.75;
  color:var(--smoke);
 }
-.master-impegno-main{
+.membro-impegno-main{
  display:grid;
  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
  gap:10px 16px;
  align-items:start;
  margin-top:6px;
 }
-.master-impegno-actions{
+.membro-impegno-actions{
  display:flex;
  gap:6px;
  flex-wrap:wrap;
  justify-content:flex-end;
  margin-top:8px;
 }
-.master-pren-list{
+.membro-pren-list{
  margin-top:0;
  padding:0 0 0 12px;
  border-top:none;
  border-left:1px solid rgba(212,192,168,.55);
 }
 @media (max-width:720px){
- .master-impegno-main{
+ .membro-impegno-main{
  grid-template-columns:1fr;
  gap:8px;
  }
- .master-pren-list{
+ .membro-pren-list{
  padding:6px 0 0;
  border-left:none;
  border-top:1px solid rgba(212,192,168,.55);
  }
 }
-.master-pren-head{
+.membro-pren-head{
  margin-bottom:3px;
  font-size:11px;
  font-weight:600;
  color:var(--ink2);
 }
-.master-pren-legend{
+.membro-pren-legend{
  display:flex;
  flex-wrap:wrap;
  align-items:center;
@@ -5585,12 +5585,12 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  color:var(--ash);
  line-height:1.3;
 }
-.master-pren-legend .master-st-chip{
+.membro-pren-legend .membro-st-chip{
  font-size:9px;
  padding:0 5px;
  pointer-events:none;
 }
-.master-pren-row{
+.membro-pren-row{
  display:flex;
  flex-direction:column;
  align-items:stretch;
@@ -5601,16 +5601,16 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  line-height:1.3;
  color:var(--ink2);
 }
-.master-pren-row:first-of-type{border-top:none;padding-top:0}
-.master-pren-who{
+.membro-pren-row:first-of-type{border-top:none;padding-top:0}
+.membro-pren-who{
  display:flex;
  flex-wrap:wrap;
  align-items:center;
  gap:5px 6px;
  min-width:0;
 }
-.master-pren-name{font-weight:600}
-.master-pren-posti{
+.membro-pren-name{font-weight:600}
+.membro-pren-posti{
  font-size:10px;
  font-weight:600;
  color:var(--smoke);
@@ -5618,17 +5618,17 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  border-radius:4px;
  padding:0 5px;
 }
-.master-pren-stats{
+.membro-pren-stats{
  display:inline-flex;
  flex-wrap:wrap;
  align-items:center;
  gap:3px;
 }
-.master-pren-stats b{
+.membro-pren-stats b{
  font-weight:650;
  color:var(--ink2);
 }
-.master-st-chip{
+.membro-st-chip{
  display:inline-block;
  font-size:10px;
  font-weight:600;
@@ -5641,18 +5641,18 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  padding:1px 6px;
  white-space:nowrap;
 }
-.master-st-chip--muted{
+.membro-st-chip--muted{
  color:var(--smoke);
  background:rgba(212,192,168,.18);
  border-color:transparent;
  font-weight:500;
 }
-.master-st-chip--questa{
+.membro-st-chip--questa{
  color:var(--ember2);
  background:rgba(192,90,30,.12);
  border-color:rgba(192,90,30,.28);
 }
-.master-st-chip--prima{
+.membro-st-chip--prima{
  color:var(--ink2);
  background:rgba(90,120,90,.1);
  border-color:rgba(90,120,90,.28);
@@ -5739,7 +5739,7 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  font-weight:inherit;
 }
 .acc-row-nome .mtav-pnome-btn,
-.master-pren-name .mtav-pnome-btn,
+.membro-pren-name .mtav-pnome-btn,
 .mattesa-nome .mtav-pnome-btn{
  font-weight:inherit;
 }
@@ -5757,26 +5757,26 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  color:var(--ink2);
 }
 .org-profilo-list .meta{ font-size:12px; color:var(--ash); }
-.master-st-avv--current .master-st-avv-title{
+.membro-st-avv--current .membro-st-avv-title{
  color:var(--ember2);
 }
-.master-st-block{
+.membro-st-block{
  margin-top:5px;
  display:flex;
  flex-direction:column;
  gap:5px;
 }
-.master-st-pills{
+.membro-st-pills{
  display:flex;
  flex-wrap:wrap;
  gap:4px;
 }
-.master-st-note{
+.membro-st-note{
  font-size:10px;
  color:var(--smoke);
  font-style:italic;
 }
-.master-st-list{
+.membro-st-list{
  list-style:none;
  margin:0;
  padding:0;
@@ -5784,34 +5784,34 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  flex-direction:column;
  gap:5px;
 }
-.master-st-avv{
+.membro-st-avv{
  padding:4px 0 0;
  border-top:1px solid rgba(212,192,168,.55);
 }
-.master-st-avv:first-child{
+.membro-st-avv:first-child{
  border-top:none;
  padding-top:0;
 }
-.master-st-avv-title{
+.membro-st-avv-title{
  font-size:11px;
  font-weight:600;
  color:var(--ink2);
  line-height:1.3;
 }
-.master-st-avv-count{
+.membro-st-avv-count{
  margin-left:6px;
  font-size:10px;
  font-weight:500;
  color:var(--smoke);
 }
-.master-st-avv-evs{
+.membro-st-avv-evs{
  margin-top:1px;
  font-size:10px;
  color:var(--ash);
  line-height:1.35;
  white-space:normal;
 }
-.master-pren-coparts{
+.membro-pren-coparts{
  width:100%;
  margin-top:2px;
  padding:2px 0 0 8px;
@@ -5820,7 +5820,7 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  flex-direction:column;
  gap:3px;
 }
-.master-pren-copart{
+.membro-pren-copart{
  display:flex;
  flex-wrap:wrap;
  align-items:center;
@@ -5828,27 +5828,27 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  font-size:11px;
  color:var(--smoke);
 }
-.master-pren-copart-name{
+.membro-pren-copart-name{
  font-weight:600;
  color:var(--ink2);
 }
-.master-pren-copart-name::before{
+.membro-pren-copart-name::before{
  content:"con ";
  color:var(--ash);
  font-weight:400;
 }
-.master-pren-copart .master-st-chip{font-size:9px;padding:0 4px}
-.master-pren-copart-unk{
+.membro-pren-copart .membro-st-chip{font-size:9px;padding:0 4px}
+.membro-pren-copart-unk{
  font-size:10px;
  font-style:italic;
  color:var(--ash);
 }
-.master-st-copart-block{
+.membro-st-copart-block{
  margin-top:6px;
  padding-top:5px;
  border-top:1px dashed rgba(212,192,168,.7);
 }
-.master-st-copart-title{
+.membro-st-copart-title{
  font-size:10px;
  font-weight:600;
  color:var(--ember2);
@@ -5856,11 +5856,11 @@ table.pren td{padding:11px 14px;vertical-align:middle;font-family:var(--font-b)}
  text-transform:uppercase;
  margin-bottom:4px;
 }
-.master-st-copart-item{
+.membro-st-copart-item{
  margin-top:4px;
  padding:4px 0 0;
 }
-.master-st-copart-item .master-st-avv-title{
+.membro-st-copart-item .membro-st-avv-title{
  font-size:11px;
 }
 .mtav-prenotante-ref{
@@ -7324,7 +7324,7 @@ body.acc-dashboard #accoglienza-main .acc-lista{
 
 /* Touch: bersagli di almeno 44px su schermi touch (tab, sottopagine, pillole) */
 @media (pointer:coarse){
- body.mode-org.org-dashboard .tab-btn, body.mode-master.master-dashboard .tab-btn, body.mode-org.org-dashboard .org-macro-btn, body.mode-master.master-dashboard .org-macro-btn, .mappa-subtab, .utenti-subtab, .eventi-subtab, .sess-subtab, .mappa-sess-btn{ min-height:44px; }
+ body.mode-org.org-dashboard .tab-btn, body.mode-membro.membro-dashboard .tab-btn, body.mode-org.org-dashboard .org-macro-btn, body.mode-membro.membro-dashboard .org-macro-btn, .mappa-subtab, .utenti-subtab, .eventi-subtab, .sess-subtab, .mappa-sess-btn{ min-height:44px; }
 }
 
 /* Correzioni UX sul CSS legacy: non cambiano palette, gradienti o pillole.
@@ -7675,7 +7675,7 @@ body{
   }
 }
 
-/* Telefono e tablet: aree organizzatore, master, utente, sede e accoglienza.
+/* Telefono e tablet: aree organizzatore, master, utente, collaboratore e accoglienza.
    I controlli restano abbastanza grandi da toccarli, le tabelle scorrono di lato. */
 @media (max-width: 1100px){
   .tbl-wrap{
@@ -7685,35 +7685,35 @@ body{
   table.pren{ min-width:560px; }
   #org-main input, #org-main select, #org-main textarea,
   #user-main input, #user-main select, #user-main textarea,
-  #master-main input, #master-main select, #master-main textarea,
-  #sede-main input, #sede-main select, #sede-main textarea,
+  #membro-main input, #membro-main select, #membro-main textarea,
+  #collaboratore-main input, #collaboratore-main select, #collaboratore-main textarea,
   #accoglienza-main input, #accoglienza-main select, #accoglienza-main textarea{
     font-size:16px;
   }
   body.mode-org.org-dashboard .btn,
-  body.mode-master.master-dashboard .btn,
+  body.mode-membro.membro-dashboard .btn,
   #accoglienza-main .btn,
-  #sede-main .btn,
+  #collaboratore-main .btn,
   #user-main .btn,
-  #master-main .btn{
+  #membro-main .btn{
     min-height:44px;
     font-size:14px;
     padding:10px 14px;
   }
   body.mode-org.org-dashboard .btn-sm,
-  body.mode-master.master-dashboard .btn-sm,
+  body.mode-membro.membro-dashboard .btn-sm,
   #accoglienza-main .btn-sm,
-  #sede-main .btn-sm,
+  #collaboratore-main .btn-sm,
   #user-main .btn-sm,
-  #master-main .btn-sm{
+  #membro-main .btn-sm{
     min-height:40px;
     font-size:13px;
     padding:8px 12px;
   }
   body.mode-org.org-dashboard .mtav-card-actions .btn,
-  body.mode-master.master-dashboard .mtav-card-actions .btn,
+  body.mode-membro.membro-dashboard .mtav-card-actions .btn,
   body.mode-org.org-dashboard .mtav-persona-actions .btn,
-  body.mode-master.master-dashboard .mtav-persona-actions .btn{
+  body.mode-membro.membro-dashboard .mtav-persona-actions .btn{
     min-height:40px;
     font-size:13px;
     padding:8px 12px;
@@ -7739,7 +7739,7 @@ body{
   }
   header.header-org .org-macro-btn,
   body.mode-org.org-dashboard header.header-org .org-macro-btn,
-  body.mode-master.master-dashboard header.header-org .org-macro-btn{
+  body.mode-membro.membro-dashboard header.header-org .org-macro-btn{
     flex:0 0 auto;
     width:auto;
     min-height:44px;
@@ -7755,7 +7755,7 @@ body{
     grid-template-columns:repeat(2, minmax(0, 1fr));
     gap:10px;
   }
-  .u-main-tabs, #master-macro-tabs, #sede-macro-tabs{
+  .u-main-tabs, #membro-macro-tabs, #collaboratore-macro-tabs{
     overflow-x:auto;
     flex-wrap:nowrap;
     -webkit-overflow-scrolling:touch;
@@ -7783,7 +7783,7 @@ header.header-org .org-macro-tabs{
   text-overflow:ellipsis;
 }
 @media (max-width:1100px){
-  /* Solo header pubblico (non dashboard org/master/sede): stack centrato */
+  /* Solo header pubblico (non dashboard org/master/collaboratore): stack centrato */
   header.mobile-compact:not(.header-org) .h-inner{
     grid-template-columns:1fr;
     justify-items:center;
@@ -7852,7 +7852,7 @@ header.header-org .org-macro-tabs{
   }
   header.header-org .org-macro-btn,
   body.mode-org.org-dashboard header.header-org .org-macro-btn,
-  body.mode-master.master-dashboard header.header-org .org-macro-btn{
+  body.mode-membro.membro-dashboard header.header-org .org-macro-btn{
     flex:1 1 0 !important;
     min-width:0 !important;
     width:auto !important;
@@ -7949,13 +7949,13 @@ body.reg-sending #loader{
 /* Prenotazioni pubbliche: #reg-main è figlio di body, dopo #app.
    #app tiene il padding dell'header anche da vuoto: in mobile quel fondo
    (circa 80px) diventa un buco tra testata e «Hai già prenotato». */
-body:not(.mode-org):not(.mode-master):has(#reg-main:not(.hidden)) #app.wrap,
-body:not(.mode-org):not(.mode-master):has(#user-main:not(.hidden)) #app.wrap{
+body:not(.mode-org):not(.mode-membro):has(#reg-main:not(.hidden)) #app.wrap,
+body:not(.mode-org):not(.mode-membro):has(#user-main:not(.hidden)) #app.wrap{
   padding-top:0;
   padding-bottom:0;
 }
-body:not(.mode-org):not(.mode-master) #reg-main,
-body:not(.mode-org):not(.mode-master) #user-main{
+body:not(.mode-org):not(.mode-membro) #reg-main,
+body:not(.mode-org):not(.mode-membro) #user-main{
   box-sizing:border-box;
   width:100%;
   max-width:none;
@@ -7964,12 +7964,12 @@ body:not(.mode-org):not(.mode-master) #user-main{
   padding-right:var(--page-inline);
   padding-bottom:max(24px, env(safe-area-inset-bottom, 0px));
 }
-body:not(.mode-org):not(.mode-master) #reg-main .home-recupera-bar{
+body:not(.mode-org):not(.mode-membro) #reg-main .home-recupera-bar{
   margin-top:0;
 }
 
 /* Partner in sola lettura (accesso = monitoraggio): nasconde le azioni di scrittura */
-body.sede-monitor .sede-write{display:none!important}
+body.collaboratore-monitor .collaboratore-write{display:none!important}
 
 /* Link secondario (accesso con codice email) */
 .login-link-btn{background:none;border:0;padding:4px;color:var(--ember2);text-decoration:underline;cursor:pointer;font-size:13px}

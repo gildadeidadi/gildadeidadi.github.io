@@ -46,7 +46,7 @@ const APP_CONFIG = window.GILDA_CONFIG || {};
  document.addEventListener("visibilitychange", () => { if (!document.hidden) controlla(); });
 })();
 // Funzioni riservate all'organizzazione: su GAS passano da gildaInvocaOrg (verifica la sessione lato server).
-const GILDA_ORG_METODI = new Set(["getDatiOrganizzatore", "getDatiRevision", "getProfiloGiocatoreOrg", "salvaOpzioniConfig", "salvaEvento", "disattivaEvento", "attivaEvento", "salvaHashPassword", "setupFogliConfig", "verificaStruttura", "eseguiMigrazioni", "inviaEmailTest", "getLogAzioni", "annullaListeAttesaPerTavolo", "inviaPromemoriaListaAttesa", "orgAggiungiIscrittoTavolo", "assegnaDaListaAttesa", "orgConfermaPresenza", "orgAggiungiSede", "orgImpostaPasswordSede", "orgImpostaPasswordMaster", "orgInviaInvitoMaster", "apriSessioneMasterDaOrg", "apriSessioneSedeDaOrg", "apriSessioneUtenteDaOrg", "orgModificaPrenotazione", "orgImpostaAttivoSede", "orgAggiungiMaster", "orgAggiungiUtente", "orgAggiornaTavoloInfo", "orgGetAvventurePerMaster", "orgResolveTavoloAdventureMaster", "orgRicostruisciAvventureDaTavoliLegacy", "orgSetTavoloVisibilePrenotazioni", "salvaLuogoConfig", "getLuoghiConfig", "aggiungiSistemaGiocoConfig", "getSistemiGiocoConfig", "aggiungiFasciaEtaConfig", "getModuloFeedbackAdmin", "salvaModuloFeedbackAdmin", "creaModuloFeedbackEvento", "eliminaModuloFeedbackEvento", "inviaModuloFeedback", "inviaNotificaNuovoEvento", "getDettaglioAvvisoEvento", "inviaAvvisoEventoAnnullato", "orgAnteprimaNonPresentati", "orgInviaMailNonPresentati", "anteprimaAvvisoNuoviTavoli", "anteprimaAvvisoNuoviGiochi", "elencaAnomaliePrenotazioni", "risolviAnomaliaPrenotazione", "ripristinaPrenotazioniStoricheCancellate", "esportaCsvEvento", "eseguiBackupFogliManuale", "getStatoBackupFogli", "ricostruisciFoglioMastersJob", "ricostruisciFoglioUtentiJob", "getStatoEmailOrganizzatore", "azioneCodaEmail","getStatoTriggerSchedulati", "installaTriggerBackupGiornaliero", "installaTriggerHealthCheckGiornaliero", "installaTriggerCodaEmailOgni30Min", "processaCodaEmailSchedulato", "archiviaLogAzioniVecchi", "purgaLogFormAzioni", "healthCheckFogliSchedulato", "resetFogliSetup", "verificaAvventureGiaGiocatePerEmailPreview", "sincronizzaEventoWordPress", "presenzaDettagli", "presenzaDettagliTutti", "orgConfermaPresenzaPartecipante", "orgConfermaTuttiPrenotazione"]);
+const GILDA_ORG_METODI = new Set(["getDatiOrganizzatore", "getDatiRevision", "getProfiloGiocatoreOrg", "salvaOpzioniConfig", "salvaEvento", "disattivaEvento", "attivaEvento", "salvaHashPassword", "setupFogliConfig", "verificaStruttura", "eseguiMigrazioni", "inviaEmailTest", "getLogAzioni", "annullaListeAttesaPerTavolo", "inviaPromemoriaListaAttesa", "orgAggiungiIscrittoTavolo", "assegnaDaListaAttesa", "orgConfermaPresenza", "orgAggiungiCollaboratore", "orgImpostaPasswordCollaboratore", "orgImpostaPasswordMembro", "orgInviaInvitoMembro", "apriSessioneMembroDaOrg", "apriSessioneCollaboratoreDaOrg", "apriSessioneUtenteDaOrg", "orgModificaPrenotazione", "orgImpostaAttivoCollaboratore", "orgAggiungiMembro", "orgAggiungiUtente", "orgAggiornaTavoloInfo", "orgGetAvventurePerMembro", "orgResolveTavoloAdventureMembro", "orgRicostruisciAvventureDaTavoliLegacy", "orgSetTavoloVisibilePrenotazioni", "salvaLuogoConfig", "getLuoghiConfig", "aggiungiSistemaGiocoConfig", "getSistemiGiocoConfig", "aggiungiFasciaEtaConfig", "getModuloFeedbackAdmin", "salvaModuloFeedbackAdmin", "creaModuloFeedbackEvento", "eliminaModuloFeedbackEvento", "inviaModuloFeedback", "inviaNotificaNuovoEvento", "getDettaglioAvvisoEvento", "inviaAvvisoEventoAnnullato", "orgAnteprimaNonPresentati", "orgInviaMailNonPresentati", "anteprimaAvvisoNuoviTavoli", "anteprimaAvvisoNuoviGiochi", "elencaAnomaliePrenotazioni", "risolviAnomaliaPrenotazione", "ripristinaPrenotazioniStoricheCancellate", "esportaCsvEvento", "eseguiBackupFogliManuale", "getStatoBackupFogli", "ricostruisciFoglioMembriJob", "ricostruisciFoglioUtentiJob", "getStatoEmailOrganizzatore", "azioneCodaEmail","getStatoTriggerSchedulati", "installaTriggerBackupGiornaliero", "installaTriggerHealthCheckGiornaliero", "installaTriggerCodaEmailOgni30Min", "processaCodaEmailSchedulato", "archiviaLogAzioniVecchi", "purgaLogFormAzioni", "healthCheckFogliSchedulato", "resetFogliSetup", "verificaAvventureGiaGiocatePerEmailPreview", "sincronizzaEventoWordPress", "presenzaDettagli", "presenzaDettagliTutti", "orgConfermaPresenzaPartecipante", "orgConfermaTuttiPrenotazione"]);
 function gildaRun() {
  const base = google.script.run;
  if (!(window.gildaApi && window.gildaApi.transport && window.gildaApi.transport() === "gas")) return base;
@@ -78,10 +78,12 @@ function gildaRun() {
 }
 const UUID = String(APP_CONFIG.uuid || "");
 const MODE = String(APP_CONFIG.mode || "");
-const PAGINA = String(APP_CONFIG.pagina || "");
+// Nomi di pagina di prima (link già inviati e pagine WordPress)
+const PAGINE_DI_PRIMA = { master: "membri", partner: "collaboratori", collaboratore: "collaboratori", sede: "collaboratori" };
+const PAGINA = PAGINE_DI_PRIMA[String(APP_CONFIG.pagina || "").toLowerCase().trim()] || String(APP_CONFIG.pagina || "");
 const FEEDBACK_PARAMS = APP_CONFIG.feedbackParams || { evento: "", sessione: "" };
-const MASTER_ID = String(APP_CONFIG.masterId || "");
-const SEDE_ID = String(APP_CONFIG.sedeId || "");
+const MEMBRO_ID = String(APP_CONFIG.membroId || "");
+const COLLABORATORE_ID = String(APP_CONFIG.collaboratoreId || "");
 const BUILD_ID = String(APP_CONFIG.buildId || "");
 // Versione in fondo alla pagina: solo il numero di versione di package.json (nessun hash di commit).
 (function mostraVersione() {
@@ -93,8 +95,8 @@ const BUILD_ID = String(APP_CONFIG.buildId || "");
 })();
 const ORG_NOME = String(APP_CONFIG.orgNome || "Gilda dei Dadi");
 const WEBAPP_URL_UTENTE = String(APP_CONFIG.webappUrlUtente || (location.origin + location.pathname));
-const WEBAPP_URL_MASTER = String(APP_CONFIG.webappUrlMaster || (location.origin + location.pathname));
-const WEBAPP_URL_SEDE = String(APP_CONFIG.webappUrlSede || (location.origin + location.pathname));
+const WEBAPP_URL_MEMBRO = String(APP_CONFIG.webappUrlMembro || (location.origin + location.pathname));
+const WEBAPP_URL_COLLABORATORE = String(APP_CONFIG.webappUrlCollaboratore || (location.origin + location.pathname));
 const HEADER_BACKGROUND_IMAGE_URL = String(APP_CONFIG.headerBackgroundImageUrl || "");
 let FASCE_ETA = [];
 
@@ -283,16 +285,16 @@ let LIVE_SYNC = {
  rev: null,
  timer: null,
  busy: false,
- /** Org / co-organizzatore: poll aggressivo così una cancellazione compare quasi subito. */
+ /** Org / collaboratore: poll aggressivo così una cancellazione compare quasi subito. */
  intervalMsOrg: 2000,
- mode: null, // "org" | "sede"
+ mode: null, // "org" | "collaboratore"
  lastFlashAt: 0
 };
 let datiUtente = null;
-let datiMaster = null;
+let datiMembro = null;
 /** Indici tab avventure master: [0]=Tutte, poi chiavi sistema (`__none__` = senza sistema). */
-let _masterAvvTabKeys = ["__all__"];
-let _masterAvvById = {};
+let _membroAvvTabKeys = ["__all__"];
+let _membroAvvById = {};
 let eventiReg = [];
 const selTav = {};
 let orgDettaglioUtenteUuid = null;
@@ -324,8 +326,8 @@ function _inviteTokenDaDoGet() {
 /** Invito co-prenotante: evita doppia esecuzione (URL + postMessage dalla pagina WordPress). */
 let _inviteFlowAvviato = false;
 let _inviteTokenCorrente = null;
-/** Iframe WP: postMessage credenziali master (fallback se lo src iframe non ha query). */
-let _gildaMasterCredsApplied = false;
+/** Iframe WP: postMessage credenziali membro (fallback se lo src iframe non ha query). */
+let _gildaMembroCredsApplied = false;
 
 function _buildPublicUtenteUrl(uuid) {
  const id = String(uuid || "").trim();
@@ -334,8 +336,8 @@ function _buildPublicUtenteUrl(uuid) {
  try {
  const u = new URL(baseRaw, window.location.origin);
  u.searchParams.delete("mode");
- u.searchParams.delete("masterId");
- u.searchParams.delete("sedeId");
+ u.searchParams.delete("membroId");
+ u.searchParams.delete("collaboratoreId");
  u.searchParams.set("pagina", "utente");
  if (id) u.searchParams.set("uuid", id);
  else u.searchParams.delete("uuid");
@@ -346,10 +348,10 @@ function _buildPublicUtenteUrl(uuid) {
  }
 }
 
-/** URL pubblico area master: come utente ma su WEBAPP_URL_MASTER + ?uuid= (stesso nome parametro). */
-function _buildUrlAreaMaster(masterId) {
- const id = String(masterId || "").trim();
- let baseRaw = String(WEBAPP_URL_MASTER || "").trim();
+/** URL pubblico area Membri Gilda: come utente ma su WEBAPP_URL_MEMBRO + ?uuid= (stesso nome parametro). */
+function _buildUrlAreaMembro(membroId) {
+ const id = String(membroId || "").trim();
+ let baseRaw = String(WEBAPP_URL_MEMBRO || "").trim();
  if (!baseRaw) {
  const u = String(WEBAPP_URL_UTENTE || "").trim();
  if (u && /\/utente\/?$/i.test(u)) baseRaw = u.replace(/\/utente\/?$/i, "/master/");
@@ -362,9 +364,9 @@ function _buildUrlAreaMaster(masterId) {
  if (!id) return baseRaw;
  try {
  const u = new URL(baseRaw, window.location.origin);
- u.searchParams.delete("masterId");
+ u.searchParams.delete("membroId");
  u.searchParams.set("uuid", id);
- if (!/\/master$/i.test(u.pathname.replace(/\/+$/, ""))) u.searchParams.set("pagina", "master");
+ if (!/\/(membri|master)$/i.test(u.pathname.replace(/\/+$/, ""))) u.searchParams.set("pagina", "membri");
  return u.toString();
  } catch (_e) {
  const sep = baseRaw.includes("?") ? "&" : "?";
@@ -372,16 +374,16 @@ function _buildUrlAreaMaster(masterId) {
  }
 }
 
-function orgMostraLinkMaster(masterId) {
- const id = String(masterId || "").trim();
- const inp = document.getElementById("org-master-link-url");
+function orgMostraLinkMembro(membroId) {
+ const id = String(membroId || "").trim();
+ const inp = document.getElementById("org-membro-link-url");
  if (!inp) return;
  if (!id) {
- flash("org-fa", "Questo master non ha un masterId: impossibile costruire il link.", "err");
+ flash("org-fa", "Questo membro non ha un membroId: impossibile costruire il link.", "err");
  return;
  }
- inp.value = _buildUrlAreaMaster(id);
- show("org-master-link-overlay");
+ inp.value = _buildUrlAreaMembro(id);
+ show("org-membro-link-overlay");
  setTimeout(() => {
  try {
  inp.focus();
@@ -390,8 +392,8 @@ function orgMostraLinkMaster(masterId) {
  }, 50);
 }
 
-function orgCopiaLinkMaster() {
- const inp = document.getElementById("org-master-link-url");
+function orgCopiaLinkMembro() {
+ const inp = document.getElementById("org-membro-link-url");
  if (!inp || !inp.value) return;
  const v = inp.value;
  navigator.clipboard.writeText(v).then(() => {
@@ -407,24 +409,24 @@ function orgCopiaLinkMaster() {
  });
 }
 
-function orgApriLinkMasterNuovaScheda() {
- const inp = document.getElementById("org-master-link-url");
+function orgApriLinkMembroNuovaScheda() {
+ const inp = document.getElementById("org-membro-link-url");
  if (!inp || !inp.value) return;
  const win = window.open(inp.value, "_blank", "noopener,noreferrer");
  if (win) try { win.opener = null; } catch (_e) {}
 }
 
-function apriMasterNuovaAvventuraPopup() {
- show("master-nuova-avventura-overlay");
+function apriMembroNuovaAvventuraPopup() {
+ show("membro-nuova-avventura-overlay");
  setTimeout(() => document.getElementById("m-new-titolo")?.focus(), 100);
 }
 
-function chiudiMasterNuovaAvventuraPopup() {
- hide("master-nuova-avventura-overlay");
+function chiudiMembroNuovaAvventuraPopup() {
+ hide("membro-nuova-avventura-overlay");
 }
 
-function apriMasterModificaInfoPopup() {
- const m = datiMaster?.master || {};
+function apriMembroModificaInfoPopup() {
+ const m = datiMembro?.master || {};
  const nomeEl = document.getElementById("m-info-nome");
  const nickEl = document.getElementById("m-info-nick");
  const emailEl = document.getElementById("m-info-email");
@@ -433,16 +435,16 @@ function apriMasterModificaInfoPopup() {
  if (nickEl) nickEl.value = String(m.nick || "");
  if (emailEl) emailEl.value = String(m.email || "");
  if (cellEl) cellEl.value = String(m.cellulare || "");
- show("master-modifica-info-overlay");
+ show("membro-modifica-info-overlay");
  setTimeout(() => nomeEl?.focus(), 80);
 }
 
-function chiudiMasterModificaInfoPopup() {
- hide("master-modifica-info-overlay");
+function chiudiMembroModificaInfoPopup() {
+ hide("membro-modifica-info-overlay");
 }
 
-function salvaMasterInfoDaPopup() {
- const cred = _masterCredential();
+function salvaMembroInfoDaPopup() {
+ const cred = _membroCredential();
  const payload = {
  nome: String(document.getElementById("m-info-nome")?.value || "").trim(),
  nick: String(document.getElementById("m-info-nick")?.value || "").trim(),
@@ -457,19 +459,19 @@ function salvaMasterInfoDaPopup() {
  endActionOverlay();
  if (btn) btn.disabled = false;
  if (!res || !res.ok) {
- flash("master-fa", "⚠️ " + (res?.errore || "Impossibile salvare le informazioni."), "err");
+ flash("membro-fa", "⚠️ " + (res?.errore || "Impossibile salvare le informazioni."), "err");
  return;
  }
- chiudiMasterModificaInfoPopup();
- flash("master-fa", "✅ " + (res.messaggio || "Informazioni aggiornate."), "ok");
- caricaAreaMaster();
+ chiudiMembroModificaInfoPopup();
+ flash("membro-fa", "✅ " + (res.messaggio || "Informazioni aggiornate."), "ok");
+ caricaAreaMembro();
  })
  .withFailureHandler(err => {
  endActionOverlay();
  if (btn) btn.disabled = false;
- flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ flash("membro-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .masterAggiornaInfo(cred, payload);
+ .membroAggiornaInfo(cred, payload);
 }
 
 function _mostraMessaggioAreaUtenteAperta() {
@@ -506,32 +508,32 @@ function gildaInviteFromParent(ev) {
 }
 
 /** Credenziali master dalla pagina WordPress (query sul parent) → iframe senza query completa. */
-function gildaMasterFromParent(ev) {
+function gildaMembroFromParent(ev) {
  if (MODE === "org") return;
  const d = ev && ev.data;
- if (!d || d.type !== "gilda-master-creds") return;
- const credExisting = _masterCredential();
- if (credExisting.masterId) return;
- const masterId = String(d.masterId || d.master || d.uuid || "").trim();
- if (!masterId) return;
- if (_gildaMasterCredsApplied) return;
- _gildaMasterCredsApplied = true;
+ if (!d || d.type !== "gilda-membro-creds") return;
+ const credExisting = _membroCredential();
+ if (credExisting.membroId) return;
+ const membroId = String(d.membroId || d.master || d.uuid || "").trim();
+ if (!membroId) return;
+ if (_gildaMembroCredsApplied) return;
+ _gildaMembroCredsApplied = true;
  try {
  const u = new URL(window.location.href);
- if (masterId) {
- u.searchParams.set("uuid", masterId);
- u.searchParams.delete("masterId");
+ if (membroId) {
+ u.searchParams.set("uuid", membroId);
+ u.searchParams.delete("membroId");
  }
- u.searchParams.set("pagina", "master");
+ u.searchParams.set("pagina", "membri");
  history.replaceState({}, "", u.toString());
  } catch (_e) {}
- setAppTitle("Area Master");
- setMasterDashboardHeader(true);
+ setAppTitle("Area Membri Gilda");
+ setMembroDashboardHeader(true);
  setHSub("Gestisci le tue avventure");
  hide("reg-main");
  hide("reg-panel");
  show("loader");
- caricaAreaMaster();
+ caricaAreaMembro();
 }
 
 function _inviteNascondiContenutoReg() {
@@ -763,31 +765,31 @@ function inviteChiudiPannello() {
  _inviteRipristinaVistaReg();
 }
 
-const MASTER_SESSION_KEY = "gilda_master_session_v1";
+const MEMBRO_SESSION_KEY = "gilda_membro_session_v1";
 
-function _masterSessionLoad(masterId) {
+function _membroSessionLoad(membroId) {
  try {
- const raw = sessionStorage.getItem(MASTER_SESSION_KEY);
+ const raw = sessionStorage.getItem(MEMBRO_SESSION_KEY);
  if (!raw) return "";
  const o = JSON.parse(raw);
- const stessoMaster = String(o?.masterId || "").toLowerCase() === String(masterId || "").trim().toLowerCase();
- return (stessoMaster && o?.sessionToken) ? String(o.sessionToken) : "";
+ const stessoMembro = String(o?.membroId || "").toLowerCase() === String(membroId || "").trim().toLowerCase();
+ return (stessoMembro && o?.sessionToken) ? String(o.sessionToken) : "";
  } catch (_e) {
  return "";
  }
 }
 
-function _masterSessionSave(masterId, sessionToken) {
+function _membroSessionSave(membroId, sessionToken) {
  try {
- sessionStorage.setItem(MASTER_SESSION_KEY, JSON.stringify({
- masterId: String(masterId || "").trim().toLowerCase(),
+ sessionStorage.setItem(MEMBRO_SESSION_KEY, JSON.stringify({
+ membroId: String(membroId || "").trim().toLowerCase(),
  sessionToken: String(sessionToken || "").trim().toLowerCase()
  }));
  } catch (_e) {}
 }
 
-function _masterSessionClear() {
- try { sessionStorage.removeItem(MASTER_SESSION_KEY); } catch (_e) {}
+function _membroSessionClear() {
+ try { sessionStorage.removeItem(MEMBRO_SESSION_KEY); } catch (_e) {}
 }
 
 // Sessione utente (30 giorni): il codice del link nelle email viene riscattato all'apertura e il token salvato nel browser.
@@ -828,43 +830,43 @@ function _riscattaFinito() {
  if (typeof dopo === "function") dopo();
 }
 
-function _masterSessioneNonValida(res) {
+function _membroSessioneNonValida(res) {
  return /Sessione scaduta|Accesso non autenticato/i.test(String(res?.errore || ""));
 }
 
-function _masterCredential() {
+function _membroCredential() {
  const params = new URLSearchParams(window.location.search);
  const paginaNorm = String(PAGINA || "").toLowerCase().trim();
- const masterIdTemplate = (typeof MASTER_ID !== "undefined") ? MASTER_ID : "";
- let masterId = String(params.get("masterId") || params.get("master") || masterIdTemplate || "").trim();
- if (!masterId && paginaNorm === "master") {
- masterId = String(params.get("uuid") || UUID || "").trim();
+ const membroIdTemplate = (typeof MEMBRO_ID !== "undefined") ? MEMBRO_ID : "";
+ let membroId = String(params.get("membroId") || params.get("masterId") || params.get("master") || membroIdTemplate || "").trim();
+ if (!membroId && paginaNorm === "membri") {
+ membroId = String(params.get("uuid") || UUID || "").trim();
  }
  // Accesso con email o password (senza uuid nel link): il master è quello della sessione salvata.
- if (!masterId) {
+ if (!membroId) {
  try {
- const o = JSON.parse(sessionStorage.getItem(MASTER_SESSION_KEY) || "null");
- masterId = String(o?.masterId || "").trim().toLowerCase();
+ const o = JSON.parse(sessionStorage.getItem(MEMBRO_SESSION_KEY) || "null");
+ membroId = String(o?.membroId || "").trim().toLowerCase();
  } catch (_e) {}
  }
  return {
- masterId,
- sessionToken: _masterSessionLoad(masterId)
+ membroId,
+ sessionToken: _membroSessionLoad(membroId)
  };
 }
 
-function _masterSistemaKey(a) {
+function _membroSistemaKey(a) {
  const s = String(a.sistemaGioco || "").trim();
  return s ? s : "__none__";
 }
 
-function _masterLabelSistemaTab(k) {
+function _membroLabelSistemaTab(k) {
  return k === "__none__" ? "Senza sistema" : String(k);
 }
 
-function switchMasterAvventureTab(btn) {
+function switchMembroAvventureTab(btn) {
  const idx = parseInt(btn.getAttribute("data-m-tab-idx") || "0", 10);
- const filterKey = _masterAvvTabKeys[idx] !== undefined ? _masterAvvTabKeys[idx] : "__all__";
+ const filterKey = _membroAvvTabKeys[idx] !== undefined ? _membroAvvTabKeys[idx] : "__all__";
  document.querySelectorAll("#m-avventure-tabs .m-avv-tab").forEach(b => b.classList.toggle("active", b === btn));
  document.querySelectorAll("#m-avventure-cards .m-avv-item").forEach(node => {
  const k = node.getAttribute("data-m-sistema") || "";
@@ -873,12 +875,12 @@ function switchMasterAvventureTab(btn) {
  });
 }
 
-function switchMasterMacroTab(panelId, btn) {
+function switchMembroMacroTab(panelId, btn) {
  const target = String(panelId || "m-panel-avventure");
- document.querySelectorAll("#master-macro-tabs .master-macro-btn").forEach(b => {
- b.classList.toggle("active", b === btn || b.getAttribute("data-master-panel") === target);
+ document.querySelectorAll("#membro-macro-tabs .membro-macro-btn").forEach(b => {
+ b.classList.toggle("active", b === btn || b.getAttribute("data-membro-panel") === target);
  });
- document.querySelectorAll("#master-main .m-panel").forEach(p => {
+ document.querySelectorAll("#membro-main .m-panel").forEach(p => {
  p.classList.toggle("hidden", p.id !== target);
  });
  const subByPanel = {
@@ -891,15 +893,15 @@ function switchMasterMacroTab(panelId, btn) {
  requestAnimationFrame(syncOrgHeaderOffset);
 }
 
-function _masterRenderAvventure(avventure) {
+function _membroRenderAvventure(avventure) {
  const tabsEl = document.getElementById("m-avventure-tabs");
  const cardsEl = document.getElementById("m-avventure-cards");
  if (!cardsEl) return;
  const list = Array.isArray(avventure) ? avventure : [];
- _masterAvvById = {};
+ _membroAvvById = {};
  list.forEach(a => {
  const id = String(a?.avventuraId || "").trim().toLowerCase();
- if (id) _masterAvvById[id] = a;
+ if (id) _membroAvvById[id] = a;
  });
  if (!list.length) {
  if (tabsEl) {
@@ -912,7 +914,7 @@ function _masterRenderAvventure(avventure) {
  const keysOrder = [];
  const keySeen = new Set();
  list.forEach(a => {
- const k = _masterSistemaKey(a);
+ const k = _membroSistemaKey(a);
  if (!keySeen.has(k)) {
  keySeen.add(k);
  keysOrder.push(k);
@@ -923,18 +925,18 @@ function _masterRenderAvventure(avventure) {
  if (b === "__none__") return -1;
  return String(a).localeCompare(String(b), "it");
  });
- _masterAvvTabKeys = ["__all__"].concat(keysOrder);
+ _membroAvvTabKeys = ["__all__"].concat(keysOrder);
  if (tabsEl) {
- tabsEl.innerHTML = [`<button type="button" class="tab-btn m-avv-tab active" data-m-tab-idx="0" onclick="switchMasterAvventureTab(this)">Tutte</button>`]
+ tabsEl.innerHTML = [`<button type="button" class="tab-btn m-avv-tab active" data-m-tab-idx="0" onclick="switchMembroAvventureTab(this)">Tutte</button>`]
  .concat(keysOrder.map((k, i) => {
- const label = escapeHtml(_masterLabelSistemaTab(k));
- return `<button type="button" class="tab-btn m-avv-tab" data-m-tab-idx="${i + 1}" onclick="switchMasterAvventureTab(this)">${label}</button>`;
+ const label = escapeHtml(_membroLabelSistemaTab(k));
+ return `<button type="button" class="tab-btn m-avv-tab" data-m-tab-idx="${i + 1}" onclick="switchMembroAvventureTab(this)">${label}</button>`;
  }))
  .join("");
  tabsEl.style.display = "flex";
  }
  cardsEl.innerHTML = list.map(a => {
- const sk = _masterSistemaKey(a);
+ const sk = _membroSistemaKey(a);
  const nome = escapeHtml(String(a.titoloAvventura || a.sistemaGioco || a.tavoloId || "Avventura"));
  const tipo = escapeHtml(String(a.tipo || "GDR"));
  const sistema = escapeHtml(String(a.sistemaGioco || ""));
@@ -984,8 +986,8 @@ function _masterRenderAvventure(avventure) {
  ${desc ? `<div style="margin-top:10px;font-size:14px;color:var(--ink2)">${formatDesc(desc)}</div>` : ""}
  </div>
  <div style="display:flex;flex-direction:column;gap:8px;justify-content:flex-end">
- <button type="button" class="btn btn-o btn-xs" onclick='apriMasterStoricoAvventuraPopup(${JSON.stringify(String(a.avventuraId || ""))})'>🗂️ Storico</button>
- <button type="button" class="btn btn-o btn-xs" onclick='apriMasterGestioneAvventuraPopup(${JSON.stringify(String(a.avventuraId || ""))})'>⚙️ Gestisci</button>
+ <button type="button" class="btn btn-o btn-xs" onclick='apriMembroStoricoAvventuraPopup(${JSON.stringify(String(a.avventuraId || ""))})'>🗂️ Storico</button>
+ <button type="button" class="btn btn-o btn-xs" onclick='apriMembroGestioneAvventuraPopup(${JSON.stringify(String(a.avventuraId || ""))})'>⚙️ Gestisci</button>
  </div>
  </div>
  </div>
@@ -993,11 +995,11 @@ function _masterRenderAvventure(avventure) {
  }).join("");
 }
 
-function apriMasterStoricoAvventuraPopup(avventuraId) {
+function apriMembroStoricoAvventuraPopup(avventuraId) {
  const id = String(avventuraId || "").trim().toLowerCase();
- const a = _masterAvvById[id];
+ const a = _membroAvvById[id];
  if (!a) {
- flash("master-fa", "Avventura non trovata.", "err");
+ flash("membro-fa", "Avventura non trovata.", "err");
  return;
  }
  const titleEl = document.getElementById("m-storico-title");
@@ -1007,17 +1009,17 @@ function apriMasterStoricoAvventuraPopup(avventuraId) {
  const contentEl = document.getElementById("m-storico-content");
  if (!contentEl) return;
  const tavoli = Array.isArray(a.tavoli) ? a.tavoli.slice() : [];
- window._masterStoricoRows = tavoli;
+ window._membroStoricoRows = tavoli;
  const ordSel = document.getElementById("m-storico-order");
  if (ordSel && !ordSel.value) ordSel.value = "desc";
- renderMasterStoricoAvventuraContent();
- show("master-avventura-storico-overlay");
+ renderMembroStoricoAvventuraContent();
+ show("membro-avventura-storico-overlay");
 }
 
-function renderMasterStoricoAvventuraContent() {
+function renderMembroStoricoAvventuraContent() {
  const contentEl = document.getElementById("m-storico-content");
  if (!contentEl) return;
- const tavoliRaw = Array.isArray(window._masterStoricoRows) ? window._masterStoricoRows : [];
+ const tavoliRaw = Array.isArray(window._membroStoricoRows) ? window._membroStoricoRows : [];
  const ordSel = document.getElementById("m-storico-order");
  const order = String(ordSel?.value || "desc").toLowerCase();
  const tavoli = tavoliRaw.slice();
@@ -1049,15 +1051,15 @@ function renderMasterStoricoAvventuraContent() {
  }).join("");
 }
 
-function chiudiMasterStoricoAvventuraPopup() {
- hide("master-avventura-storico-overlay");
+function chiudiMembroStoricoAvventuraPopup() {
+ hide("membro-avventura-storico-overlay");
 }
 
-function apriMasterGestioneAvventuraPopup(avventuraId) {
+function apriMembroGestioneAvventuraPopup(avventuraId) {
  const id = String(avventuraId || "").trim().toLowerCase();
- const a = _masterAvvById[id];
+ const a = _membroAvvById[id];
  if (!a) {
- flash("master-fa", "Avventura non trovata.", "err");
+ flash("membro-fa", "Avventura non trovata.", "err");
  return;
  }
  document.getElementById("m-edit-avventura-id").value = id;
@@ -1086,18 +1088,18 @@ function apriMasterGestioneAvventuraPopup(avventuraId) {
  ? tavoli.map(t => `🪑 ${escapeHtml(String(t.tavoloId || ""))} · ${escapeHtml(String(t.eventNome || t.eventId || ""))} · ${escapeHtml(String(t.sessioneNome || t.sessioneId || ""))}`).join("<br>")
  : "Nessun tavolo collegato.";
  }
- show("master-gestione-avventura-overlay");
+ show("membro-gestione-avventura-overlay");
 }
 
-function chiudiMasterGestioneAvventuraPopup() {
- hide("master-gestione-avventura-overlay");
+function chiudiMembroGestioneAvventuraPopup() {
+ hide("membro-gestione-avventura-overlay");
 }
 
-function masterSalvaModificaAvventuraDaPopup() {
- const cred = _masterCredential();
+function membroSalvaModificaAvventuraDaPopup() {
+ const cred = _membroCredential();
  const avventuraId = String(document.getElementById("m-edit-avventura-id")?.value || "").trim();
  if (!avventuraId) {
- flash("master-fa", "Avventura non valida.", "err");
+ flash("membro-fa", "Avventura non valida.", "err");
  return;
  }
  const payload = {
@@ -1123,26 +1125,26 @@ function masterSalvaModificaAvventuraDaPopup() {
  endActionOverlay();
  if (btn) btn.disabled = false;
  if (!res || !res.ok) {
- flash("master-fa", "⚠️ " + (res?.errore || "Impossibile salvare l'avventura."), "err");
+ flash("membro-fa", "⚠️ " + (res?.errore || "Impossibile salvare l'avventura."), "err");
  return;
  }
- chiudiMasterGestioneAvventuraPopup();
- flash("master-fa", "✅ " + (res.messaggio || "Avventura aggiornata."), "ok");
- caricaAreaMaster();
+ chiudiMembroGestioneAvventuraPopup();
+ flash("membro-fa", "✅ " + (res.messaggio || "Avventura aggiornata."), "ok");
+ caricaAreaMembro();
  })
  .withFailureHandler(err => {
  endActionOverlay();
  if (btn) btn.disabled = false;
- flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ flash("membro-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .masterAggiornaAvventura(cred, payload);
+ .membroAggiornaAvventura(cred, payload);
 }
 
-function masterEliminaAvventuraDaPopup() {
- const cred = _masterCredential();
+function membroEliminaAvventuraDaPopup() {
+ const cred = _membroCredential();
  const avventuraId = String(document.getElementById("m-edit-avventura-id")?.value || "").trim();
  if (!avventuraId) {
- flash("master-fa", "Avventura non valida.", "err");
+ flash("membro-fa", "Avventura non valida.", "err");
  return;
  }
  chiediConferma("Confermi eliminazione avventura? I tavoli collegati verranno scollegati dal master.", () => {
@@ -1151,22 +1153,22 @@ function masterEliminaAvventuraDaPopup() {
  .withSuccessHandler(res => {
  endActionOverlay();
  if (!res || !res.ok) {
- flash("master-fa", "⚠️ " + (res?.errore || "Impossibile eliminare l'avventura."), "err");
+ flash("membro-fa", "⚠️ " + (res?.errore || "Impossibile eliminare l'avventura."), "err");
  return;
  }
- chiudiMasterGestioneAvventuraPopup();
- flash("master-fa", "✅ " + (res.messaggio || "Avventura eliminata."), "ok");
- caricaAreaMaster();
+ chiudiMembroGestioneAvventuraPopup();
+ flash("membro-fa", "✅ " + (res.messaggio || "Avventura eliminata."), "ok");
+ caricaAreaMembro();
  })
  .withFailureHandler(err => {
  endActionOverlay();
- flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ flash("membro-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .masterEliminaAvventura(cred, { avventuraId });
+ .membroEliminaAvventura(cred, { avventuraId });
  });
 }
 
-function _masterRenderTavoliDisponibili(tavoli) {
+function _membroRenderTavoliDisponibili(tavoli) {
  const el = document.getElementById("m-prossimi-tavoli-cards");
  if (!el) return;
  const list = Array.isArray(tavoli) ? tavoli : [];
@@ -1205,7 +1207,7 @@ function _masterRenderTavoliDisponibili(tavoli) {
  data-event-data="${escapeHtml(String(t.eventData || ""))}"
  data-sessione-nome="${escapeHtml(String(t.sessioneNome || t.sessioneId || ""))}"
  data-sessione-orario="${escapeHtml(String(t.sessioneOrario || ""))}"
- onclick="apriMasterPrendiTavoloPopup(this)"
+ onclick="apriMembroPrendiTavoloPopup(this)"
  >🎯 Fai il Master</button>
  </div>
  </div>
@@ -1213,21 +1215,21 @@ function _masterRenderTavoliDisponibili(tavoli) {
  }).join("");
 }
 
-function _masterSafeDomId(v) {
+function _membroSafeDomId(v) {
  return String(v || "").replace(/[^a-zA-Z0-9_-]/g, "_");
 }
 
-function _masterStoricoCounts(st) {
+function _membroStoricoCounts(st) {
  const s = st || {};
  return {
  nEv: Math.max(0, parseInt(s.eventiTotali || 0, 10) || 0),
- nAv: Math.max(0, parseInt(s.avventureMasterCount || 0, 10) || 0),
- avv: Array.isArray(s.avventureMaster) ? s.avventureMaster : []
+ nAv: Math.max(0, parseInt(s.avventureMembroCount || 0, 10) || 0),
+ avv: Array.isArray(s.avventureMembro) ? s.avventureMembro : []
  };
 }
 
-function _masterVolteAvventuraCorrente(st, ctx) {
- const { avv } = _masterStoricoCounts(st);
+function _membroVolteAvventuraCorrente(st, ctx) {
+ const { avv } = _membroStoricoCounts(st);
  const id = String(ctx?.avventuraId || "").trim().toLowerCase();
  const titolo = String(ctx?.titoloAvventura || "").trim().toLowerCase();
  let found = null;
@@ -1241,36 +1243,36 @@ function _masterVolteAvventuraCorrente(st, ctx) {
  return Math.max(0, parseInt(found.volte || 0, 10) || 0);
 }
 
-function _masterFormatStoricoCompactStatsHtml(st, ctx) {
- const { nEv, nAv } = _masterStoricoCounts(st);
- const volteQuesta = Math.max(0, _masterVolteAvventuraCorrente(st, ctx) || 0);
+function _membroFormatStoricoCompactStatsHtml(st, ctx) {
+ const { nEv, nAv } = _membroStoricoCounts(st);
+ const volteQuesta = Math.max(0, _membroVolteAvventuraCorrente(st, ctx) || 0);
  const questaChip = volteQuesta <= 1
- ? `<span class="master-st-chip master-st-chip--prima">prima volta</span>`
- : `<span class="master-st-chip master-st-chip--questa">${volteQuesta}× questa</span>`;
+ ? `<span class="membro-st-chip membro-st-chip--prima">prima volta</span>`
+ : `<span class="membro-st-chip membro-st-chip--questa">${volteQuesta}× questa</span>`;
  const evLabel = nEv === 1 ? "1 evento" : `${Math.max(0, nEv)} eventi`;
  const avvLabel = nAv === 1 ? "1 tua avv." : `${Math.max(0, nAv)} tue avv.`;
- return `<div class="master-pren-stats">
+ return `<div class="membro-pren-stats">
  ${questaChip}
- <span class="master-st-chip master-st-chip--muted">${evLabel}</span>
- <span class="master-st-chip master-st-chip--muted">${avvLabel}</span>
+ <span class="membro-st-chip membro-st-chip--muted">${evLabel}</span>
+ <span class="membro-st-chip membro-st-chip--muted">${avvLabel}</span>
  </div>`;
 }
 
-function _masterFormatStoricoChipsHtml(st, ctx) {
- return _masterFormatStoricoCompactStatsHtml(st, ctx);
+function _membroFormatStoricoChipsHtml(st, ctx) {
+ return _membroFormatStoricoCompactStatsHtml(st, ctx);
 }
 
-function _masterHaStoricoUtile(st) {
- const { nEv, nAv } = _masterStoricoCounts(st);
+function _membroHaStoricoUtile(st) {
+ const { nEv, nAv } = _membroStoricoCounts(st);
  return nEv > 0 || nAv > 0;
 }
 
-function _masterFormatStoricoGiocatoreDetailHtml(st, ctx) {
- const { nEv, nAv, avv } = _masterStoricoCounts(st);
- const volteQuesta = _masterVolteAvventuraCorrente(st, ctx);
- const pills = _masterFormatStoricoCompactStatsHtml(st, ctx);
+function _membroFormatStoricoGiocatoreDetailHtml(st, ctx) {
+ const { nEv, nAv, avv } = _membroStoricoCounts(st);
+ const volteQuesta = _membroVolteAvventuraCorrente(st, ctx);
+ const pills = _membroFormatStoricoCompactStatsHtml(st, ctx);
  if (!avv.length) {
- return `<div class="master-st-block">${pills}<div class="master-st-note">Prima volta con le tue avventure</div></div>`;
+ return `<div class="membro-st-block">${pills}<div class="membro-st-note">Prima volta con le tue avventure</div></div>`;
  }
  const curId = String(ctx?.avventuraId || "").trim().toLowerCase();
  const curTitolo = String(ctx?.titoloAvventura || "").trim().toLowerCase();
@@ -1300,36 +1302,36 @@ function _masterFormatStoricoGiocatoreDetailHtml(st, ctx) {
  })
  .filter(Boolean)
  .map(escapeHtml);
- return `<li class="master-st-avv${isCurrent ? " master-st-avv--current" : ""}">
- <div class="master-st-avv-title">${titolo}${isCurrent ? ` <span class="master-st-chip master-st-chip--questa">questa</span>` : ""}<span class="master-st-avv-count">${volteLabel}</span></div>
- ${evs.length ? `<div class="master-st-avv-evs">${evs.join(" · ")}</div>` : ""}
+ return `<li class="membro-st-avv${isCurrent ? " membro-st-avv--current" : ""}">
+ <div class="membro-st-avv-title">${titolo}${isCurrent ? ` <span class="membro-st-chip membro-st-chip--questa">questa</span>` : ""}<span class="membro-st-avv-count">${volteLabel}</span></div>
+ ${evs.length ? `<div class="membro-st-avv-evs">${evs.join(" · ")}</div>` : ""}
  </li>`;
  }).join("");
  const note = volteQuesta <= 1 && nAv <= 1 && nEv <= 1
- ? `<div class="master-st-note">Prima volta su questa avventura</div>`
+ ? `<div class="membro-st-note">Prima volta su questa avventura</div>`
  : "";
- return `<div class="master-st-block">${pills}${note}<ul class="master-st-list">${items}</ul></div>`;
+ return `<div class="membro-st-block">${pills}${note}<ul class="membro-st-list">${items}</ul></div>`;
 }
 
-function _masterFormatCopartecipantiCompactHtml(partecipanti, ctx) {
+function _membroFormatCopartecipantiCompactHtml(partecipanti, ctx) {
  const list = Array.isArray(partecipanti) ? partecipanti : [];
  if (!list.length) return "";
  const rows = list.map(part => {
  const nomeRaw = String(part.nomeCompleto || part.nome || "Partecipante").trim() || "Partecipante";
  const nome = _nomeClickableHtml(nomeRaw, part.participantUuid || part.uuid, part.email);
  const st = part.storicoGiocatore;
- const known = _masterHaStoricoUtile(st) || !!String(part.email || "").trim() || !!String(part.participantUuid || "").trim();
+ const known = _membroHaStoricoUtile(st) || !!String(part.email || "").trim() || !!String(part.participantUuid || "").trim();
  const stats = known
- ? _masterFormatStoricoCompactStatsHtml(st, ctx)
- : `<div class="master-pren-stats master-pren-copart-unk">Storico non collegabile (manca email)</div>`;
- return `<div class="master-pren-copart">
- <span class="master-pren-copart-name">${nome}</span>${stats}
+ ? _membroFormatStoricoCompactStatsHtml(st, ctx)
+ : `<div class="membro-pren-stats membro-pren-copart-unk">Storico non collegabile (manca email)</div>`;
+ return `<div class="membro-pren-copart">
+ <span class="membro-pren-copart-name">${nome}</span>${stats}
  </div>`;
  }).join("");
- return `<div class="master-pren-coparts">${rows}</div>`;
+ return `<div class="membro-pren-coparts">${rows}</div>`;
 }
 
-function _masterFormatCopartecipantiDetailHtml(partecipanti, ctx) {
+function _membroFormatCopartecipantiDetailHtml(partecipanti, ctx) {
  const list = Array.isArray(partecipanti) ? partecipanti : [];
  if (!list.length) return "";
  const items = list.map(part => {
@@ -1337,19 +1339,19 @@ function _masterFormatCopartecipantiDetailHtml(partecipanti, ctx) {
  const email = String(part.email || "").trim();
  const nome = _nomeClickableHtml(nomeRaw, part.participantUuid || part.uuid, email);
  const st = part.storicoGiocatore;
- const known = _masterHaStoricoUtile(st) || !!email || !!String(part.participantUuid || "").trim();
+ const known = _membroHaStoricoUtile(st) || !!email || !!String(part.participantUuid || "").trim();
  const body = known
- ? _masterFormatStoricoGiocatoreDetailHtml(st, ctx)
- : `<div class="master-st-note">Nessun match su email/uuid/nome: non posso ricostruire se ha già giocato.</div>`;
- return `<div class="master-st-copart-item">
- <div class="master-st-avv-title">${nome}${email ? ` <span class="master-st-avv-count">${escapeHtml(email)}</span>` : ""}</div>
+ ? _membroFormatStoricoGiocatoreDetailHtml(st, ctx)
+ : `<div class="membro-st-note">Nessun match su email/uuid/nome: non posso ricostruire se ha già giocato.</div>`;
+ return `<div class="membro-st-copart-item">
+ <div class="membro-st-avv-title">${nome}${email ? ` <span class="membro-st-avv-count">${escapeHtml(email)}</span>` : ""}</div>
  ${body}
  </div>`;
  }).join("");
- return `<div class="master-st-copart-block"><div class="master-st-copart-title">Partecipanti non prenotanti</div>${items}</div>`;
+ return `<div class="membro-st-copart-block"><div class="membro-st-copart-title">Partecipanti non prenotanti</div>${items}</div>`;
 }
 
-function _masterRenderPrenotazioniTavoloHtml(prenotazioni, compact, ctx) {
+function _membroRenderPrenotazioniTavoloHtml(prenotazioni, compact, ctx) {
  const list = Array.isArray(prenotazioni) ? prenotazioni : [];
  const avCtx = ctx || {};
  if (!list.length) {
@@ -1361,25 +1363,25 @@ function _masterRenderPrenotazioniTavoloHtml(prenotazioni, compact, ctx) {
  const rows = list.map(p => {
  const nomeHtml = _nomeClickableHtml(p.nome || "—", p.uuid, p.email);
  const numP = Math.max(1, parseInt(p.numPersone || 1, 10) || 1);
- const posti = numP > 1 ? `<span class="master-pren-posti">${numP} posti</span>` : "";
- const coparts = _masterFormatCopartecipantiCompactHtml(p.partecipanti, avCtx);
- return `<div class="master-pren-row">
- <div class="master-pren-who">
- <span class="master-pren-name">${nomeHtml}</span>${posti}
- ${_masterFormatStoricoCompactStatsHtml(p.storicoGiocatore, avCtx)}
+ const posti = numP > 1 ? `<span class="membro-pren-posti">${numP} posti</span>` : "";
+ const coparts = _membroFormatCopartecipantiCompactHtml(p.partecipanti, avCtx);
+ return `<div class="membro-pren-row">
+ <div class="membro-pren-who">
+ <span class="membro-pren-name">${nomeHtml}</span>${posti}
+ ${_membroFormatStoricoCompactStatsHtml(p.storicoGiocatore, avCtx)}
  </div>
  ${coparts}
  </div>`;
  }).join("");
- return `<div class="master-pren-list">
- <div class="master-pren-head">Prenotati</div>
- <div class="master-pren-legend">
- <span class="master-st-chip master-st-chip--questa">N× questa</span>
+ return `<div class="membro-pren-list">
+ <div class="membro-pren-head">Prenotati</div>
+ <div class="membro-pren-legend">
+ <span class="membro-st-chip membro-st-chip--questa">N× questa</span>
  <span>= volte su quest’avventura</span>
  <span>·</span>
- <span class="master-st-chip master-st-chip--muted">eventi</span>
+ <span class="membro-st-chip membro-st-chip--muted">eventi</span>
  <span>·</span>
- <span class="master-st-chip master-st-chip--muted">tue avv.</span>
+ <span class="membro-st-chip membro-st-chip--muted">tue avv.</span>
  </div>
  ${rows}
  </div>`;
@@ -1387,8 +1389,8 @@ function _masterRenderPrenotazioniTavoloHtml(prenotazioni, compact, ctx) {
  return `<div class="mtav-partecipanti" style="margin-top:4px">${list.map(p => {
  const numP = Math.max(1, parseInt(p.numPersone || 1, 10) || 1);
  const card = mtavPersonaCardDisplay(p);
- const storicoHtml = _masterFormatStoricoGiocatoreDetailHtml(p.storicoGiocatore, avCtx);
- const copartsHtml = _masterFormatCopartecipantiDetailHtml(p.partecipanti, avCtx);
+ const storicoHtml = _membroFormatStoricoGiocatoreDetailHtml(p.storicoGiocatore, avCtx);
+ const copartsHtml = _membroFormatCopartecipantiDetailHtml(p.partecipanti, avCtx);
  return `<div class="mtav-persona">
  <div class="mtav-persona-top">
  <div class="mtav-avatar">${card.iniziale}</div>
@@ -1404,7 +1406,7 @@ function _masterRenderPrenotazioniTavoloHtml(prenotazioni, compact, ctx) {
  }).join("")}</div>`;
 }
 
-function _masterRenderImpegni(impegni) {
+function _membroRenderImpegni(impegni) {
  const el = document.getElementById("m-impegni-cards");
  if (!el) return;
  const list = Array.isArray(impegni) ? impegni : [];
@@ -1412,7 +1414,7 @@ function _masterRenderImpegni(impegni) {
  el.innerHTML = `<div class="empty-state"><span class="empty-icon">🧭</span>Nessuna avventura assegnata ai prossimi eventi.</div>`;
  return;
  }
- window._masterImpegniMap = {};
+ window._membroImpegniMap = {};
  el.innerHTML = list.map(i => {
  const rowKey = [
  String(i.avventuraId || ""),
@@ -1420,7 +1422,7 @@ function _masterRenderImpegni(impegni) {
  String(i.sessioneId || ""),
  String(i.tavoloId || "")
  ].join("|").toLowerCase();
- window._masterImpegniMap[rowKey] = i;
+ window._membroImpegniMap[rowKey] = i;
  const nome = escapeHtml(String(i.titoloAvventura || i.sistemaGioco || "Avventura"));
  const tipo = escapeHtml(String(i.tipo || "GDR"));
  const sistema = escapeHtml(String(i.sistemaGioco || ""));
@@ -1435,40 +1437,40 @@ function _masterRenderImpegni(impegni) {
  const temaI = String(i.tema || "").trim();
  const ambI = String(i.ambientazione || "").trim();
  return `
- <div class="card master-impegno-card">
+ <div class="card membro-impegno-card">
  <div class="card-body">
  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
- <div class="master-impegno-title">${nome}</div>
+ <div class="membro-impegno-title">${nome}</div>
  <div style="display:flex;gap:5px;flex-wrap:wrap">
  <span class="tipo-badge ${tipo==="GDR"?"t-gdr":"t-gdt"}">${tipo}</span>
  ${sistema ? `<span class="tipo-badge sys">${sistema}</span>` : ""}
  </div>
  </div>
- <div class="master-impegno-main">
- <div class="master-impegno-meta">
+ <div class="membro-impegno-main">
+ <div class="membro-impegno-meta">
  📜 ${eNome}${eData ? ` · ${eData}` : ""}<br>
  🧭 ${sNome}${sOra ? ` · ${sOra}` : ""}<br>
  🪑 Tavolo ${tav}<br>
  👥 ${occ}/${max}${fascia ? ` · Età minima: ${fascia}` : ""}
  ${temaI ? `<br>📚 ${escapeHtml(temaI)}` : ""}${ambI ? `<br>🌍 ${escapeHtml(ambI)}` : ""}
  </div>
- ${_masterRenderPrenotazioniTavoloHtml(i.prenotazioni, true, { avventuraId: i.avventuraId, titoloAvventura: i.titoloAvventura })}
+ ${_membroRenderPrenotazioniTavoloHtml(i.prenotazioni, true, { avventuraId: i.avventuraId, titoloAvventura: i.titoloAvventura })}
  </div>
- <div class="master-impegno-actions">
- <button type="button" class="btn btn-o btn-xs" onclick='apriMasterImpegnoDettaglioPopup(${JSON.stringify(rowKey)})'>📋 Dettaglio</button>
- <button type="button" class="btn btn-d btn-xs" onclick='masterDisassociaImpegno(${JSON.stringify(rowKey)})'>🔓 Disassocia</button>
+ <div class="membro-impegno-actions">
+ <button type="button" class="btn btn-o btn-xs" onclick='apriMembroImpegnoDettaglioPopup(${JSON.stringify(rowKey)})'>📋 Dettaglio</button>
+ <button type="button" class="btn btn-d btn-xs" onclick='membroDisassociaImpegno(${JSON.stringify(rowKey)})'>🔓 Disassocia</button>
  </div>
  </div>
  </div>`;
  }).join("");
 }
 
-function apriMasterImpegnoDettaglioPopup(rowKey) {
+function apriMembroImpegnoDettaglioPopup(rowKey) {
  const key = String(rowKey || "").toLowerCase();
- const map = window._masterImpegniMap || {};
+ const map = window._membroImpegniMap || {};
  const i = map[key];
  if (!i) {
- flash("master-fa", "Dettaglio non disponibile.", "err");
+ flash("membro-fa", "Dettaglio non disponibile.", "err");
  return;
  }
  const el = document.getElementById("m-impegno-dettaglio-content");
@@ -1502,28 +1504,28 @@ function apriMasterImpegnoDettaglioPopup(rowKey) {
  <div><strong>🧒 Età minima:</strong> ${fascia}</div>
  <hr style="border:none;border-top:1px solid var(--vellum);margin:12px 0">
  <div><strong>👤 Prenotati al tavolo</strong></div>
- ${_masterRenderPrenotazioniTavoloHtml(i.prenotazioni, false, { avventuraId: i.avventuraId, titoloAvventura: i.titoloAvventura })}
+ ${_membroRenderPrenotazioniTavoloHtml(i.prenotazioni, false, { avventuraId: i.avventuraId, titoloAvventura: i.titoloAvventura })}
  `;
- show("master-impegno-dettaglio-overlay");
+ show("membro-impegno-dettaglio-overlay");
 }
 
-function chiudiMasterImpegnoDettaglioPopup() {
- hide("master-impegno-dettaglio-overlay");
+function chiudiMembroImpegnoDettaglioPopup() {
+ hide("membro-impegno-dettaglio-overlay");
 }
 
-function masterDisassociaImpegno(rowKey) {
+function membroDisassociaImpegno(rowKey) {
  const key = String(rowKey || "").toLowerCase();
- const map = window._masterImpegniMap || {};
+ const map = window._membroImpegniMap || {};
  const i = map[key];
  if (!i) {
- flash("master-fa", "Dettaglio non disponibile.", "err");
+ flash("membro-fa", "Dettaglio non disponibile.", "err");
  return;
  }
- const cred = _masterCredential();
+ const cred = _membroCredential();
  const avventuraId = String(i.avventuraId || "").trim();
  const tavoloId = String(i.tavoloId || "").trim();
  if (!avventuraId || !tavoloId) {
- flash("master-fa", "Impossibile disassociare: dati mancanti.", "err");
+ flash("membro-fa", "Impossibile disassociare: dati mancanti.", "err");
  return;
  }
  chiediConferma("Confermi la disassociazione dell'avventura da questo tavolo?", () => {
@@ -1532,21 +1534,21 @@ function masterDisassociaImpegno(rowKey) {
  .withSuccessHandler(res => {
  endActionOverlay();
  if (!res || !res.ok) {
- flash("master-fa", "⚠️ " + (res?.errore || "Impossibile disassociare il tavolo."), "err");
+ flash("membro-fa", "⚠️ " + (res?.errore || "Impossibile disassociare il tavolo."), "err");
  return;
  }
- flash("master-fa", "✅ " + (res.messaggio || "Tavolo disassociato."), "ok");
- caricaAreaMaster();
+ flash("membro-fa", "✅ " + (res.messaggio || "Tavolo disassociato."), "ok");
+ caricaAreaMembro();
  })
  .withFailureHandler(err => {
  endActionOverlay();
- flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ flash("membro-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .masterDisassociaAvventuraDaTavolo(cred, { avventuraId, tavoloId });
+ .membroDisassociaAvventuraDaTavolo(cred, { avventuraId, tavoloId });
  });
 }
 
-function masterOnSistemaGiocoChange() {
+function membroOnSistemaGiocoChange() {
  const sel = document.getElementById("m-new-sistema");
  const custom = document.getElementById("m-new-sistema-custom");
  if (!sel || !custom) return;
@@ -1559,7 +1561,7 @@ function masterOnSistemaGiocoChange() {
  }
 }
 
-function _masterGetSistemaGiocoValue() {
+function _membroGetSistemaGiocoValue() {
  const sel = document.getElementById("m-new-sistema");
  const custom = document.getElementById("m-new-sistema-custom");
  if (!sel) return "";
@@ -1569,25 +1571,25 @@ function _masterGetSistemaGiocoValue() {
  return String(sel.value || "").trim();
 }
 
-function _masterPrendiSistemaKey(a) {
+function _membroPrendiSistemaKey(a) {
  const s = String(a?.sistemaGioco || "").trim();
  return s || "__none__";
 }
 
-function _masterPrendiSistemaLabel(k) {
+function _membroPrendiSistemaLabel(k) {
  return k === "__none__" ? "Senza sistema" : k;
 }
 
-function _masterRenderPrendiAvventureList() {
+function _membroRenderPrendiAvventureList() {
  const listEl = document.getElementById("m-prendi-avventure-list");
  const selectedIdEl = document.getElementById("m-prendi-avventura-id");
  if (!listEl || !selectedIdEl) return;
- const full = Array.isArray(window._masterPrendiAvvCompatibili) ? window._masterPrendiAvvCompatibili : [];
- const filterKey = String(window._masterPrendiSistemaFiltro || "__all__");
+ const full = Array.isArray(window._membroPrendiAvvCompatibili) ? window._membroPrendiAvvCompatibili : [];
+ const filterKey = String(window._membroPrendiSistemaFiltro || "__all__");
  const selectedId = String(selectedIdEl.value || "").trim().toLowerCase();
  const list = full.filter(a => {
  if (filterKey === "__all__") return true;
- return _masterPrendiSistemaKey(a) === filterKey;
+ return _membroPrendiSistemaKey(a) === filterKey;
  });
  if (!list.length) {
  listEl.innerHTML = `<div class="empty-state" style="margin:0"><span class="empty-icon">🧩</span>Nessuna avventura compatibile per questo sistema.</div>`;
@@ -1606,7 +1608,7 @@ function _masterRenderPrendiAvventureList() {
  type="button"
  class="btn ${active ? "btn-s" : "btn-o"} btn-sm"
  style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left"
- onclick='masterPrendiSelezionaAvventura(${JSON.stringify(id)})'
+ onclick='membroPrendiSelezionaAvventura(${JSON.stringify(id)})'
  >
  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nome}</span>
  <span style="font-size:12px;opacity:.9">${tipo} · ${sis}${liv ? ` · 📶 ${liv}` : ""} · 👥 ${maxA}</span>
@@ -1614,34 +1616,34 @@ function _masterRenderPrendiAvventureList() {
  }).join("");
 }
 
-function masterPrendiSelezionaAvventura(avventuraId) {
+function membroPrendiSelezionaAvventura(avventuraId) {
  const selectedIdEl = document.getElementById("m-prendi-avventura-id");
  if (!selectedIdEl) return;
  selectedIdEl.value = String(avventuraId || "").trim().toLowerCase();
- _masterRenderPrendiAvventureList();
+ _membroRenderPrendiAvventureList();
 }
 
-function masterPrendiFilterSistema(filterKey, btn) {
- window._masterPrendiSistemaFiltro = String(filterKey || "__all__");
+function membroPrendiFilterSistema(filterKey, btn) {
+ window._membroPrendiSistemaFiltro = String(filterKey || "__all__");
  document.querySelectorAll("#m-prendi-sistemi-tabs .tab-btn").forEach(b => {
  b.classList.toggle("active", b === btn);
  });
- _masterRenderPrendiAvventureList();
+ _membroRenderPrendiAvventureList();
 }
 
-function apriMasterPrendiTavoloPopup(btnEl) {
+function apriMembroPrendiTavoloPopup(btnEl) {
  const sistemiTabsEl = document.getElementById("m-prendi-sistemi-tabs");
  const selectedIdEl = document.getElementById("m-prendi-avventura-id");
- const avventure = Array.isArray(datiMaster?.avventure) ? datiMaster.avventure : [];
+ const avventure = Array.isArray(datiMembro?.avventure) ? datiMembro.avventure : [];
  const avvCompatibili = avventure;
- window._masterPrendiAvvCompatibili = avvCompatibili;
- window._masterPrendiSistemaFiltro = "__all__";
+ window._membroPrendiAvvCompatibili = avvCompatibili;
+ window._membroPrendiSistemaFiltro = "__all__";
  if (selectedIdEl) selectedIdEl.value = "";
  if (sistemiTabsEl) {
  const keys = [];
  const seen = {};
  avvCompatibili.forEach(a => {
- const k = _masterPrendiSistemaKey(a);
+ const k = _membroPrendiSistemaKey(a);
  if (seen[k]) return;
  seen[k] = true;
  keys.push(k);
@@ -1651,11 +1653,11 @@ function apriMasterPrendiTavoloPopup(btnEl) {
  if (b === "__none__") return -1;
  return String(a).localeCompare(String(b), "it");
  });
- sistemiTabsEl.innerHTML = [`<button type="button" class="tab-btn active" onclick="masterPrendiFilterSistema('__all__', this)">Tutti</button>`]
- .concat(keys.map(k => `<button type="button" class="tab-btn" onclick='masterPrendiFilterSistema(${JSON.stringify(k)}, this)'>${escapeHtml(_masterPrendiSistemaLabel(k))}</button>`))
+ sistemiTabsEl.innerHTML = [`<button type="button" class="tab-btn active" onclick="membroPrendiFilterSistema('__all__', this)">Tutti</button>`]
+ .concat(keys.map(k => `<button type="button" class="tab-btn" onclick='membroPrendiFilterSistema(${JSON.stringify(k)}, this)'>${escapeHtml(_membroPrendiSistemaLabel(k))}</button>`))
  .join("");
  }
- _masterRenderPrendiAvventureList();
+ _membroRenderPrendiAvventureList();
  document.getElementById("m-prendi-event-id").value = String(btnEl?.dataset?.eventId || "");
  document.getElementById("m-prendi-sessione-id").value = String(btnEl?.dataset?.sessioneId || "");
  const meta = document.getElementById("m-prendi-tavolo-meta");
@@ -1666,19 +1668,19 @@ function apriMasterPrendiTavoloPopup(btnEl) {
  const sOra = String(btnEl?.dataset?.sessioneOrario || "").trim();
  meta.innerHTML = `📜 ${escapeHtml(eNome)}${eData ? ` · ${escapeHtml(eData)}` : ""}<br>🧭 ${escapeHtml(sNome)}${sOra ? ` · ${escapeHtml(sOra)}` : ""}<br>Se esiste un tavolo senza master, verrà assegnato; altrimenti ne verrà creato uno nuovo.`;
  }
- show("master-prendi-tavolo-overlay");
+ show("membro-prendi-tavolo-overlay");
 }
 
-function chiudiMasterPrendiTavoloPopup() {
- hide("master-prendi-tavolo-overlay");
+function chiudiMembroPrendiTavoloPopup() {
+ hide("membro-prendi-tavolo-overlay");
 }
 
-function confermaMasterPrendiTavolo() {
- const cred = _masterCredential();
+function confermaMembroPrendiTavolo() {
+ const cred = _membroCredential();
  const selectedIdEl = document.getElementById("m-prendi-avventura-id");
  const avventuraId = String(selectedIdEl?.value || "").trim();
  if (!avventuraId) {
- flash("master-fa", "Seleziona prima una tua avventura.", "err");
+ flash("membro-fa", "Seleziona prima una tua avventura.", "err");
  return;
  }
  const eventId = String(document.getElementById("m-prendi-event-id")?.value || "");
@@ -1691,19 +1693,19 @@ function confermaMasterPrendiTavolo() {
  endActionOverlay();
  if (btn) btn.disabled = false;
  if (!res || !res.ok) {
- flash("master-fa", "⚠️ " + (res?.errore || "Impossibile prendere il tavolo."), "err");
+ flash("membro-fa", "⚠️ " + (res?.errore || "Impossibile prendere il tavolo."), "err");
  return;
  }
- chiudiMasterPrendiTavoloPopup();
- flash("master-fa", "✅ " + (res.messaggio || "Tavolo assegnato."), "ok");
- caricaAreaMaster();
+ chiudiMembroPrendiTavoloPopup();
+ flash("membro-fa", "✅ " + (res.messaggio || "Tavolo assegnato."), "ok");
+ caricaAreaMembro();
  })
  .withFailureHandler(err => {
  endActionOverlay();
  if (btn) btn.disabled = false;
- flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ flash("membro-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .masterPrendiTavoloConAvventura(cred, {
+ .membroPrendiTavoloConAvventura(cred, {
  eventId,
  sessioneId,
  avventuraId
@@ -1717,26 +1719,26 @@ let _membroEventi = [];
 let _membroStato = {}; // eventId -> sessioneId -> { risposta, nota }
 
 /** Staff: solo tab Eventi (il profilo resta in alto). Master ed entrambi: tutte le tab. */
-function _masterApplicaRuolo(master) {
+function _membroApplicaRuolo(master) {
  const staff = String(master?.ruolo || "master") === "staff";
- document.querySelectorAll("#master-macro-tabs .master-macro-btn").forEach(b => {
- if (b.getAttribute("data-master-tab") === "eventi") return;
+ document.querySelectorAll("#membro-macro-tabs .membro-macro-btn").forEach(b => {
+ if (b.getAttribute("data-membro-tab") === "eventi") return;
  b.style.display = staff ? "none" : "";
  });
  if (staff) {
- const btnEv = document.querySelector('#master-macro-tabs [data-master-tab="eventi"]');
- switchMasterMacroTab("m-panel-eventi", btnEv);
+ const btnEv = document.querySelector('#membro-macro-tabs [data-membro-tab="eventi"]');
+ switchMembroMacroTab("m-panel-eventi", btnEv);
  }
 }
 
-function _masterCaricaEventi() {
+function _membroCaricaEventi() {
  gildaRun()
- .withSuccessHandler(res => _masterRenderEventi(res))
- .withFailureHandler(err => _masterRenderEventi({ ok: false, errore: _messaggioErroreServer(err) }))
- .getEventiMembro(_masterCredential());
+ .withSuccessHandler(res => _membroRenderEventi(res))
+ .withFailureHandler(err => _membroRenderEventi({ ok: false, errore: _messaggioErroreServer(err) }))
+ .getEventiMembro(_membroCredential());
 }
 
-function _masterRenderEventi(res) {
+function _membroRenderEventi(res) {
  const el = document.getElementById("m-eventi-cards");
  if (!el) return;
  if (!res || !res.ok) {
@@ -1753,32 +1755,32 @@ function _masterRenderEventi(res) {
  el.innerHTML = `<div class="empty-state"><span class="empty-icon">📅</span>Nessun evento da confermare e nessun tuo turno confermato.</div>`;
  return;
  }
- el.innerHTML = _membroEventi.map(_masterEventoCardHtml).join("");
+ el.innerHTML = _membroEventi.map(_membroEventoCardHtml).join("");
 }
 
-function _masterOggiIso() {
+function _membroOggiIso() {
  const d = new Date();
  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
-function _masterEventoCardHtml(ev) {
+function _membroEventoCardHtml(ev) {
  const evId = escapeHtml(ev.eventId);
  const dataEv = ev.data ? `<span class="mev-date">· ${escapeHtml(_dispDataIt(ev.data))}</span>` : "";
  const nome = escapeHtml(ev.nome || ev.eventId);
  const tipoLbl = { gdr: "GDR", gdt: "GDT", gdr_gdt: "GDR e GDT" }[ev.tipoGioco || "gdr"];
  const info = `<div class="mev-info">🎲 Tipo evento: <strong>${tipoLbl}</strong>${ev.tipoGioco === "gdt" ? " · gioco libero: nessuna avventura da portare" : ""}</div>`;
  if (ev.fase === "proposta") {
- const chiuso = !!ev.disponibilitaEntro && ev.disponibilitaEntro < _masterOggiIso();
+ const chiuso = !!ev.disponibilitaEntro && ev.disponibilitaEntro < _membroOggiIso();
  const entro = ev.disponibilitaEntro ? `<span class="mev-entro">⏳ Rispondere entro ${escapeHtml(_dispDataIt(ev.disponibilitaEntro))}${chiuso ? " (chiuse)" : ""}</span>` : "";
  const righe = (ev.sessioni || []).map(s => {
  const cur = (_membroStato[ev.eventId] || {})[s.sessioneId] || {};
  const bottoni = [["si", "Sì"], ["forse", "Forse"], ["no", "No"]].map(([v, l]) =>
- `<button type="button" class="btn btn-xs mev-risp ${cur.risposta === v ? "btn-s" : "btn-o"}" data-event="${evId}" data-sess="${escapeHtml(s.sessioneId)}" data-risposta="${v}" ${chiuso ? "disabled" : ""} onclick="masterDispSeleziona(this)">${l}</button>`
+ `<button type="button" class="btn btn-xs mev-risp ${cur.risposta === v ? "btn-s" : "btn-o"}" data-event="${evId}" data-sess="${escapeHtml(s.sessioneId)}" data-risposta="${v}" ${chiuso ? "disabled" : ""} onclick="membroDispSeleziona(this)">${l}</button>`
  ).join("");
  return `<div class="m-disp-row mev-row">
  <div class="mev-row-title">${escapeHtml(s.nome || "")} <span class="mev-row-sub">· ${escapeHtml(_dispDataIt(s.data))}${s.orario ? " · " + escapeHtml(s.orario) : ""}</span></div>
  <div class="mev-risp-group">${bottoni}</div>
- <input type="text" class="mev-nota" placeholder="Nota (facoltativa)" value="${escapeHtml(cur.nota || "")}" maxlength="200" ${chiuso ? "disabled" : ""} data-event="${evId}" data-sess="${escapeHtml(s.sessioneId)}" oninput="masterDispNota(this)">
+ <input type="text" class="mev-nota" placeholder="Nota (facoltativa)" value="${escapeHtml(cur.nota || "")}" maxlength="200" ${chiuso ? "disabled" : ""} data-event="${evId}" data-sess="${escapeHtml(s.sessioneId)}" oninput="membroDispNota(this)">
  </div>`;
  }).join("");
  return `<div class="mev-card mev-proposta">
@@ -1786,11 +1788,11 @@ function _masterEventoCardHtml(ev) {
  ${info}
  ${ev.sceltaUnica ? `<div class="mev-alert">Sarà scelta una sola data: indica tutte le opzioni in cui puoi esserci.</div>` : ""}
  ${righe || `<div class="empty-state">Nessuna sessione.</div>`}
- <div class="mev-foot"><button type="button" class="btn btn-s btn-sm" data-event="${evId}" ${chiuso ? "disabled" : ""} onclick="masterDispSalva(this)">💾 Salva disponibilità</button></div>
+ <div class="mev-foot"><button type="button" class="btn btn-s btn-sm" data-event="${evId}" ${chiuso ? "disabled" : ""} onclick="membroDispSalva(this)">💾 Salva disponibilità</button></div>
  </div>`;
  }
  // Evento confermato: solo i turni dove sei confermato.
- const scaduta = !!ev.avventureEntro && ev.avventureEntro < _masterOggiIso();
+ const scaduta = !!ev.avventureEntro && ev.avventureEntro < _membroOggiIso();
  const righe = (ev.sessioni || []).filter(s => s.confermato).map(s => {
  const eNome = nome;
  const eData = escapeHtml(_dispDataIt(ev.data));
@@ -1802,7 +1804,7 @@ function _masterEventoCardHtml(ev) {
  ? `<div class="mev-scad ${scaduta ? "mev-scad-no" : ""}">Associa l'avventura entro il ${escapeHtml(_dispDataIt(ev.avventureEntro))}${scaduta ? " (scaduta)" : ""}</div>` : "";
  const bottone = staff ? "" : `<button type="button" class="btn btn-s btn-sm"
  data-event-id="${evId}" data-sessione-id="${escapeHtml(s.sessioneId)}" data-event-nome="${eNome}" data-event-data="${eData}"
- data-sessione-nome="${sNome}" data-sessione-orario="${sOra}" ${scaduta ? "disabled" : ""} onclick="apriMasterPrendiTavoloPopup(this)">🎯 Assegna avventura</button>`;
+ data-sessione-nome="${sNome}" data-sessione-orario="${sOra}" ${scaduta ? "disabled" : ""} onclick="apriMembroPrendiTavoloPopup(this)">🎯 Assegna avventura</button>`;
  return `<div class="mev-turno">
  <div class="mev-turno-info">
  <div class="mev-row-title">🧭 ${sNome}${sOra ? " · " + sOra : ""} <span class="mev-row-sub">· ${escapeHtml(_dispDataIt(s.data))}</span></div>
@@ -1812,7 +1814,7 @@ function _masterEventoCardHtml(ev) {
  <div class="mev-turno-azioni">
  ${bottone}
  <input type="text" class="m-ritiro-motivo mev-nota" placeholder="Motivo (facoltativo)" maxlength="200">
- <button type="button" class="btn btn-o btn-sm" data-event="${evId}" data-sess="${escapeHtml(s.sessioneId)}" data-nome="${sNome}" onclick="masterRitirati(this)">🙏 Non posso più</button>
+ <button type="button" class="btn btn-o btn-sm" data-event="${evId}" data-sess="${escapeHtml(s.sessioneId)}" data-nome="${sNome}" onclick="membroRitirati(this)">🙏 Non posso più</button>
  </div>
  </div>`;
  }).join("");
@@ -1824,7 +1826,7 @@ function _masterEventoCardHtml(ev) {
 }
 
 /** «Non posso più»: il membro confermato si ritira da una sessione; l'organizzazione viene avvisata. */
-function masterRitirati(btn) {
+function membroRitirati(btn) {
  const evId = btn.dataset.event;
  const sessId = btn.dataset.sess;
  const motivo = (btn.parentElement.querySelector(".m-ritiro-motivo")?.value || "").trim();
@@ -1833,19 +1835,19 @@ function masterRitirati(btn) {
  gildaRun()
  .withSuccessHandler(res => {
  endActionOverlay();
- if (!res || !res.ok) { flash("master-fa", "⚠️ " + (res?.errore || "Impossibile completare."), "err"); return; }
- flash("master-fa", "✅ " + (res.messaggio || "Fatto."), "ok");
- caricaAreaMaster();
+ if (!res || !res.ok) { flash("membro-fa", "⚠️ " + (res?.errore || "Impossibile completare."), "err"); return; }
+ flash("membro-fa", "✅ " + (res.messaggio || "Fatto."), "ok");
+ caricaAreaMembro();
  })
  .withFailureHandler(err => {
  endActionOverlay();
- flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ flash("membro-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .membroRitira(_masterCredential(), { eventId: evId, sessioneId: sessId, motivo });
+ .membroRitira(_membroCredential(), { eventId: evId, sessioneId: sessId, motivo });
  });
 }
 
-function masterDispSeleziona(btn) {
+function membroDispSeleziona(btn) {
  const ev = btn.dataset.event;
  const sess = btn.dataset.sess;
  const v = btn.dataset.risposta;
@@ -1858,35 +1860,35 @@ function masterDispSeleziona(btn) {
  });
 }
 
-function masterDispNota(inp) {
+function membroDispNota(inp) {
  const st = (_membroStato[inp.dataset.event] = _membroStato[inp.dataset.event] || {});
  st[inp.dataset.sess] = Object.assign({}, st[inp.dataset.sess] || {}, { nota: inp.value });
 }
 
-function masterDispSalva(btn) {
+function membroDispSalva(btn) {
  const evId = btn.dataset.event;
  const st = _membroStato[evId] || {};
  const risposte = Object.keys(st).filter(s => st[s].risposta).map(s => ({ sessioneId: s, risposta: st[s].risposta, nota: st[s].nota || "" }));
- if (!risposte.length) { flash("master-fa", "Scegli almeno una risposta (sì, forse o no).", "err"); return; }
+ if (!risposte.length) { flash("membro-fa", "Scegli almeno una risposta (sì, forse o no).", "err"); return; }
  btn.disabled = true;
  beginActionOverlay("Salvataggio disponibilità…");
  gildaRun()
  .withSuccessHandler(res => {
  endActionOverlay();
  btn.disabled = false;
- if (!res || !res.ok) { flash("master-fa", "⚠️ " + (res?.errore || "Impossibile salvare le disponibilità."), "err"); return; }
- flash("master-fa", "✅ " + (res.messaggio || "Disponibilità salvate."), "ok");
- _masterCaricaEventi();
+ if (!res || !res.ok) { flash("membro-fa", "⚠️ " + (res?.errore || "Impossibile salvare le disponibilità."), "err"); return; }
+ flash("membro-fa", "✅ " + (res.messaggio || "Disponibilità salvate."), "ok");
+ _membroCaricaEventi();
  })
  .withFailureHandler(err => {
  endActionOverlay();
  btn.disabled = false;
- flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ flash("membro-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .membroSalvaDisponibilita(_masterCredential(), { eventId: evId, risposte });
+ .membroSalvaDisponibilita(_membroCredential(), { eventId: evId, risposte });
 }
 
-function _masterFillForm(dati) {
+function _membroFillForm(dati) {
  const selectSistema = document.getElementById("m-new-sistema");
  const sistemaCustom = document.getElementById("m-new-sistema-custom");
  const sistemi = Array.isArray(dati?.sistemiGioco) ? dati.sistemiGioco : [];
@@ -1908,114 +1910,114 @@ function _masterFillForm(dati) {
  populateFasciaEtaSelect(document.getElementById("m-new-fascia-min"), "");
 }
 
-const SEDE_SESSION_KEY = "gilda_sede_session_v1";
+const COLLABORATORE_SESSION_KEY = "gilda_collaboratore_session_v1";
 
-function _sedeSessionLoad() {
+function _collaboratoreSessionLoad() {
  try {
- const raw = sessionStorage.getItem(SEDE_SESSION_KEY);
+ const raw = sessionStorage.getItem(COLLABORATORE_SESSION_KEY);
  if (!raw) return null;
  const o = JSON.parse(raw);
- if (!o || !o.sessionToken || !o.sedeId) return null;
+ if (!o || !o.sessionToken || !o.collaboratoreId) return null;
  return o;
  } catch (_e) {
  return null;
  }
 }
 
-function _sedeSessionSave(sedeId, sessionToken) {
+function _collaboratoreSessionSave(collaboratoreId, sessionToken) {
  try {
- sessionStorage.setItem(SEDE_SESSION_KEY, JSON.stringify({
- sedeId: String(sedeId || "").trim().toLowerCase(),
+ sessionStorage.setItem(COLLABORATORE_SESSION_KEY, JSON.stringify({
+ collaboratoreId: String(collaboratoreId || "").trim().toLowerCase(),
  sessionToken: String(sessionToken || "").trim().toLowerCase()
  }));
  } catch (_e) {}
 }
 
-function _sedeSessionClear() {
- try { sessionStorage.removeItem(SEDE_SESSION_KEY); } catch (_e) {}
- window._sedeSessionToken = "";
+function _collaboratoreSessionClear() {
+ try { sessionStorage.removeItem(COLLABORATORE_SESSION_KEY); } catch (_e) {}
+ window._collaboratoreSessionToken = "";
 }
 
-function _sedeCredential() {
+function _collaboratoreCredential() {
  const params = new URLSearchParams(window.location.search);
  const paginaNorm = String(PAGINA || "").toLowerCase().trim();
- const sedeIdTemplate = (typeof SEDE_ID !== "undefined") ? SEDE_ID : "";
- const override = String(window._sedeIdOverride || "").trim();
- let sedeId = String(override || params.get("sedeId") || params.get("sede") || sedeIdTemplate || "").trim();
- if (!sedeId && (paginaNorm === "partner" || paginaNorm === "sede")) {
- sedeId = String(params.get("uuid") || UUID || "").trim();
+ const collaboratoreIdTemplate = (typeof COLLABORATORE_ID !== "undefined") ? COLLABORATORE_ID : "";
+ const override = String(window._collaboratoreIdOverride || "").trim();
+ let collaboratoreId = String(override || params.get("collaboratoreId") || params.get("sedeId") || params.get("collaboratore") || params.get("sede") || collaboratoreIdTemplate || "").trim();
+ if (!collaboratoreId && (paginaNorm === "collaboratori")) {
+ collaboratoreId = String(params.get("uuid") || UUID || "").trim();
  }
- const sess = _sedeSessionLoad();
- const sessionToken = String(window._sedeSessionToken || sess?.sessionToken || "").trim();
- if (sess?.sedeId && !sedeId) sedeId = sess.sedeId;
- if (sess?.sedeId && sedeId && String(sess.sedeId).toLowerCase() !== String(sedeId).toLowerCase()) {
- // sessione di un'altra sede: non riusarla
- return { sedeId, sessionToken: "" };
+ const sess = _collaboratoreSessionLoad();
+ const sessionToken = String(window._collaboratoreSessionToken || sess?.sessionToken || "").trim();
+ if (sess?.collaboratoreId && !collaboratoreId) collaboratoreId = sess.collaboratoreId;
+ if (sess?.collaboratoreId && collaboratoreId && String(sess.collaboratoreId).toLowerCase() !== String(collaboratoreId).toLowerCase()) {
+ // sessione di un'altro collaboratore: non riusarla
+ return { collaboratoreId, sessionToken: "" };
  }
  return {
- sedeId,
+ collaboratoreId,
  sessionToken,
  token: sessionToken
  };
 }
 
-function _setSedeAccessHeader() {
+function _setCollaboratoreAccessHeader() {
  const header = document.getElementById("app-header");
  const brand = document.getElementById("h-brand-row");
- const masterTabs = document.getElementById("master-macro-tabs");
- const sedeTabs = document.getElementById("sede-macro-tabs");
+ const membroTabs = document.getElementById("membro-macro-tabs");
+ const collaboratoreTabs = document.getElementById("collaboratore-macro-tabs");
  const app = document.getElementById("app");
- document.body.classList.remove("mode-master", "master-dashboard", "sede-dashboard", "org-dashboard");
+ document.body.classList.remove("mode-membro", "membro-dashboard", "collaboratore-dashboard", "org-dashboard");
  document.body.classList.add("mode-org");
  if (header) header.classList.remove("header-org");
  if (brand) brand.style.justifyContent = "center";
- if (masterTabs) masterTabs.setAttribute("hidden", "");
- if (sedeTabs) sedeTabs.setAttribute("hidden", "");
- setMasterHeaderActionsVisible(false);
- setSedeHeaderActionsVisible(false);
+ if (membroTabs) membroTabs.setAttribute("hidden", "");
+ if (collaboratoreTabs) collaboratoreTabs.setAttribute("hidden", "");
+ setMembroHeaderActionsVisible(false);
+ setCollaboratoreHeaderActionsVisible(false);
  const hTitle = document.getElementById("h-title");
- if (hTitle) hTitle.textContent = "🤝 Accesso Co-organizzatore";
- setHSub("Scegli il co-organizzatore");
+ if (hTitle) hTitle.textContent = "🤝 Accesso Collaboratore";
+ setHSub("Scegli il collaboratore");
  if (app) app.classList.remove("wide");
  pinOrgHeaderFlush();
  requestAnimationFrame(syncOrgHeaderOffset);
 }
 
-function renderSedeLoginList() {
- const listEl = document.getElementById("sede-login-list");
- const errEl = document.getElementById("sede-login-err");
+function renderCollaboratoreLoginList() {
+ const listEl = document.getElementById("collaboratore-login-list");
+ const errEl = document.getElementById("collaboratore-login-err");
  if (!listEl) return;
- const q = String(document.getElementById("sede-login-q")?.value || "").toLowerCase().trim();
- let list = Array.isArray(window._sedeLoginSedi) ? window._sedeLoginSedi.slice() : [];
+ const q = String(document.getElementById("collaboratore-login-q")?.value || "").toLowerCase().trim();
+ let list = Array.isArray(window._collaboratoreLoginCollaboratori) ? window._collaboratoreLoginCollaboratori.slice() : [];
  if (q) {
  list = list.filter(s =>
- String(s.nomeSede || "").toLowerCase().includes(q) ||
+ String(s.nomeCollaboratore || "").toLowerCase().includes(q) ||
  String(s.indirizzo || "").toLowerCase().includes(q)
  );
  }
  if (errEl && !errEl.dataset.sticky) errEl.textContent = "";
  if (!list.length) {
- listEl.innerHTML = `<div class="sede-login-empty">${q ? "Nessun co-organizzatore corrisponde alla ricerca." : "Nessun co-organizzatore attivo disponibile."}</div>`;
+ listEl.innerHTML = `<div class="collaboratore-login-empty">${q ? "Nessun collaboratore corrisponde alla ricerca." : "Nessun collaboratore attivo disponibile."}</div>`;
  return;
  }
  listEl.innerHTML = list.map(s => {
- const id = String(s.sedeId || "").replace(/'/g, "\\'");
- return `<button type="button" class="sede-login-item" onclick="accediSede('${id}')">
+ const id = String(s.collaboratoreId || "").replace(/'/g, "\\'");
+ return `<button type="button" class="collaboratore-login-item" onclick="accediCollaboratore('${id}')">
  <div>
- <div class="sede-login-item-nome">${escapeHtml(s.nomeSede || s.sedeId)}</div>
- ${s.indirizzo ? `<div class="sede-login-item-addr">📍 ${escapeHtml(s.indirizzo)}</div>` : ""}
+ <div class="collaboratore-login-item-nome">${escapeHtml(s.nomeCollaboratore || s.collaboratoreId)}</div>
+ ${s.indirizzo ? `<div class="collaboratore-login-item-addr">📍 ${escapeHtml(s.indirizzo)}</div>` : ""}
  </div>
- <span class="sede-login-item-cta">Entra →</span>
+ <span class="collaboratore-login-item-cta">Entra →</span>
  </button>`;
  }).join("");
 }
 
 /** Step 1: verifica email → schermata OTP/password (senza inviare ancora il codice). */
-function verificaEmailSedeLogin() {
- const email = String(document.getElementById("sede-login-email")?.value || "").trim();
- const errEl = document.getElementById("sede-login-err");
+function verificaEmailCollaboratoreLogin() {
+ const email = String(document.getElementById("collaboratore-login-email")?.value || "").trim();
+ const errEl = document.getElementById("collaboratore-login-err");
  if (!email) {
- if (errEl) errEl.textContent = "Inserisci l'email del co-organizzatore.";
+ if (errEl) errEl.textContent = "Inserisci l'email del collaboratore.";
  return;
  }
  if (errEl) errEl.textContent = "";
@@ -2023,32 +2025,32 @@ function verificaEmailSedeLogin() {
  gildaRun()
  .withSuccessHandler(info => {
  endActionOverlay();
- if (!info || !info.ok || !info.sedeId) {
- if (errEl) errEl.textContent = info?.errore || "Nessun co-organizzatore con questa email.";
+ if (!info || !info.ok || !info.collaboratoreId) {
+ if (errEl) errEl.textContent = info?.errore || "Nessun collaboratore con questa email.";
  return;
  }
- window._sedeIdOverride = info.sedeId;
+ window._collaboratoreIdOverride = info.collaboratoreId;
  try {
  const url = new URL(window.location.href);
- url.searchParams.set("pagina", "partner");
- url.searchParams.set("sedeId", info.sedeId);
- url.searchParams.set("uuid", info.sedeId);
+ url.searchParams.set("pagina", "collaboratori");
+ url.searchParams.set("collaboratoreId", info.collaboratoreId);
+ url.searchParams.set("uuid", info.collaboratoreId);
  history.replaceState({}, "", url.pathname + url.search + url.hash);
  } catch (_e) {}
- _mostraAuthSedeUi(info);
- if (info.hasEmail) document.getElementById("sede-otp-send-btn")?.focus();
- else if (info.hasPassword) document.getElementById("sede-pwd")?.focus();
+ _mostraAuthCollaboratoreUi(info);
+ if (info.hasEmail) document.getElementById("collaboratore-otp-send-btn")?.focus();
+ else if (info.hasPassword) document.getElementById("collaboratore-pwd")?.focus();
  })
  .withFailureHandler(err => {
  endActionOverlay();
  if (errEl) errEl.textContent = err?.message || String(err);
  })
- .getSedeAuthInfoPerEmail(email);
+ .getCollaboratoreAuthInfoPerEmail(email);
 }
 
 /** @deprecated alias: prima inviava OTP subito; ora solo verifica email. */
-function inviaOtpSedePerEmail() {
- verificaEmailSedeLogin();
+function inviaOtpCollaboratorePerEmail() {
+ verificaEmailCollaboratoreLogin();
 }
 
 function _otpSessioneOk(uuid) {
@@ -2260,36 +2262,36 @@ function verificaOtpUtenteLogin() {
  .verificaOtpUtente({ email: email, otp: otp });
 }
 
-function tornaElencoSediLogin() {
- window._sedeAuthTarget = null;
- show("sede-login-pick");
- hide("sede-login-auth");
- const headSub = document.getElementById("sede-login-head-sub");
- if (headSub) headSub.textContent = "Inserisci l'email del co-organizzatore per continuare.";
- const errAuth = document.getElementById("sede-auth-err");
+function tornaElencoCollaboratoriLogin() {
+ window._collaboratoreAuthTarget = null;
+ show("collaboratore-login-pick");
+ hide("collaboratore-login-auth");
+ const headSub = document.getElementById("collaboratore-login-head-sub");
+ if (headSub) headSub.textContent = "Inserisci l'email del collaboratore per continuare.";
+ const errAuth = document.getElementById("collaboratore-auth-err");
  if (errAuth) errAuth.textContent = "";
 }
 
-function switchSedeAuthTab(whichtab) {
+function switchCollaboratoreAuthTab(whichtab) {
  const otp = String(whichtab || "") === "otp";
- document.getElementById("sede-auth-tab-otp")?.classList.toggle("active", otp);
- document.getElementById("sede-auth-tab-pwd")?.classList.toggle("active", !otp);
- document.getElementById("sede-auth-otp")?.classList.toggle("hidden", !otp);
- document.getElementById("sede-auth-pwd")?.classList.toggle("hidden", otp);
- const errAuth = document.getElementById("sede-auth-err");
+ document.getElementById("collaboratore-auth-tab-otp")?.classList.toggle("active", otp);
+ document.getElementById("collaboratore-auth-tab-pwd")?.classList.toggle("active", !otp);
+ document.getElementById("collaboratore-auth-otp")?.classList.toggle("hidden", !otp);
+ document.getElementById("collaboratore-auth-pwd")?.classList.toggle("hidden", otp);
+ const errAuth = document.getElementById("collaboratore-auth-err");
  if (errAuth) errAuth.textContent = "";
 }
 
-function _mostraAuthSedeUi(info) {
- window._sedeAuthTarget = info;
- hide("sede-login-pick");
- show("sede-login-auth");
- show("sede-login");
- const headSub = document.getElementById("sede-login-head-sub");
+function _mostraAuthCollaboratoreUi(info) {
+ window._collaboratoreAuthTarget = info;
+ hide("collaboratore-login-pick");
+ show("collaboratore-login-auth");
+ show("collaboratore-login");
+ const headSub = document.getElementById("collaboratore-login-head-sub");
  if (headSub) headSub.textContent = "Verifica l’accesso con codice email o password";
- const nomeEl = document.getElementById("sede-auth-nome");
- const metaEl = document.getElementById("sede-auth-meta");
- if (nomeEl) nomeEl.textContent = info.nomeSede || info.sedeId || "Co-organizzatore";
+ const nomeEl = document.getElementById("collaboratore-auth-nome");
+ const metaEl = document.getElementById("collaboratore-auth-meta");
+ if (nomeEl) nomeEl.textContent = info.nomeCollaboratore || info.collaboratoreId || "Collaboratore";
  if (metaEl) {
  const bits = [];
  if (info.indirizzo) bits.push(info.indirizzo);
@@ -2297,81 +2299,81 @@ function _mostraAuthSedeUi(info) {
  if (info.hasPassword) bits.push("Password disponibile");
  metaEl.textContent = bits.join(" · ") || "—";
  }
- const otpHint = document.getElementById("sede-auth-otp-hint");
- const pwdHint = document.getElementById("sede-auth-pwd-hint");
- const sendBtn = document.getElementById("sede-otp-send-btn");
+ const otpHint = document.getElementById("collaboratore-auth-otp-hint");
+ const pwdHint = document.getElementById("collaboratore-auth-pwd-hint");
+ const sendBtn = document.getElementById("collaboratore-otp-send-btn");
  if (!info.hasEmail) {
  if (otpHint) otpHint.textContent = "Nessuna email configurata: usa la password.";
  if (sendBtn) sendBtn.disabled = true;
- switchSedeAuthTab(info.hasPassword ? "pwd" : "otp");
+ switchCollaboratoreAuthTab(info.hasPassword ? "pwd" : "otp");
  } else {
  if (otpHint) otpHint.textContent = "Invia un codice a 6 cifre a " + (info.emailMasked || "email") + ".";
  if (sendBtn) sendBtn.disabled = false;
- switchSedeAuthTab("otp");
+ switchCollaboratoreAuthTab("otp");
  }
  if (!info.hasPassword && pwdHint) {
  pwdHint.textContent = "Password non ancora impostata dall’organizzazione. Usa il codice email.";
  } else if (pwdHint) {
- pwdHint.textContent = "Password impostata dall’organizzazione per questo co-organizzatore.";
+ pwdHint.textContent = "Password impostata dall’organizzazione per questo collaboratore.";
  }
- const otpEl = document.getElementById("sede-otp-code");
- const pwdEl = document.getElementById("sede-pwd");
+ const otpEl = document.getElementById("collaboratore-otp-code");
+ const pwdEl = document.getElementById("collaboratore-pwd");
  if (otpEl) otpEl.value = "";
  if (pwdEl) pwdEl.value = "";
- const errAuth = document.getElementById("sede-auth-err");
+ const errAuth = document.getElementById("collaboratore-auth-err");
  if (errAuth) errAuth.textContent = "";
 }
 
-function mostraAuthSede(sedeId) {
- const id = String(sedeId || "").trim();
+function mostraAuthCollaboratore(collaboratoreId) {
+ const id = String(collaboratoreId || "").trim();
  if (!id) {
- mostraAccessoSede();
+ mostraAccessoCollaboratore();
  return;
  }
- window._sedeIdOverride = id;
+ window._collaboratoreIdOverride = id;
  hide("loader");
- hide("sede-main");
- hide("master-main");
+ hide("collaboratore-main");
+ hide("membro-main");
  hide("org-main");
  hide("reg-main");
  hide("user-main");
- show("sede-login");
- _setSedeAccessHeader();
- setHSub("Autenticazione sede");
- const authBox = document.getElementById("sede-login-auth");
+ show("collaboratore-login");
+ _setCollaboratoreAccessHeader();
+ setHSub("Autenticazione collaboratore");
+ const authBox = document.getElementById("collaboratore-login-auth");
  if (authBox) {
- hide("sede-login-pick");
- show("sede-login-auth");
- const nomeEl = document.getElementById("sede-auth-nome");
+ hide("collaboratore-login-pick");
+ show("collaboratore-login-auth");
+ const nomeEl = document.getElementById("collaboratore-auth-nome");
  if (nomeEl) nomeEl.textContent = "Caricamento…";
  }
  gildaRun()
  .withSuccessHandler(res => {
  if (!res || !res.ok) {
- const errAuth = document.getElementById("sede-auth-err");
- if (errAuth) errAuth.textContent = res?.errore || "Co-organizzatore non disponibile.";
- tornaElencoSediLogin();
- mostraAccessoSede();
+ const errAuth = document.getElementById("collaboratore-auth-err");
+ if (errAuth) errAuth.textContent = res?.errore || "Collaboratore non disponibile.";
+ tornaElencoCollaboratoriLogin();
+ mostraAccessoCollaboratore();
  return;
  }
- _mostraAuthSedeUi(res);
+ _mostraAuthCollaboratoreUi(res);
  })
  .withFailureHandler(err => {
- const errAuth = document.getElementById("sede-auth-err");
+ const errAuth = document.getElementById("collaboratore-auth-err");
  if (errAuth) errAuth.textContent = err?.message || String(err);
- mostraAccessoSede();
+ mostraAccessoCollaboratore();
  })
- .getSedeAuthInfo(id);
+ .getCollaboratoreAuthInfo(id);
 }
 
-function inviaOtpSede() {
- const id = String(window._sedeAuthTarget?.sedeId || window._sedeIdOverride || "").trim();
- const errAuth = document.getElementById("sede-auth-err");
+function inviaOtpCollaboratore() {
+ const id = String(window._collaboratoreAuthTarget?.collaboratoreId || window._collaboratoreIdOverride || "").trim();
+ const errAuth = document.getElementById("collaboratore-auth-err");
  if (!id) {
- if (errAuth) errAuth.textContent = "Co-organizzatore non selezionato.";
+ if (errAuth) errAuth.textContent = "Collaboratore non selezionato.";
  return;
  }
- const btn = document.getElementById("sede-otp-send-btn");
+ const btn = document.getElementById("collaboratore-otp-send-btn");
  if (btn) btn.disabled = true;
  if (errAuth) errAuth.textContent = "";
  gildaRun()
@@ -2381,40 +2383,40 @@ function inviaOtpSede() {
  if (errAuth) errAuth.textContent = res?.errore || "Invio codice fallito.";
  return;
  }
- const hint = document.getElementById("sede-auth-otp-hint");
+ const hint = document.getElementById("collaboratore-auth-otp-hint");
  if (hint) {
  hint.textContent = (res.messaggio || "Codice inviato.") +
  (res.devOtp ? (" · Demo: " + res.devOtp) : "");
  }
- document.getElementById("sede-otp-code")?.focus();
+ document.getElementById("collaboratore-otp-code")?.focus();
  })
  .withFailureHandler(err => {
  if (btn) btn.disabled = false;
  if (errAuth) errAuth.textContent = err?.message || String(err);
  })
- .richiediOtpAccessoSede(id);
+ .richiediOtpAccessoCollaboratore(id);
 }
 
-function _dopoAccessoSedeOk(res) {
- const id = String(res.sedeId || window._sedeIdOverride || "").trim();
- window._sedeSessionToken = String(res.sessionToken || "").trim();
- _sedeSessionSave(id, window._sedeSessionToken);
- window._sedeIdOverride = id;
+function _dopoAccessoCollaboratoreOk(res) {
+ const id = String(res.collaboratoreId || window._collaboratoreIdOverride || "").trim();
+ window._collaboratoreSessionToken = String(res.sessionToken || "").trim();
+ _collaboratoreSessionSave(id, window._collaboratoreSessionToken);
+ window._collaboratoreIdOverride = id;
  try {
  const url = new URL(window.location.href);
- url.searchParams.set("pagina", "partner");
+ url.searchParams.set("pagina", "collaboratori");
  url.searchParams.set("uuid", id);
  history.replaceState({}, "", url.pathname + url.search + url.hash);
  } catch (_e) {}
- hide("sede-login");
- setHSub("Gestisci gli eventi come co-organizzatore");
- caricaAreaSede();
+ hide("collaboratore-login");
+ setHSub("Gestisci gli eventi come collaboratore");
+ caricaAreaCollaboratore();
 }
 
-function verificaOtpSede() {
- const id = String(window._sedeAuthTarget?.sedeId || window._sedeIdOverride || "").trim();
- const otp = String(document.getElementById("sede-otp-code")?.value || "").trim();
- const errAuth = document.getElementById("sede-auth-err");
+function verificaOtpCollaboratore() {
+ const id = String(window._collaboratoreAuthTarget?.collaboratoreId || window._collaboratoreIdOverride || "").trim();
+ const otp = String(document.getElementById("collaboratore-otp-code")?.value || "").trim();
+ const errAuth = document.getElementById("collaboratore-auth-err");
  if (!otp) {
  if (errAuth) errAuth.textContent = "Inserisci il codice ricevuto via email.";
  return;
@@ -2427,19 +2429,19 @@ function verificaOtpSede() {
  if (errAuth) errAuth.textContent = res?.errore || "Codice non valido.";
  return;
  }
- _dopoAccessoSedeOk(res);
+ _dopoAccessoCollaboratoreOk(res);
  })
  .withFailureHandler(err => {
  endActionOverlay();
  if (errAuth) errAuth.textContent = err?.message || String(err);
  })
- .verificaAccessoSede({ sedeId: id, otp });
+ .verificaAccessoCollaboratore({ collaboratoreId: id, otp });
 }
 
-async function verificaPasswordSede() {
- const id = String(window._sedeAuthTarget?.sedeId || window._sedeIdOverride || "").trim();
- const pwd = String(document.getElementById("sede-pwd")?.value || "");
- const errAuth = document.getElementById("sede-auth-err");
+async function verificaPasswordCollaboratore() {
+ const id = String(window._collaboratoreAuthTarget?.collaboratoreId || window._collaboratoreIdOverride || "").trim();
+ const pwd = String(document.getElementById("collaboratore-pwd")?.value || "");
+ const errAuth = document.getElementById("collaboratore-auth-err");
  if (!pwd) {
  if (errAuth) errAuth.textContent = "Inserisci la password.";
  return;
@@ -2455,150 +2457,150 @@ async function verificaPasswordSede() {
  if (errAuth) errAuth.textContent = res?.errore || "Password non corretta.";
  return;
  }
- _dopoAccessoSedeOk(res);
+ _dopoAccessoCollaboratoreOk(res);
  })
  .withFailureHandler(err => {
  endActionOverlay();
  if (errAuth) errAuth.textContent = err?.message || String(err);
  })
- .verificaAccessoSede({ sedeId: id, passwordHash: hash });
+ .verificaAccessoCollaboratore({ collaboratoreId: id, passwordHash: hash });
  } catch (e) {
  endActionOverlay();
  if (errAuth) errAuth.textContent = e?.message || String(e);
  }
 }
 
-function mostraAccessoSede() {
- window._sedeIdOverride = "";
- window._sedeAuthTarget = null;
- window._sedeEvSel = null;
- window._sedeSessSel = null;
+function mostraAccessoCollaboratore() {
+ window._collaboratoreIdOverride = "";
+ window._collaboratoreAuthTarget = null;
+ window._collaboratoreEvSel = null;
+ window._collaboratoreSessSel = null;
  hide("loader");
- hide("sede-main");
- hide("master-main");
+ hide("collaboratore-main");
+ hide("membro-main");
  hide("org-main");
  hide("reg-main");
  hide("user-main");
- show("sede-login");
- show("sede-login-pick");
- hide("sede-login-auth");
- _setSedeAccessHeader();
- const headSub = document.getElementById("sede-login-head-sub");
- if (headSub) headSub.textContent = "Inserisci l'email del co-organizzatore per continuare.";
- const errEl = document.getElementById("sede-login-err");
+ show("collaboratore-login");
+ show("collaboratore-login-pick");
+ hide("collaboratore-login-auth");
+ _setCollaboratoreAccessHeader();
+ const headSub = document.getElementById("collaboratore-login-head-sub");
+ if (headSub) headSub.textContent = "Inserisci l'email del collaboratore per continuare.";
+ const errEl = document.getElementById("collaboratore-login-err");
  if (errEl) {
  errEl.textContent = "";
  delete errEl.dataset.sticky;
  }
- setTimeout(() => document.getElementById("sede-login-email")?.focus(), 120);
+ setTimeout(() => document.getElementById("collaboratore-login-email")?.focus(), 120);
 }
 
-function accediSede(sedeId) {
- const id = String(sedeId || "").trim();
+function accediCollaboratore(collaboratoreId) {
+ const id = String(collaboratoreId || "").trim();
  if (!id) return;
- window._sedeIdOverride = id;
+ window._collaboratoreIdOverride = id;
  try {
  const url = new URL(window.location.href);
- url.searchParams.set("pagina", "partner");
+ url.searchParams.set("pagina", "collaboratori");
  url.searchParams.set("uuid", id);
- url.searchParams.delete("sedeId");
- url.searchParams.delete("sede");
+ url.searchParams.delete("collaboratoreId");
+ url.searchParams.delete("collaboratore");
  history.replaceState({}, "", url.pathname + url.search + url.hash);
  } catch (_e) {}
- const sess = _sedeSessionLoad();
- if (sess && String(sess.sedeId).toLowerCase() === id.toLowerCase() && sess.sessionToken) {
- window._sedeSessionToken = sess.sessionToken;
- hide("sede-login");
- setHSub("Gestisci gli eventi come co-organizzatore");
- caricaAreaSede();
+ const sess = _collaboratoreSessionLoad();
+ if (sess && String(sess.collaboratoreId).toLowerCase() === id.toLowerCase() && sess.sessionToken) {
+ window._collaboratoreSessionToken = sess.sessionToken;
+ hide("collaboratore-login");
+ setHSub("Gestisci gli eventi come collaboratore");
+ caricaAreaCollaboratore();
  return;
  }
- mostraAuthSede(id);
+ mostraAuthCollaboratore(id);
 }
 
-function tornaAccessoSede() {
+function tornaAccessoCollaboratore() {
  stopLiveSync();
- _sedeSessionClear();
- window._sedeIdOverride = "";
- window._sedeDati = null;
- window._sedeEvSel = null;
- window._sedeSessSel = null;
+ _collaboratoreSessionClear();
+ window._collaboratoreIdOverride = "";
+ window._collaboratoreDati = null;
+ window._collaboratoreEvSel = null;
+ window._collaboratoreSessSel = null;
  try {
  const url = new URL(window.location.href);
- url.searchParams.set("pagina", "partner");
+ url.searchParams.set("pagina", "collaboratori");
  url.searchParams.delete("uuid");
- url.searchParams.delete("sedeId");
- url.searchParams.delete("sede");
+ url.searchParams.delete("collaboratoreId");
+ url.searchParams.delete("collaboratore");
  url.searchParams.delete("token");
  history.replaceState({}, "", url.pathname + url.search + url.hash);
  } catch (_e) {}
- mostraAccessoSede();
+ mostraAccessoCollaboratore();
 }
 
-function caricaAreaSede() {
- const cred = _sedeCredential();
- hide("master-main");
+function caricaAreaCollaboratore() {
+ const cred = _collaboratoreCredential();
+ hide("membro-main");
  hide("org-main");
  hide("reg-main");
  hide("user-main");
- hide("sede-login");
- if (!cred.sedeId) {
- mostraAccessoSede();
+ hide("collaboratore-login");
+ if (!cred.collaboratoreId) {
+ mostraAccessoCollaboratore();
  return;
  }
  if (!cred.sessionToken) {
- mostraAuthSede(cred.sedeId);
+ mostraAuthCollaboratore(cred.collaboratoreId);
  return;
  }
- setSedeDashboardHeader(true);
- setHSub("Gestisci gli eventi come co-organizzatore");
+ setCollaboratoreDashboardHeader(true);
+ setHSub("Gestisci gli eventi come collaboratore");
  // Area già a schermo (es. dopo un salvataggio): aggiorna in place, senza loader.
- const silenzioso = !!window._sedeDati && !document.getElementById("sede-main")?.classList.contains("hidden");
- if (!silenzioso) { setLdr("Caricamento area co-organizzatore…"); show("loader"); }
+ const silenzioso = !!window._collaboratoreDati && !document.getElementById("collaboratore-main")?.classList.contains("hidden");
+ if (!silenzioso) { setLdr("Caricamento area collaboratore…"); show("loader"); }
  gildaRun()
  .withSuccessHandler(res => {
  hide("loader");
- hide("master-main");
- show("sede-main");
- setSedeDashboardHeader(true);
+ hide("membro-main");
+ show("collaboratore-main");
+ setCollaboratoreDashboardHeader(true);
  requestAnimationFrame(syncOrgHeaderOffset);
  if (!res || !res.ok) {
  const msg = String(res?.errore || "");
  if (/autenticat|sessione/i.test(msg)) {
- _sedeSessionClear();
- mostraAuthSede(cred.sedeId);
- const errAuth = document.getElementById("sede-auth-err");
+ _collaboratoreSessionClear();
+ mostraAuthCollaboratore(cred.collaboratoreId);
+ const errAuth = document.getElementById("collaboratore-auth-err");
  if (errAuth) errAuth.textContent = msg;
  return;
  }
- flash("sede-fa", "⚠️ " + (res?.errore || _erroreRispostaVuota()), "err");
+ flash("collaboratore-fa", "⚠️ " + (res?.errore || _erroreRispostaVuota()), "err");
  return;
  }
- _applicaDatiSedeArea(res, { keepSelection: true });
+ _applicaDatiCollaboratoreArea(res, { keepSelection: true });
  if (res.revision != null) noteLiveRevision(res.revision);
- startLiveSync("sede");
+ startLiveSync("collaboratore");
  if (!_presenzaStaffTimer) presenzaStaffAvvia();
  })
  .withFailureHandler(err => {
  hide("loader");
- show("sede-main");
- flash("sede-fa", "❌ " + _messaggioErroreServer(err), "err");
+ show("collaboratore-main");
+ flash("collaboratore-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .getDatiSedeArea(cred);
+ .getDatiCollaboratoreArea(cred);
 }
 
-function _applicaDatiSedeArea(res, opts) {
+function _applicaDatiCollaboratoreArea(res, opts) {
  if (!res || !res.ok) return;
- window._sedeDati = res;
- const monitorOnly = !!res.sede?.monitorOnly;
- document.body.classList.toggle("sede-monitor", monitorOnly);
- setHSub(monitorOnly ? "Monitoraggio eventi (sola lettura)" : "Gestisci gli eventi come co-organizzatore");
+ window._collaboratoreDati = res;
+ const monitorOnly = !!res.collaboratore?.monitorOnly;
+ document.body.classList.toggle("collaboratore-monitor", monitorOnly);
+ setHSub(monitorOnly ? "Monitoraggio eventi (sola lettura)" : "Gestisci gli eventi come collaboratore");
  if (Array.isArray(res.fasceEta)) applyFasceEtaConfig(res.fasceEta);
- const s = res.sede || {};
+ const s = res.collaboratore || {};
  const nomeEl = document.getElementById("s-nome");
  const refEl = document.getElementById("s-referente");
  const metaEl = document.getElementById("s-profile-meta");
- if (nomeEl) nomeEl.textContent = s.nomeSede || "Area Co-organizzatore";
+ if (nomeEl) nomeEl.textContent = s.nomeCollaboratore || "Area Collaboratore";
  if (refEl) refEl.textContent = s.referente ? ("Referente: " + s.referente) : "";
  if (metaEl) {
  const bits = [];
@@ -2607,24 +2609,24 @@ function _applicaDatiSedeArea(res, opts) {
  if (s.cellulare) bits.push(`📞 <span>${escapeHtml(s.cellulare)}</span>`);
  metaEl.innerHTML = bits.length ? bits.join('<span aria-hidden="true"> · </span>') : "—";
  }
- const keepEv = opts && opts.keepSelection ? window._sedeEvSel : null;
- const keepSess = opts && opts.keepSelection ? window._sedeSessSel : null;
- _sedeRenderEventi(Array.isArray(res.eventi) ? res.eventi : []);
- if (keepEv && _sedeEventiList().some(e => String(e.eventId) === String(keepEv))) {
- sedeApriEvento(keepEv, keepSess || null);
+ const keepEv = opts && opts.keepSelection ? window._collaboratoreEvSel : null;
+ const keepSess = opts && opts.keepSelection ? window._collaboratoreSessSel : null;
+ _collaboratoreRenderEventi(Array.isArray(res.eventi) ? res.eventi : []);
+ if (keepEv && _collaboratoreEventiList().some(e => String(e.eventId) === String(keepEv))) {
+ collaboratoreApriEvento(keepEv, keepSess || null);
  }
 }
 
-function _sedeEventiList() {
- return Array.isArray(window._sedeDati?.eventi) ? window._sedeDati.eventi : [];
+function _collaboratoreEventiList() {
+ return Array.isArray(window._collaboratoreDati?.eventi) ? window._collaboratoreDati.eventi : [];
 }
 
-function _sedeNormKey(v) {
+function _collaboratoreNormKey(v) {
  return String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 
-function _sedeCountsForEvent(ev) {
+function _collaboratoreCountsForEvent(ev) {
  let pren = 0, pers = 0, occ = 0, max = 0, liberi = 0, pieni = 0;
  (ev.sessioni || []).forEach(sess => {
  (sess.tavoli || []).forEach(t => {
@@ -2643,7 +2645,7 @@ function _sedeCountsForEvent(ev) {
  return { pren, pers, occ, max, liberi, pieni, sessioni: (ev.sessioni || []).length };
 }
 
-function _sedeCountsForSessione(sess) {
+function _collaboratoreCountsForSessione(sess) {
  let pren = 0, pers = 0, occ = 0, max = 0, liberi = 0, tavoli = 0;
  (sess?.tavoli || []).forEach(t => {
  tavoli++;
@@ -2659,30 +2661,30 @@ function _sedeCountsForSessione(sess) {
  return { pren, pers, occ, max, liberi, tavoli };
 }
 
-function _sedeSetEventOpen(open) {
- document.getElementById("sede-main")?.classList.toggle("is-event-open", !!open);
+function _collaboratoreSetEventOpen(open) {
+ document.getElementById("collaboratore-main")?.classList.toggle("is-event-open", !!open);
 }
 
-function _sedeRenderEventi(eventi) {
+function _collaboratoreRenderEventi(eventi) {
  const el = document.getElementById("s-eventi-grid");
  if (!el) return;
- show("sede-lv1");
- hide("sede-step2");
- _sedeSetEventOpen(false);
+ show("collaboratore-lv1");
+ hide("collaboratore-step2");
+ _collaboratoreSetEventOpen(false);
  const list = Array.isArray(eventi) ? eventi : [];
  if (!list.length) {
- el.innerHTML = `<div class="mev-empty"><span class="empty-icon">🤝</span>Nessun evento. Usa il tuo nome come Luogo oppure come Co-organizzatore sull’evento.</div>`;
+ el.innerHTML = `<div class="mev-empty"><span class="empty-icon">🤝</span>Nessun evento. Usa il tuo nome come Luogo oppure come Collaboratore sull’evento.</div>`;
  return;
  }
  el.innerHTML = list.map((ev, i) => {
- const c = _sedeCountsForEvent(ev);
+ const c = _collaboratoreCountsForEvent(ev);
  const pct = c.max > 0 ? Math.round(c.occ / c.max * 100) : 0;
  const dataLabel = (typeof formatDataItaliana === "function" && ev.data)
  ? (formatDataItaliana(ev.data) || ev.data)
  : (ev.data || "");
  const evIdJs = String(ev.eventId || "").replace(/'/g, "\\'");
  return `
- <div class="mappa-ev-card" onclick="sedeApriEvento('${evIdJs}')" style="animation-delay:${i * 0.05}s">
+ <div class="mappa-ev-card" onclick="collaboratoreApriEvento('${evIdJs}')" style="animation-delay:${i * 0.05}s">
  <div class="mev-nome">${escapeHtml(ev.nome || ev.eventId)}</div>
  <div class="mev-data">${[dataLabel, ev.luogoNome || ev.luogo].filter(Boolean).map(escapeHtml).join(" · ")}</div>
  <div class="mev-stats">
@@ -2700,25 +2702,25 @@ function _sedeRenderEventi(eventi) {
  }).join("");
 }
 
-function sedeChiudiEvento() {
- window._sedeEvSel = null;
- window._sedeSessSel = null;
- show("sede-lv1");
- hide("sede-step2");
- _sedeSetEventOpen(false);
- _sedeSyncPrenotaBtn(null);
+function collaboratoreChiudiEvento() {
+ window._collaboratoreEvSel = null;
+ window._collaboratoreSessSel = null;
+ show("collaboratore-lv1");
+ hide("collaboratore-step2");
+ _collaboratoreSetEventOpen(false);
+ _collaboratoreSyncPrenotaBtn(null);
  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function sedeApriEvento(evId, preferSessId) {
- const ev = _sedeEventiList().find(e => String(e.eventId) === String(evId));
+function collaboratoreApriEvento(evId, preferSessId) {
+ const ev = _collaboratoreEventiList().find(e => String(e.eventId) === String(evId));
  if (!ev) return;
- window._sedeEvSel = String(evId);
- hide("sede-lv1");
- show("sede-step2");
- _sedeSetEventOpen(true);
- const titleEl = document.getElementById("sede-det-title");
- const metaEl = document.getElementById("sede-det-meta");
+ window._collaboratoreEvSel = String(evId);
+ hide("collaboratore-lv1");
+ show("collaboratore-step2");
+ _collaboratoreSetEventOpen(true);
+ const titleEl = document.getElementById("collaboratore-det-title");
+ const metaEl = document.getElementById("collaboratore-det-meta");
  const dataLabel = (typeof formatDataItaliana === "function" && ev.data)
  ? (formatDataItaliana(ev.data) || ev.data)
  : (ev.data || "");
@@ -2733,8 +2735,8 @@ function sedeApriEvento(evId, preferSessId) {
  `<span class="coorg-status ${statusCls}">${statusTxt}</span>`
  ].filter(Boolean).join('<span aria-hidden="true" style="opacity:.35">·</span>');
  }
- _sedeRenderEventoInfo(ev);
- sedeSwitchStep("evento", document.getElementById("sede-step-evento"));
+ _collaboratoreRenderEventoInfo(ev);
+ collaboratoreSwitchStep("evento", document.getElementById("collaboratore-step-evento"));
  const sessioni = (ev.sessioni || []).slice();
  const prefer = preferSessId != null ? String(preferSessId) : "";
  let selIdx = 0;
@@ -2742,8 +2744,8 @@ function sedeApriEvento(evId, preferSessId) {
  const found = sessioni.findIndex(s => String(s.sessioneId) === prefer);
  if (found >= 0) selIdx = found;
  }
- const tabsEl = document.getElementById("sede-sess-tabs");
- const sessBar = document.getElementById("sede-sess-bar");
+ const tabsEl = document.getElementById("collaboratore-sess-tabs");
+ const sessBar = document.getElementById("collaboratore-sess-bar");
  const sessLabel = sessBar?.querySelector(".coorg-sess-label");
  if (sessLabel) sessLabel.textContent = sessioni.length > 1 ? "Sessioni" : "Sessione";
  if (tabsEl) {
@@ -2759,7 +2761,7 @@ function sedeApriEvento(evId, preferSessId) {
  const sn = String(s.nome || s.sessioneId || "Sessione").replace(/'/g, "\\'");
  const active = i === selIdx || single;
  return `<button type="button" class="coorg-sess-tab${active ? " active" : ""}${single ? " single" : ""}" role="tab" aria-selected="${active ? "true" : "false"}" data-sess-id="${escapeHtml(String(s.sessioneId || ""))}"
- onclick="sedeSelezionaSess('${evEsc}','${sid}','${sn}',this)">
+ onclick="collaboratoreSelezionaSess('${evEsc}','${sid}','${sn}',this)">
  <span class="coorg-sess-name">${escapeHtml(s.nome || s.sessioneId)}</span>
  ${s.orario ? `<span class="coorg-sess-time">${escapeHtml(s.orario)}</span>` : ""}
  </button>`;
@@ -2767,21 +2769,21 @@ function sedeApriEvento(evId, preferSessId) {
  }
  }
  if (sessioni.length) {
- window._sedeSessSel = sessioni[selIdx].sessioneId;
- _sedeRenderTavoli(evId, sessioni[selIdx].sessioneId);
+ window._collaboratoreSessSel = sessioni[selIdx].sessioneId;
+ _collaboratoreRenderTavoli(evId, sessioni[selIdx].sessioneId);
  } else {
- window._sedeSessSel = null;
- const sum = document.getElementById("sede-sess-summary");
+ window._collaboratoreSessSel = null;
+ const sum = document.getElementById("collaboratore-sess-summary");
  if (sum) sum.innerHTML = "";
- const grid = document.getElementById("sede-tavoli-grid");
+ const grid = document.getElementById("collaboratore-tavoli-grid");
  if (grid) grid.innerHTML = `<div class="mev-empty" style="grid-column:1/-1"><span class="empty-icon">🧭</span>Nessuna sessione.</div>`;
  }
  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function sedeSelezionaSess(evId, sessId, _sessNome, btn) {
- window._sedeSessSel = sessId;
- document.querySelectorAll("#sede-sess-tabs .coorg-sess-tab").forEach(b => {
+function collaboratoreSelezionaSess(evId, sessId, _sessNome, btn) {
+ window._collaboratoreSessSel = sessId;
+ document.querySelectorAll("#collaboratore-sess-tabs .coorg-sess-tab").forEach(b => {
  b.classList.remove("active");
  b.setAttribute("aria-selected", "false");
  });
@@ -2789,21 +2791,21 @@ function sedeSelezionaSess(evId, sessId, _sessNome, btn) {
  btn.classList.add("active");
  btn.setAttribute("aria-selected", "true");
  }
- _sedeRenderTavoli(evId, sessId);
+ _collaboratoreRenderTavoli(evId, sessId);
 }
 
-/** Passi del dettaglio evento co-organizzatore: evento, avventure e tavoli, partecipanti. */
-function sedeSwitchStep(passo, btn) {
- const mappa = { evento: "sede-panel-evento", tavoli: "sede-panel-tavoli", part: "sede-panel-part" };
+/** Passi del dettaglio evento collaboratore: evento, avventure e tavoli, partecipanti. */
+function collaboratoreSwitchStep(passo, btn) {
+ const mappa = { evento: "collaboratore-panel-evento", tavoli: "collaboratore-panel-tavoli", part: "collaboratore-panel-part" };
  Object.values(mappa).forEach(id => document.getElementById(id)?.classList.add("hidden"));
  document.getElementById(mappa[passo])?.classList.remove("hidden");
  document.querySelectorAll(".coorg-steps .sess-subtab").forEach(b => b.classList.remove("active"));
- (btn || document.getElementById("sede-step-" + (passo === "part" ? "part" : passo)))?.classList.add("active");
+ (btn || document.getElementById("collaboratore-step-" + (passo === "part" ? "part" : passo)))?.classList.add("active");
 }
 
-/** Passo 1: dati generali dell'evento (sola lettura per il co-organizzatore). */
-function _sedeRenderEventoInfo(ev) {
- const el = document.getElementById("sede-evento-info");
+/** Passo 1: dati generali dell'evento (sola lettura per il collaboratore). */
+function _collaboratoreRenderEventoInfo(ev) {
+ const el = document.getElementById("collaboratore-evento-info");
  if (!el) return;
  if (!ev) { el.innerHTML = ""; return; }
  const stato = ev.passato ? "Passato" : (ev.attivo ? "Attivo" : "Inattivo");
@@ -2818,8 +2820,8 @@ function _sedeRenderEventoInfo(ev) {
 }
 
 /** Passo 3: elenco piatto dei partecipanti della sessione selezionata, raggruppati per tavolo. */
-function _sedeRenderPartecipanti(ev, sess) {
- const el = document.getElementById("sede-part-list");
+function _collaboratoreRenderPartecipanti(ev, sess) {
+ const el = document.getElementById("collaboratore-part-list");
  if (!el) return;
  const tavoli = Array.isArray(sess?.tavoli) ? sess.tavoli : [];
  const righe = [];
@@ -2828,51 +2830,51 @@ function _sedeRenderPartecipanti(ev, sess) {
  el.innerHTML = righe.map(({ t, p }) => {
  const numP = Math.max(1, parseInt(p.numPersone || 1, 10) || 1);
  const fascia = labelsFasciaCsv ? (labelsFasciaCsv(p.fasciaEta) || "") : "";
- return `<div class="sede-part-riga">
+ return `<div class="collaboratore-part-riga">
  <div><strong>${escapeHtml(String(p.nome || "—").trim() || "—")}</strong>${numP > 1 ? ` <span class="presenza-meta">+${numP - 1}</span>` : ""}</div>
  <div class="presenza-meta">${escapeHtml(t.gioco || t.id || "Tavolo")}${fascia ? " · " + escapeHtml(fascia) : ""}${p.email ? " · " + escapeHtml(p.email) : ""}</div>
  </div>`;
  }).join("");
 }
 
-function _sedeRenderSessSummary(sess) {
- const el = document.getElementById("sede-sess-summary");
+function _collaboratoreRenderSessSummary(sess) {
+ const el = document.getElementById("collaboratore-sess-summary");
  if (!el) return;
- const c = _sedeCountsForSessione(sess);
+ const c = _collaboratoreCountsForSessione(sess);
  if (!c.tavoli) {
  el.innerHTML = "";
  return;
  }
  const chipCls = c.liberi === 0 ? "full" : (c.liberi <= 2 ? "warn" : "ok");
  el.innerHTML = `
- <div class="sede-chip"><strong>${c.pren}</strong>prenotazioni</div>
- <div class="sede-chip"><strong>${c.pers}</strong>persone</div>
- <div class="sede-chip ${chipCls}"><strong>${c.liberi}</strong>${c.liberi === 1 ? "libero" : "liberi"}</div>
- <div class="sede-chip"><strong>${c.occ}/${c.max || "—"}</strong>occupati</div>
- <div class="sede-chip"><strong>${c.tavoli}</strong>tavoli</div>`;
+ <div class="collaboratore-chip"><strong>${c.pren}</strong>prenotazioni</div>
+ <div class="collaboratore-chip"><strong>${c.pers}</strong>persone</div>
+ <div class="collaboratore-chip ${chipCls}"><strong>${c.liberi}</strong>${c.liberi === 1 ? "libero" : "liberi"}</div>
+ <div class="collaboratore-chip"><strong>${c.occ}/${c.max || "—"}</strong>occupati</div>
+ <div class="collaboratore-chip"><strong>${c.tavoli}</strong>tavoli</div>`;
 }
 
-function _sedeSyncPrenotaBtn(ev) {
- const btn = document.getElementById("sede-btn-prenota");
+function _collaboratoreSyncPrenotaBtn(ev) {
+ const btn = document.getElementById("collaboratore-btn-prenota");
  if (!btn) return;
  const can = !!(ev && !ev.passato && ev.attivo);
  btn.classList.toggle("hidden", !can);
  btn.disabled = !can;
 }
 
-function _sedeRenderTavoli(evId, sessId) {
- const grid = document.getElementById("sede-tavoli-grid");
+function _collaboratoreRenderTavoli(evId, sessId) {
+ const grid = document.getElementById("collaboratore-tavoli-grid");
  if (!grid) return;
- const ev = _sedeEventiList().find(e => String(e.eventId) === String(evId));
+ const ev = _collaboratoreEventiList().find(e => String(e.eventId) === String(evId));
  if (!ev) {
  grid.innerHTML = "";
- _sedeSyncPrenotaBtn(null);
+ _collaboratoreSyncPrenotaBtn(null);
  return;
  }
- _sedeSyncPrenotaBtn(ev);
+ _collaboratoreSyncPrenotaBtn(ev);
  const sess = (ev.sessioni || []).find(s => String(s.sessioneId) === String(sessId));
- _sedeRenderSessSummary(sess);
- _sedeRenderPartecipanti(ev, sess);
+ _collaboratoreRenderSessSummary(sess);
+ _collaboratoreRenderPartecipanti(ev, sess);
  const tavoli = Array.isArray(sess?.tavoli) ? sess.tavoli : [];
  const canMutate = !ev.passato && !!ev.attivo;
  if (!tavoli.length) {
@@ -2901,7 +2903,7 @@ function _sedeRenderTavoli(evId, sessId) {
  const extraNum = numP > 1 ? ` <span style="color:var(--ash);font-weight:600">(+${numP - 1})</span>` : "";
  const riga = parseInt(p.riga, 10) || 0;
  const nomeHtml = riga
- ? `<button type="button" class="mtav-pnome mtav-pnome-btn" data-evento="${escapeHtml(evId)}" data-riga="${riga}" data-email="${escapeHtml(email)}" onclick="event.stopPropagation();apriProfiloGiocatoreSedeDa(this)" title="Dettagli e azioni">${escapeHtml(nome)}</button>${extraNum}`
+ ? `<button type="button" class="mtav-pnome mtav-pnome-btn" data-evento="${escapeHtml(evId)}" data-riga="${riga}" data-email="${escapeHtml(email)}" onclick="event.stopPropagation();apriProfiloGiocatoreCollaboratoreDa(this)" title="Dettagli e azioni">${escapeHtml(nome)}</button>${extraNum}`
  : `<span class="mtav-pnome">${escapeHtml(nome)}</span>${extraNum}`;
  return `<div class="mtav-persona">
  <div class="mtav-persona-top">
@@ -2926,11 +2928,11 @@ function _sedeRenderTavoli(evId, sessId) {
  fasciaEtaMinima: t.fasciaEtaMinima || ""
  };
  const foot = (canMutate && lib > 0)
- ? `<div class="mtav-card-actions sede-write"><button type="button" class="btn btn-s btn-sm" onclick='event.stopPropagation();apriSedeIscriviPopup(${JSON.stringify(ctx)})'>➕ Aggiungi iscritto</button></div>`
+ ? `<div class="mtav-card-actions collaboratore-write"><button type="button" class="btn btn-s btn-sm" onclick='event.stopPropagation();apriCollaboratoreIscriviPopup(${JSON.stringify(ctx)})'>➕ Aggiungi iscritto</button></div>`
  : (lib === 0
- ? `<div class="sede-mtav-foot">Nessun posto libero · non puoi aggiungere iscritti</div>`
- : (ev.passato ? `<div class="sede-mtav-foot">Evento passato</div>` : `<div class="sede-mtav-foot">Evento non attivo</div>`));
- return `<div class="mtav-card sede-mtav">
+ ? `<div class="collaboratore-mtav-foot">Nessun posto libero · non puoi aggiungere iscritti</div>`
+ : (ev.passato ? `<div class="collaboratore-mtav-foot">Evento passato</div>` : `<div class="collaboratore-mtav-foot">Evento non attivo</div>`));
+ return `<div class="mtav-card collaboratore-mtav">
  <div class="mtav-head">
  <div>
  <div class="mtav-nome">${escapeHtml(t.gioco || t.id || "Tavolo")}</div>
@@ -2945,7 +2947,7 @@ function _sedeRenderTavoli(evId, sessId) {
  }).join("");
 }
 
-function _sedeFillFasciaSelect(fasce) {
+function _collaboratoreFillFasciaSelect(fasce) {
  const sel = document.getElementById("s-isc-fascia");
  if (!sel) return;
  const list = Array.isArray(fasce) && fasce.length ? fasce : (FASCE_ETA || []);
@@ -2956,7 +2958,7 @@ function _sedeFillFasciaSelect(fasce) {
  })).join("");
 }
 
-function _sedeResetIscriviForm() {
+function _collaboratoreResetIscriviForm() {
  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? "" : String(v); };
  set("s-isc-nome", "");
  set("s-isc-email", "");
@@ -2966,16 +2968,16 @@ function _sedeResetIscriviForm() {
  if (cb) cb.checked = false;
 }
 
-function apriSedeIscriviPopup(ctx) {
- if (document.body.classList.contains("sede-monitor")) { flash("sede-fa", "Accesso di sola consultazione.", "err"); return; }
+function apriCollaboratoreIscriviPopup(ctx) {
+ if (document.body.classList.contains("collaboratore-monitor")) { flash("collaboratore-fa", "Accesso di sola consultazione.", "err"); return; }
  const c = ctx || {};
- window._sedeIscriviCtx = c;
+ window._collaboratoreIscriviCtx = c;
  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? "" : String(v); };
  set("s-isc-mode", "tavolo");
  set("s-isc-event-id", c.eventId || "");
  set("s-isc-sessione-id", c.sessioneId || "");
  set("s-isc-tavolo-id", c.tavoloId || "");
- _sedeResetIscriviForm();
+ _collaboratoreResetIscriviForm();
  const title = document.getElementById("s-isc-title");
  if (title) title.textContent = "➕ Aggiungi iscritto";
  const submit = document.getElementById("s-isc-submit");
@@ -2987,21 +2989,21 @@ function apriSedeIscriviPopup(ctx) {
  ctxEl.classList.remove("hidden");
  ctxEl.textContent = [c.eventNome, c.sessioneNome, c.tavoloNome].filter(Boolean).join(" · ");
  }
- _sedeFillFasciaSelect(c.fasce);
- show("sede-iscrivi-overlay");
+ _collaboratoreFillFasciaSelect(c.fasce);
+ show("collaboratore-iscrivi-overlay");
 }
 
 /** Prenotazione sull'evento: scegli tavoli/sessioni + dati persona. */
-function apriSedePrenotazioneEvento() {
- if (document.body.classList.contains("sede-monitor")) { flash("sede-fa", "Accesso di sola consultazione.", "err"); return; }
- const evId = String(window._sedeEvSel || "").trim();
- const ev = _sedeEventiList().find(e => String(e.eventId) === evId);
+function apriCollaboratorePrenotazioneEvento() {
+ if (document.body.classList.contains("collaboratore-monitor")) { flash("collaboratore-fa", "Accesso di sola consultazione.", "err"); return; }
+ const evId = String(window._collaboratoreEvSel || "").trim();
+ const ev = _collaboratoreEventiList().find(e => String(e.eventId) === evId);
  if (!ev) {
- flash("sede-fa", "Apri un evento prima di creare una prenotazione.", "err");
+ flash("collaboratore-fa", "Apri un evento prima di creare una prenotazione.", "err");
  return;
  }
  if (ev.passato || !ev.attivo) {
- flash("sede-fa", "Evento non disponibile per nuove prenotazioni.", "err");
+ flash("collaboratore-fa", "Evento non disponibile per nuove prenotazioni.", "err");
  return;
  }
  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? "" : String(v); };
@@ -3009,8 +3011,8 @@ function apriSedePrenotazioneEvento() {
  set("s-isc-event-id", ev.eventId || "");
  set("s-isc-sessione-id", "");
  set("s-isc-tavolo-id", "");
- _sedeResetIscriviForm();
- window._sedeIscriviCtx = { eventId: ev.eventId, eventNome: ev.nome, mode: "evento" };
+ _collaboratoreResetIscriviForm();
+ window._collaboratoreIscriviCtx = { eventId: ev.eventId, eventNome: ev.nome, mode: "evento" };
  const title = document.getElementById("s-isc-title");
  if (title) title.textContent = "➕ Nuova prenotazione";
  const submit = document.getElementById("s-isc-submit");
@@ -3036,14 +3038,14 @@ function apriSedePrenotazioneEvento() {
  const occ = Math.max(0, parseInt(t.occupati || 0, 10) || 0);
  const lib = max > 0 ? Math.max(0, max - occ) : null;
  const meta = lib == null ? `${occ} iscritti` : `${lib} liberi · ${occ}/${max}`;
- return `<label class="sede-isc-pick-item">
+ return `<label class="collaboratore-isc-pick-item">
  <input type="checkbox" class="s-isc-slot" data-sess="${escapeHtml(String(sess.sessioneId || ""))}" data-tavolo="${escapeHtml(String(t.id || ""))}">
  <span><strong>${escapeHtml(t.gioco || t.id || "Tavolo")}</strong>
- <span class="sede-isc-pick-meta"> · ${escapeHtml(meta)}</span></span>
+ <span class="collaboratore-isc-pick-meta"> · ${escapeHtml(meta)}</span></span>
  </label>`;
  }).join("");
- return `<div class="sede-isc-pick-sess">
- <div class="sede-isc-pick-sess-title">${escapeHtml(sess.nome || sess.sessioneId || "Sessione")}${sess.orario ? ` · ${escapeHtml(sess.orario)}` : ""}</div>
+ return `<div class="collaboratore-isc-pick-sess">
+ <div class="collaboratore-isc-pick-sess-title">${escapeHtml(sess.nome || sess.sessioneId || "Sessione")}${sess.orario ? ` · ${escapeHtml(sess.orario)}` : ""}</div>
  ${items}
  </div>`;
  }).filter(Boolean);
@@ -3051,23 +3053,23 @@ function apriSedePrenotazioneEvento() {
  ? blocks.join("")
  : `<div class="hint">Nessun tavolo con posti liberi in questo evento.</div>`;
  }
- _sedeFillFasciaSelect(FASCE_ETA || []);
- show("sede-iscrivi-overlay");
+ _collaboratoreFillFasciaSelect(FASCE_ETA || []);
+ show("collaboratore-iscrivi-overlay");
 }
 
-function chiudiSedeIscriviPopup() {
- hide("sede-iscrivi-overlay");
+function chiudiCollaboratoreIscriviPopup() {
+ hide("collaboratore-iscrivi-overlay");
 }
 
-function _sedeIscriviSlotsSelezionati() {
+function _collaboratoreIscriviSlotsSelezionati() {
  return Array.from(document.querySelectorAll("#s-isc-pick-list .s-isc-slot:checked")).map(el => ({
  sessioneId: String(el.getAttribute("data-sess") || "").trim(),
  idTavolo: String(el.getAttribute("data-tavolo") || "").trim()
  })).filter(x => x.sessioneId && x.idTavolo);
 }
 
-function confermaSedeIscrivi() {
- const cred = _sedeCredential();
+function confermaCollaboratoreIscrivi() {
+ const cred = _collaboratoreCredential();
  const mode = String(document.getElementById("s-isc-mode")?.value || "tavolo").trim();
  const nome = String(document.getElementById("s-isc-nome")?.value || "").trim();
  const email = String(document.getElementById("s-isc-email")?.value || "").trim();
@@ -3077,19 +3079,19 @@ function confermaSedeIscrivi() {
  const inviaEmail = !!document.getElementById("s-isc-email-send")?.checked;
  const eventId = String(document.getElementById("s-isc-event-id")?.value || "").trim();
  if (!nome) {
- flash("sede-fa", "Inserisci il nome.", "err");
+ flash("collaboratore-fa", "Inserisci il nome.", "err");
  return;
  }
  let prenotazioni = [];
  if (mode === "evento") {
- prenotazioni = _sedeIscriviSlotsSelezionati().map(s => ({
+ prenotazioni = _collaboratoreIscriviSlotsSelezionati().map(s => ({
  sessioneId: s.sessioneId,
  idTavolo: s.idTavolo,
  numPersone,
  fasciaEta
  }));
  if (!prenotazioni.length) {
- flash("sede-fa", "Seleziona almeno un tavolo.", "err");
+ flash("collaboratore-fa", "Seleziona almeno un tavolo.", "err");
  return;
  }
  } else {
@@ -3112,22 +3114,22 @@ function confermaSedeIscrivi() {
  const onOk = res => {
  endActionOverlay();
  if (!res || !res.ok) {
- flash("sede-fa", "⚠️ " + (res?.errore || "Impossibile registrare."), "err");
+ flash("collaboratore-fa", "⚠️ " + (res?.errore || "Impossibile registrare."), "err");
  return;
  }
- chiudiSedeIscriviPopup();
- flash("sede-fa", "✅ " + (res.messaggio || "Prenotazione registrata."), "ok");
- caricaAreaSede();
+ chiudiCollaboratoreIscriviPopup();
+ flash("collaboratore-fa", "✅ " + (res.messaggio || "Prenotazione registrata."), "ok");
+ caricaAreaCollaboratore();
  };
  const onErr = err => {
  endActionOverlay();
- flash("sede-fa", "❌ " + _messaggioErroreServer(err), "err");
+ flash("collaboratore-fa", "❌ " + _messaggioErroreServer(err), "err");
  };
  const run = gildaRun().withSuccessHandler(onOk).withFailureHandler(onErr);
  if (mode === "evento" || prenotazioni.length > 1) {
- run.sedeRegistraPrenotazione(cred, payload);
+ run.collaboratoreRegistraPrenotazione(cred, payload);
  } else {
- run.sedeAggiungiIscrittoTavolo(cred, {
+ run.collaboratoreAggiungiIscrittoTavolo(cred, {
  eventId,
  sessioneId: prenotazioni[0].sessioneId,
  idTavolo: prenotazioni[0].idTavolo,
@@ -3141,79 +3143,79 @@ function confermaSedeIscrivi() {
  }
 }
 
-function mostraLoginMaster(masterId) {
- window._masterLoginId = String(masterId || "").trim();
+function mostraLoginMembro(membroId) {
+ window._membroLoginId = String(membroId || "").trim();
  hide("loader");
- hide("master-main");
+ hide("membro-main");
  hide("org-main");
- hide("sede-main");
- hide("sede-login");
+ hide("collaboratore-main");
+ hide("collaboratore-login");
  hide("reg-main");
  hide("user-main");
- setMasterDashboardHeader(false);
- setAppTitle("Area Master");
+ setMembroDashboardHeader(false);
+ setAppTitle("Area Membri Gilda");
  setHSub("Accesso con password o codice email");
- show("master-login");
- const emailWrap = document.getElementById("master-login-email-wrap");
- if (emailWrap) emailWrap.classList.toggle("hidden", !!window._masterLoginId);
- const hint = document.getElementById("master-login-hint");
- if (hint) hint.textContent = window._masterLoginId
- ? "Invia un codice a 6 cifre all’email del tuo profilo master."
- : "Inserisci l’email del profilo master: ti inviamo un codice a 6 cifre.";
- if (window._masterLoginId) {
+ show("membro-login");
+ const emailWrap = document.getElementById("membro-login-email-wrap");
+ if (emailWrap) emailWrap.classList.toggle("hidden", !!window._membroLoginId);
+ const hint = document.getElementById("membro-login-hint");
+ if (hint) hint.textContent = window._membroLoginId
+ ? "Invia un codice a 6 cifre all’email del tuo profilo membro."
+ : "Inserisci l’email del profilo membro: ti inviamo un codice a 6 cifre.";
+ if (window._membroLoginId) {
  gildaRun()
  .withSuccessHandler(res => {
  if (res && res.ok && res.emailMasked && hint) hint.textContent = "Accesso per " + res.emailMasked + ". Inserisci la password oppure richiedi un codice.";
  })
  .withFailureHandler(() => {})
- .getMasterAuthInfo(window._masterLoginId);
+ .getMembroAuthInfo(window._membroLoginId);
  }
- const otpEl = document.getElementById("master-otp-code");
+ const otpEl = document.getElementById("membro-otp-code");
  if (otpEl) otpEl.value = "";
- const pwdEl = document.getElementById("master-login-pwd");
+ const pwdEl = document.getElementById("membro-login-pwd");
  if (pwdEl) { pwdEl.value = ""; pwdEl.focus(); }
- const errEl = document.getElementById("master-login-err");
+ const errEl = document.getElementById("membro-login-err");
  if (errEl) errEl.textContent = "";
- const pwdErr = document.getElementById("master-pwd-err");
+ const pwdErr = document.getElementById("membro-pwd-err");
  if (pwdErr) pwdErr.textContent = "";
- setOtpMasterAperto(false);
+ setOtpMembroAperto(false);
 }
 
 /** Accesso con codice email: blocco secondario, chiuso di default. */
-function setOtpMasterAperto(aperto) {
- const box = document.getElementById("master-otp-box");
+function setOtpMembroAperto(aperto) {
+ const box = document.getElementById("membro-otp-box");
  if (box) box.classList.toggle("hidden", !aperto);
- const btn = document.querySelector("#master-login .login-link-btn");
+ const btn = document.querySelector("#membro-login .login-link-btn");
  if (btn) {
  btn.setAttribute("aria-expanded", aperto ? "true" : "false");
  btn.textContent = aperto ? "Nascondi accesso con codice" : "Accedi con codice via email";
  }
 }
 
-function toggleOtpMasterLogin() {
- const box = document.getElementById("master-otp-box");
- setOtpMasterAperto(!!box && box.classList.contains("hidden"));
+function toggleOtpMembroLogin() {
+ const box = document.getElementById("membro-otp-box");
+ setOtpMembroAperto(!!box && box.classList.contains("hidden"));
 }
 
-/** Dopo un accesso riuscito (password o codice): salva la sessione e apre l'area master. */
-function _masterLoginRiuscito(masterId, sessionToken) {
- _masterSessionSave(masterId, sessionToken);
- hide("master-login");
- setMasterDashboardHeader(true);
- setAppTitle("Area Master");
+/** Dopo un accesso riuscito (password o codice): salva la sessione e apre l'area Membri Gilda. */
+function _membroLoginRiuscito(membroId, sessionToken) {
+ _membroSessionSave(membroId, sessionToken);
+ hide("membro-login");
+ setMembroDashboardHeader(true);
+ setAppTitle("Area Membri Gilda");
  setHSub("Gestisci le tue avventure");
  show("loader");
- caricaAreaMaster();
+ caricaAreaMembro();
 }
 
-async function verificaPasswordMasterLogin() {
- const id = String(window._masterLoginId || "").trim();
- const email = String(document.getElementById("master-login-email")?.value || "").trim();
- const pwdEl = document.getElementById("master-login-pwd");
+async function verificaPasswordMembroLogin() {
+ const id = String(window._membroLoginId || "").trim();
+ const email = String(document.getElementById("membro-login-email")?.value || "").trim();
+ const pwdEl = document.getElementById("membro-login-pwd");
  const pwd = String(pwdEl?.value || "");
- const errEl = document.getElementById("master-pwd-err");
+ const errEl = document.getElementById("membro-pwd-err");
  if (!pwd) { if (errEl) errEl.textContent = "Inserisci la password."; return; }
- if (!id && !email) { if (errEl) errEl.textContent = "Inserisci l'email del profilo master."; return; }
+ if (!id && !email) { if (errEl) errEl.textContent = "Inserisci l'email del profilo membro."; return; }
  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pwd));
  const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
  if (pwdEl) pwdEl.value = "";
@@ -3226,32 +3228,32 @@ async function verificaPasswordMasterLogin() {
  if (errEl) errEl.textContent = res?.errore || "Accesso non riuscito.";
  return;
  }
- _masterLoginRiuscito(res.masterId, res.sessionToken);
+ _membroLoginRiuscito(res.membroId, res.sessionToken);
  })
  .withFailureHandler(err => {
  endActionOverlay();
  if (errEl) errEl.textContent = err?.message || String(err);
  })
- .verificaPasswordMaster({ masterId: id, email: email, passwordHash: hash });
+ .verificaPasswordMembro({ membroId: id, email: email, passwordHash: hash });
 }
 
-function apriCambioPasswordMaster() {
- ["master-pwd-old", "master-pwd-new", "master-pwd-new2"].forEach(i => { const el = document.getElementById(i); if (el) el.value = ""; });
- const err = document.getElementById("master-pwd-chg-err");
+function apriCambioPasswordMembro() {
+ ["membro-pwd-old", "membro-pwd-new", "membro-pwd-new2"].forEach(i => { const el = document.getElementById(i); if (el) el.value = ""; });
+ const err = document.getElementById("membro-pwd-chg-err");
  if (err) err.textContent = "";
- show("master-pwd-overlay");
- document.getElementById("master-pwd-old")?.focus();
+ show("membro-pwd-overlay");
+ document.getElementById("membro-pwd-old")?.focus();
 }
 
-function chiudiCambioPasswordMaster() {
- hide("master-pwd-overlay");
+function chiudiCambioPasswordMembro() {
+ hide("membro-pwd-overlay");
 }
 
-async function salvaCambioPasswordMaster() {
- const vecchia = String(document.getElementById("master-pwd-old")?.value || "");
- const nuova = String(document.getElementById("master-pwd-new")?.value || "");
- const nuova2 = String(document.getElementById("master-pwd-new2")?.value || "");
- const err = document.getElementById("master-pwd-chg-err");
+async function salvaCambioPasswordMembro() {
+ const vecchia = String(document.getElementById("membro-pwd-old")?.value || "");
+ const nuova = String(document.getElementById("membro-pwd-new")?.value || "");
+ const nuova2 = String(document.getElementById("membro-pwd-new2")?.value || "");
+ const err = document.getElementById("membro-pwd-chg-err");
  if (!vecchia) { if (err) err.textContent = "Inserisci la password attuale."; return; }
  if (nuova.length < 6) { if (err) err.textContent = "La nuova password deve avere almeno 6 caratteri."; return; }
  if (nuova !== nuova2) { if (err) err.textContent = "Le due nuove password non coincidono."; return; }
@@ -3267,25 +3269,25 @@ async function salvaCambioPasswordMaster() {
  if (err) err.textContent = res?.errore || "Salvataggio non riuscito.";
  return;
  }
- hide("master-pwd-overlay");
+ hide("membro-pwd-overlay");
  showNotifyPopup(res.messaggio || "Password aggiornata.", "ok");
  })
  .withFailureHandler(e => {
  endActionOverlay();
  if (err) err.textContent = e?.message || String(e);
  })
- .masterCambiaPassword(_masterCredential(), { attuale: attuale, nuova: nuovaHash });
+ .membroCambiaPassword(_membroCredential(), { attuale: attuale, nuova: nuovaHash });
 }
 
-function inviaOtpMasterLogin() {
- const id = String(window._masterLoginId || "").trim();
- const errEl = document.getElementById("master-login-err");
- const hint = document.getElementById("master-login-hint");
- const btn = document.getElementById("master-otp-send-btn");
+function inviaOtpMembroLogin() {
+ const id = String(window._membroLoginId || "").trim();
+ const errEl = document.getElementById("membro-login-err");
+ const hint = document.getElementById("membro-login-hint");
+ const btn = document.getElementById("membro-otp-send-btn");
  if (!id) {
- const email = String(document.getElementById("master-login-email")?.value || "").trim();
+ const email = String(document.getElementById("membro-login-email")?.value || "").trim();
  if (!email) {
- if (errEl) errEl.textContent = "Inserisci l'email del profilo master.";
+ if (errEl) errEl.textContent = "Inserisci l'email del profilo membro.";
  return;
  }
  if (btn) btn.disabled = true;
@@ -3293,27 +3295,27 @@ function inviaOtpMasterLogin() {
  gildaRun()
  .withSuccessHandler(res => {
  if (btn) btn.disabled = false;
- if (!res || !res.ok || !res.masterId) {
+ if (!res || !res.ok || !res.membroId) {
  if (errEl) errEl.textContent = res?.errore || "Invio codice fallito.";
  return;
  }
- window._masterLoginId = res.masterId;
+ window._membroLoginId = res.membroId;
  if (res.otpDisattivato) {
- const code = document.getElementById("master-otp-code");
+ const code = document.getElementById("membro-otp-code");
  if (code) code.value = "stage";
- verificaOtpMasterLogin();
+ verificaOtpMembroLogin();
  return;
  }
- const wrap = document.getElementById("master-login-email-wrap");
+ const wrap = document.getElementById("membro-login-email-wrap");
  if (wrap) wrap.classList.add("hidden");
  if (hint) hint.textContent = res.messaggio || "Codice inviato.";
- document.getElementById("master-otp-code")?.focus();
+ document.getElementById("membro-otp-code")?.focus();
  })
  .withFailureHandler(err => {
  if (btn) btn.disabled = false;
  if (errEl) errEl.textContent = err?.message || String(err);
  })
- .richiediOtpMasterPerEmail(email);
+ .richiediOtpMembroPerEmail(email);
  return;
  }
  if (btn) btn.disabled = true;
@@ -3326,25 +3328,25 @@ function inviaOtpMasterLogin() {
  return;
  }
  if (res.otpDisattivato) {
- const code = document.getElementById("master-otp-code");
+ const code = document.getElementById("membro-otp-code");
  if (code) code.value = "stage";
- verificaOtpMasterLogin();
+ verificaOtpMembroLogin();
  return;
  }
  if (hint) hint.textContent = res.messaggio || "Codice inviato.";
- document.getElementById("master-otp-code")?.focus();
+ document.getElementById("membro-otp-code")?.focus();
  })
  .withFailureHandler(err => {
  if (btn) btn.disabled = false;
  if (errEl) errEl.textContent = err?.message || String(err);
  })
- .richiediOtpMaster(id);
+ .richiediOtpMembro(id);
 }
 
-function verificaOtpMasterLogin() {
- const id = String(window._masterLoginId || "").trim();
- const otp = String(document.getElementById("master-otp-code")?.value || "").trim();
- const errEl = document.getElementById("master-login-err");
+function verificaOtpMembroLogin() {
+ const id = String(window._membroLoginId || "").trim();
+ const otp = String(document.getElementById("membro-otp-code")?.value || "").trim();
+ const errEl = document.getElementById("membro-login-err");
  if (!otp) {
  if (errEl) errEl.textContent = "Inserisci il codice ricevuto via email.";
  return;
@@ -3357,53 +3359,53 @@ function verificaOtpMasterLogin() {
  if (errEl) errEl.textContent = res?.errore || "Codice non valido.";
  return;
  }
- _masterLoginRiuscito(id, res.sessionToken);
+ _membroLoginRiuscito(id, res.sessionToken);
  })
  .withFailureHandler(err => {
  endActionOverlay();
  if (errEl) errEl.textContent = err?.message || String(err);
  })
- .verificaOtpMaster({ masterId: id, otp: otp });
+ .verificaOtpMembro({ membroId: id, otp: otp });
 }
 
-function caricaAreaMaster() {
- setMasterDashboardHeader(true);
- const cred = _masterCredential();
- if (!cred.masterId) {
- mostraLoginMaster("");
+function caricaAreaMembro() {
+ setMembroDashboardHeader(true);
+ const cred = _membroCredential();
+ if (!cred.membroId) {
+ mostraLoginMembro("");
  return;
  }
  if (!cred.sessionToken) {
- mostraLoginMaster(cred.masterId);
+ mostraLoginMembro(cred.membroId);
  return;
  }
  // Area già a schermo (es. dopo un salvataggio): aggiorna in place, senza loader né nascondere la pagina.
- const silenzioso = !!datiMaster && !document.getElementById("master-main")?.classList.contains("hidden");
- if (!silenzioso) { setLdr("Caricamento area master…"); show("loader"); }
+ const silenzioso = !!datiMembro && !document.getElementById("membro-main")?.classList.contains("hidden");
+ if (!silenzioso) { setLdr("Caricamento area Membri Gilda…"); show("loader"); }
  gildaRun()
  .withSuccessHandler(res => {
  hide("loader");
- show("master-main");
- setMasterDashboardHeader(true);
+ show("membro-main");
+ setMembroDashboardHeader(true);
  requestAnimationFrame(syncOrgHeaderOffset);
  if (!res || !res.ok) {
- if (_masterSessioneNonValida(res)) {
- _masterSessionClear();
- mostraLoginMaster(cred.masterId);
+ if (_membroSessioneNonValida(res)) {
+ _membroSessionClear();
+ mostraLoginMembro(cred.membroId);
  return;
  }
- flash("master-fa", "⚠️ " + (res?.errore || _erroreRispostaVuota()), "err");
+ flash("membro-fa", "⚠️ " + (res?.errore || _erroreRispostaVuota()), "err");
  return;
  }
  if (Array.isArray(res.fasceEta)) {
  applyFasceEtaConfig(res.fasceEta);
  }
- datiMaster = res;
+ datiMembro = res;
  const mn = document.getElementById("m-nome");
  const mNickEl = document.getElementById("m-nick");
  const nomeM = String(res.master?.nome || "").trim();
  const nickM = String(res.master?.nick || "").trim();
- if (mn) mn.textContent = nomeM || "Area Master";
+ if (mn) mn.textContent = nomeM || "Area Membri Gilda";
  if (mNickEl) {
  if (nickM && nickM !== nomeM) {
  mNickEl.textContent = nickM;
@@ -3415,24 +3417,24 @@ function caricaAreaMaster() {
  }
  document.getElementById("m-email").textContent = String(res.master?.email || "—");
  document.getElementById("m-cell").textContent = String(res.master?.cellulare || "—");
- _masterRenderAvventure(res.avventure || []);
- _masterRenderTavoliDisponibili(res.sessioniDisponibiliMaster || res.tavoliDisponibiliMaster || []);
- _masterRenderImpegni(res.impegniMaster || []);
- _masterFillForm(res);
- _masterApplicaRuolo(res.master);
- _masterCaricaEventi();
+ _membroRenderAvventure(res.avventure || []);
+ _membroRenderTavoliDisponibili(res.sessioniDisponibiliMembro || res.tavoliDisponibiliMembro || []);
+ _membroRenderImpegni(res.impegniMembro || []);
+ _membroFillForm(res);
+ _membroApplicaRuolo(res.master);
+ _membroCaricaEventi();
  })
  .withFailureHandler(err => {
  hide("loader");
- show("master-main");
- flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ show("membro-main");
+ flash("membro-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .getDatiMasterArea(cred);
+ .getDatiMembroArea(cred);
 }
 
-function salvaNuovaAvventuraDaMaster() {
- const cred = _masterCredential();
- const sistemaGioco = _masterGetSistemaGiocoValue();
+function salvaNuovaAvventuraDaMembro() {
+ const cred = _membroCredential();
+ const sistemaGioco = _membroGetSistemaGiocoValue();
  const payload = {
  titoloAvventura: String(document.getElementById("m-new-titolo")?.value || "").trim(),
  sistemaGioco: sistemaGioco,
@@ -3453,7 +3455,7 @@ function salvaNuovaAvventuraDaMaster() {
  endActionOverlay();
  if (btn) btn.disabled = false;
  if (!res || !res.ok) {
- flash("master-fa", "⚠️ " + (res?.errore || "Impossibile creare l'avventura."), "err");
+ flash("membro-fa", "⚠️ " + (res?.errore || "Impossibile creare l'avventura."), "err");
  return;
  }
  document.getElementById("m-new-titolo").value = "";
@@ -3471,16 +3473,16 @@ function salvaNuovaAvventuraDaMaster() {
  if (nAmb) nAmb.value = "";
  const nl = document.getElementById("m-new-livello");
  if (nl) nl.value = "";
- flash("master-fa", "✅ " + (res.messaggio || "Avventura creata."), "ok");
- chiudiMasterNuovaAvventuraPopup();
- caricaAreaMaster();
+ flash("membro-fa", "✅ " + (res.messaggio || "Avventura creata."), "ok");
+ chiudiMembroNuovaAvventuraPopup();
+ caricaAreaMembro();
  })
  .withFailureHandler(err => {
  endActionOverlay();
  if (btn) btn.disabled = false;
- flash("master-fa", "❌ " + _messaggioErroreServer(err), "err");
+ flash("membro-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .salvaNuovaAvventuraMaster(cred, payload);
+ .salvaNuovaAvventuraMembro(cred, payload);
 }
 function avviaSchermataInvitoPartecipante(token) {
  if (_inviteFlowAvviato) return;
@@ -3615,90 +3617,90 @@ window.addEventListener("DOMContentLoaded", () => {
  return;
  }
  window.addEventListener("message", gildaInviteFromParent);
- window.addEventListener("message", gildaMasterFromParent);
+ window.addEventListener("message", gildaMembroFromParent);
  const params = new URLSearchParams(window.location.search);
  const paginaNorm = String(PAGINA || "").toLowerCase().trim();
  const uuidFromUrlEarly = String(params.get("uuid") || "").trim();
- const masterIdFromUrl = String(params.get("masterId") || params.get("master") || "").trim();
- const masterIdTemplate = (typeof MASTER_ID !== "undefined") ? MASTER_ID : "";
- const hasMasterCred = !!(masterIdFromUrl || masterIdTemplate
- || (paginaNorm === "master" && uuidFromUrlEarly));
- if (paginaNorm === "master" || hasMasterCred) {
- const masterIdBoot = String(masterIdFromUrl || masterIdTemplate || (paginaNorm === "master" ? uuidFromUrlEarly : "") || "").trim();
- const stMaster = String(params.get("st") || "").trim();
- if (masterIdBoot && stMaster) {
- _masterSessionSave(masterIdBoot, stMaster);
+ const membroIdFromUrl = String(params.get("membroId") || params.get("masterId") || params.get("master") || "").trim();
+ const membroIdTemplate = (typeof MEMBRO_ID !== "undefined") ? MEMBRO_ID : "";
+ const hasMembroCred = !!(membroIdFromUrl || membroIdTemplate
+ || (paginaNorm === "membri" && uuidFromUrlEarly));
+ if (paginaNorm === "membri" || hasMembroCred) {
+ const membroIdBoot = String(membroIdFromUrl || membroIdTemplate || (paginaNorm === "membri" ? uuidFromUrlEarly : "") || "").trim();
+ const stMembro = String(params.get("st") || "").trim();
+ if (membroIdBoot && stMembro) {
+ _membroSessionSave(membroIdBoot, stMembro);
  try {
  params.delete("st");
  const q = params.toString();
  history.replaceState({}, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
  } catch (_e) {}
  }
- setAppTitle("Area Master");
- setMasterDashboardHeader(true);
+ setAppTitle("Area Membri Gilda");
+ setMembroDashboardHeader(true);
  setHSub("Gestisci le tue avventure");
- caricaAreaMaster();
+ caricaAreaMembro();
  return;
  }
- const sedeIdFromUrl = String(params.get("sedeId") || params.get("sid") || params.get("sede") || "").trim();
- const sedeIdTemplate = (typeof SEDE_ID !== "undefined") ? SEDE_ID : "";
- const isPartnerPage = paginaNorm === "partner" || paginaNorm === "sede";
- const hasSedeCred = !!(sedeIdFromUrl || sedeIdTemplate || (isPartnerPage && uuidFromUrlEarly));
- if (isPartnerPage || hasSedeCred) {
- setAppTitle("Area Co-organizzatore");
- if (hasSedeCred) {
- const sedeIdBoot = String(sedeIdFromUrl || sedeIdTemplate || uuidFromUrlEarly || "").trim();
- const stSede = String(params.get("st") || "").trim();
- let otpSede = String((typeof APP_CONFIG !== "undefined" && APP_CONFIG.otp) || "").trim();
- if (!otpSede) otpSede = String(params.get("otp") || params.get("codice") || "").trim();
- const entraSedeConSessione = (token) => {
+ const collaboratoreIdFromUrl = String(params.get("collaboratoreId") || params.get("sedeId") || params.get("sid") || params.get("collaboratore") || params.get("sede") || "").trim();
+ const collaboratoreIdTemplate = (typeof COLLABORATORE_ID !== "undefined") ? COLLABORATORE_ID : "";
+ const isPartnerPage = paginaNorm === "collaboratori";
+ const hasCollaboratoreCred = !!(collaboratoreIdFromUrl || collaboratoreIdTemplate || (isPartnerPage && uuidFromUrlEarly));
+ if (isPartnerPage || hasCollaboratoreCred) {
+ setAppTitle("Area Collaboratore");
+ if (hasCollaboratoreCred) {
+ const collaboratoreIdBoot = String(collaboratoreIdFromUrl || collaboratoreIdTemplate || uuidFromUrlEarly || "").trim();
+ const stCollaboratore = String(params.get("st") || "").trim();
+ let otpCollaboratore = String((typeof APP_CONFIG !== "undefined" && APP_CONFIG.otp) || "").trim();
+ if (!otpCollaboratore) otpCollaboratore = String(params.get("otp") || params.get("codice") || "").trim();
+ const entraCollaboratoreConSessione = (token) => {
  const t = String(token || "").trim();
- if (!sedeIdBoot || !t) return false;
- _sedeSessionSave(sedeIdBoot, t);
- window._sedeSessionToken = t;
- window._sedeIdOverride = sedeIdBoot;
+ if (!collaboratoreIdBoot || !t) return false;
+ _collaboratoreSessionSave(collaboratoreIdBoot, t);
+ window._collaboratoreSessionToken = t;
+ window._collaboratoreIdOverride = collaboratoreIdBoot;
  try {
  params.delete("st");
  params.delete("otp");
  params.delete("codice");
- const qSede = params.toString();
- history.replaceState({}, "", window.location.pathname + (qSede ? "?" + qSede : "") + window.location.hash);
+ const qCollaboratore = params.toString();
+ history.replaceState({}, "", window.location.pathname + (qCollaboratore ? "?" + qCollaboratore : "") + window.location.hash);
  } catch (_e) {}
- setSedeDashboardHeader(true);
- setHSub("Gestisci gli eventi come co-organizzatore");
- caricaAreaSede();
+ setCollaboratoreDashboardHeader(true);
+ setHSub("Gestisci gli eventi come collaboratore");
+ caricaAreaCollaboratore();
  return true;
  };
- if (sedeIdBoot && stSede && entraSedeConSessione(stSede)) return;
- const sessBoot = _sedeSessionLoad();
+ if (collaboratoreIdBoot && stCollaboratore && entraCollaboratoreConSessione(stCollaboratore)) return;
+ const sessBoot = _collaboratoreSessionLoad();
  if (sessBoot && sessBoot.sessionToken &&
- String(sessBoot.sedeId || "").toLowerCase() === sedeIdBoot.toLowerCase()) {
- entraSedeConSessione(sessBoot.sessionToken);
+ String(sessBoot.collaboratoreId || "").toLowerCase() === collaboratoreIdBoot.toLowerCase()) {
+ entraCollaboratoreConSessione(sessBoot.sessionToken);
  return;
  }
- // Bypass via OTP nel link: ?pagina=partner&sedeId=…&otp=123456
- if (sedeIdBoot && otpSede) {
- beginActionOverlay("Accesso co-organizzatore…");
+ // Bypass via OTP nel link: ?pagina=partner&collaboratoreId=…&otp=123456
+ if (collaboratoreIdBoot && otpCollaboratore) {
+ beginActionOverlay("Accesso collaboratore…");
  gildaRun()
  .withSuccessHandler(res => {
  endActionOverlay();
- if (res && res.ok && res.sessionToken && entraSedeConSessione(res.sessionToken)) return;
- mostraAuthSede(sedeIdBoot);
- const errAuth = document.getElementById("sede-auth-err");
+ if (res && res.ok && res.sessionToken && entraCollaboratoreConSessione(res.sessionToken)) return;
+ mostraAuthCollaboratore(collaboratoreIdBoot);
+ const errAuth = document.getElementById("collaboratore-auth-err");
  if (errAuth) errAuth.textContent = String(res?.errore || "Codice non valido o scaduto.");
  })
  .withFailureHandler(err => {
  endActionOverlay();
- mostraAuthSede(sedeIdBoot);
- const errAuth = document.getElementById("sede-auth-err");
+ mostraAuthCollaboratore(collaboratoreIdBoot);
+ const errAuth = document.getElementById("collaboratore-auth-err");
  if (errAuth) errAuth.textContent = String_messaggioErroreServer(err);
  })
- .verificaAccessoSede({ sedeId: sedeIdBoot, otp: otpSede });
+ .verificaAccessoCollaboratore({ collaboratoreId: collaboratoreIdBoot, otp: otpCollaboratore });
  return;
  }
- mostraAuthSede(sedeIdBoot);
+ mostraAuthCollaboratore(collaboratoreIdBoot);
  } else {
- mostraAccessoSede();
+ mostraAccessoCollaboratore();
  }
  return;
  }
@@ -4089,16 +4091,16 @@ function ensureInitialViewVisible() {
  const loader = document.getElementById("loader");
  const orgLogin = document.getElementById("org-login");
  const orgMain = document.getElementById("org-main");
- const masterMain = document.getElementById("master-main");
- const sedeMain = document.getElementById("sede-main");
- const sedeLogin = document.getElementById("sede-login");
+ const membroMain = document.getElementById("membro-main");
+ const collaboratoreMain = document.getElementById("collaboratore-main");
+ const collaboratoreLogin = document.getElementById("collaboratore-login");
  const regMain = document.getElementById("reg-main");
  const userMain = document.getElementById("user-main");
  const noUuid = document.getElementById("no-uuid");
  const accLogin = document.getElementById("accoglienza-login");
  const accMain = document.getElementById("accoglienza-main");
 
- const hasVisible = [loader, orgLogin, orgMain, masterMain, sedeMain, sedeLogin, regMain, userMain, noUuid, accLogin, accMain, document.getElementById("master-login"), document.getElementById("feedback-main")]
+ const hasVisible = [loader, orgLogin, orgMain, membroMain, collaboratoreMain, collaboratoreLogin, regMain, userMain, noUuid, accLogin, accMain, document.getElementById("membro-login"), document.getElementById("feedback-main")]
  .some(el => el && !el.classList.contains("hidden"));
  if (hasVisible) return;
 
@@ -4111,15 +4113,15 @@ function ensureInitialViewVisible() {
  return;
  }
  const paginaNorm = String(typeof PAGINA !== "undefined" ? PAGINA : "").toLowerCase().trim();
- if (paginaNorm === "partner" || paginaNorm === "sede") {
+ if (paginaNorm === "collaboratori") {
  hide("loader");
- mostraAccessoSede();
+ mostraAccessoCollaboratore();
  return;
  }
- if (paginaNorm === "master" || document.body.classList.contains("mode-master")) {
- show("master-main");
+ if (paginaNorm === "membri" || document.body.classList.contains("mode-membro")) {
+ show("membro-main");
  hide("loader");
- setMasterDashboardHeader(true);
+ setMembroDashboardHeader(true);
  setHSub("Gestisci le tue avventure");
  return;
  }
@@ -4413,7 +4415,7 @@ function setOrgHeaderActionsVisible(visible) {
 }
 
 function _isDashboardChromeMode() {
- return document.body.classList.contains("mode-org") || document.body.classList.contains("mode-master");
+ return document.body.classList.contains("mode-org") || document.body.classList.contains("mode-membro");
 }
 
 /** Forza #app-header a filo viewport (override inline + correzione offset sandbox). */
@@ -4452,38 +4454,38 @@ function syncOrgHeaderOffset() {
  if (h > 0) document.documentElement.style.setProperty("--org-header-offset", h + "px");
 }
 
-function setMasterHeaderActionsVisible(visible) {
- const el = document.getElementById("h-master-actions");
+function setMembroHeaderActionsVisible(visible) {
+ const el = document.getElementById("h-membro-actions");
  if (!el) return;
  el.classList.toggle("is-visible", !!visible);
 }
 
-function setSedeHeaderActionsVisible(visible) {
- const el = document.getElementById("h-sede-actions");
+function setCollaboratoreHeaderActionsVisible(visible) {
+ const el = document.getElementById("h-collaboratore-actions");
  if (!el) return;
  el.classList.toggle("is-visible", !!visible);
 }
 
 /** Dashboard master = stesso chrome header dell'org (macro tab + azioni). */
-function setMasterDashboardHeader(active) {
+function setMembroDashboardHeader(active) {
  const header = document.getElementById("app-header");
  const brand = document.getElementById("h-brand-row");
- const masterTabs = document.getElementById("master-macro-tabs");
- const sedeTabs = document.getElementById("sede-macro-tabs");
- document.body.classList.toggle("mode-master", !!active);
- document.body.classList.toggle("master-dashboard", !!active);
- document.body.classList.remove("sede-dashboard");
+ const membroTabs = document.getElementById("membro-macro-tabs");
+ const collaboratoreTabs = document.getElementById("collaboratore-macro-tabs");
+ document.body.classList.toggle("mode-membro", !!active);
+ document.body.classList.toggle("membro-dashboard", !!active);
+ document.body.classList.remove("collaboratore-dashboard");
  if (header) header.classList.toggle("header-org", !!active);
  if (brand) brand.style.justifyContent = active ? "flex-start" : "center";
- if (masterTabs) {
- if (active) masterTabs.removeAttribute("hidden");
- else masterTabs.setAttribute("hidden", "");
+ if (membroTabs) {
+ if (active) membroTabs.removeAttribute("hidden");
+ else membroTabs.setAttribute("hidden", "");
  }
- if (sedeTabs) sedeTabs.setAttribute("hidden", "");
- setMasterHeaderActionsVisible(!!active);
- setSedeHeaderActionsVisible(false);
+ if (collaboratoreTabs) collaboratoreTabs.setAttribute("hidden", "");
+ setMembroHeaderActionsVisible(!!active);
+ setCollaboratoreHeaderActionsVisible(false);
  const hTitle = document.getElementById("h-title");
- if (hTitle && active) hTitle.textContent = "🧙 Master";
+ if (hTitle && active) hTitle.textContent = "🧙 Membri Gilda";
  const app = document.getElementById("app");
  if (app) app.classList.toggle("wide", !!active);
  pinOrgHeaderFlush();
@@ -4493,27 +4495,27 @@ function setMasterDashboardHeader(active) {
  });
 }
 
-/** Dashboard sede = stesso chrome header dell'org (macro tab + azioni). */
-function setSedeDashboardHeader(active) {
+/** Dashboard collaboratore = stesso chrome header dell'org (macro tab + azioni). */
+function setCollaboratoreDashboardHeader(active) {
  const header = document.getElementById("app-header");
  const brand = document.getElementById("h-brand-row");
- const masterTabs = document.getElementById("master-macro-tabs");
- const sedeTabs = document.getElementById("sede-macro-tabs");
- document.body.classList.toggle("mode-master", !!active);
- document.body.classList.toggle("master-dashboard", !!active);
- document.body.classList.toggle("sede-dashboard", !!active);
+ const membroTabs = document.getElementById("membro-macro-tabs");
+ const collaboratoreTabs = document.getElementById("collaboratore-macro-tabs");
+ document.body.classList.toggle("mode-membro", !!active);
+ document.body.classList.toggle("membro-dashboard", !!active);
+ document.body.classList.toggle("collaboratore-dashboard", !!active);
  if (active) document.body.classList.remove("mode-org");
  if (header) header.classList.toggle("header-org", !!active);
  if (brand) brand.style.justifyContent = active ? "flex-start" : "center";
- if (masterTabs) masterTabs.setAttribute("hidden", "");
- if (sedeTabs) {
- if (active) sedeTabs.removeAttribute("hidden");
- else sedeTabs.setAttribute("hidden", "");
+ if (membroTabs) membroTabs.setAttribute("hidden", "");
+ if (collaboratoreTabs) {
+ if (active) collaboratoreTabs.removeAttribute("hidden");
+ else collaboratoreTabs.setAttribute("hidden", "");
  }
- setMasterHeaderActionsVisible(false);
- setSedeHeaderActionsVisible(!!active);
+ setMembroHeaderActionsVisible(false);
+ setCollaboratoreHeaderActionsVisible(!!active);
  const hTitle = document.getElementById("h-title");
- if (hTitle && active) hTitle.textContent = "🤝 Co-organizzatore";
+ if (hTitle && active) hTitle.textContent = "🤝 Collaboratore";
  const app = document.getElementById("app");
  if (app) app.classList.toggle("wide", !!active);
  pinOrgHeaderFlush();
@@ -4760,8 +4762,8 @@ function switchUtentiSubtab(panelId, btn) {
  document.getElementById(panelId)?.classList.remove("hidden");
  btn.classList.add("active");
  if (panelId === "utenti-panel-partecipanti") renderPartecipantiOrg();
- if (panelId === "utenti-panel-masters") renderMastersOrg();
- if (panelId === "utenti-panel-sedi") renderSediOrg();
+ if (panelId === "utenti-panel-membri") renderMembriOrg();
+ if (panelId === "utenti-panel-collaboratori") renderCollaboratoriOrg();
 }
 
 /** Apre/chiude i pannelli form org (nuovo utente/master). forceOpen: true|false|undefined=toggle */
@@ -4803,8 +4805,8 @@ function showNotifyPopup(msg, tipo) {
  if (iconEl) {
  iconEl.textContent = t === "err" ? "❌" : t === "info" ? "ℹ️" : "✅";
  }
- // Sessione scaduta (organizzatore, master o co-organizzatore): OK riporta al login dell'area aperta.
- const sessioneScaduta = t === "err" && /Sessione (organizzatore non valida o scaduta|scaduta|non valida per (questa sede|questo master))|Accesso non autenticato/i.test(testo);
+ // Sessione scaduta (organizzatore, master o collaboratore): OK riporta al login dell'area aperta.
+ const sessioneScaduta = t === "err" && /Sessione (organizzatore non valida o scaduta|scaduta|non valida per (questo collaboratore|questo membro))|Accesso non autenticato/i.test(testo);
  if (okBtn) {
  okBtn.className = "btn btn-full " + (t === "err" ? "btn-d" : t === "info" ? "btn-g" : "btn-s");
  okBtn.onclick = function() { hideNotifyPopup(); if (sessioneScaduta) _gestisciSessioneScaduta(); };
@@ -4825,8 +4827,8 @@ function showNotifyPopup(msg, tipo) {
 function _gestisciSessioneScaduta() {
  const visibile = (id) => { const e = document.getElementById(id); return !!e && !e.classList.contains("hidden"); };
  if (visibile("org-main")) { logoutOrg(); return; }
- if (visibile("master-main")) { _masterSessionClear(); caricaAreaMaster(); return; }
- if (visibile("sede-main")) { _sedeSessionClear(); caricaAreaSede(); }
+ if (visibile("membro-main")) { _membroSessionClear(); caricaAreaMembro(); return; }
+ if (visibile("collaboratore-main")) { _collaboratoreSessionClear(); caricaAreaCollaboratore(); }
 }
 
 function flash(area, msg, tipo) {
@@ -6561,7 +6563,7 @@ function _presenzaAvvia() {
  _presenzaInvia();
  _presenzaTimer = setInterval(_presenzaInvia, 30000);
 }
-/** Badge "in prenotazione" per lo staff. Mostra la schermata visibile: organizzatore, accoglienza o co-organizzatore. */
+/** Badge "in prenotazione" per lo staff. Mostra la schermata visibile: organizzatore, accoglienza o collaboratore. */
 function _presenzaVisibile(id) {
  const e = document.getElementById(id);
  return !!e && !e.classList.contains("hidden");
@@ -6569,7 +6571,7 @@ function _presenzaVisibile(id) {
 function _presenzaContesto() {
  if (_presenzaVisibile("org-main")) return { evId: "__tutti__", kind: "orgTutti" };
  if (_presenzaVisibile("accoglienza-main") && ACC_UI.evId) return { evId: ACC_UI.evId, kind: "org" };
- if (_presenzaVisibile("sede-main") && window._sedeEvSel) return { evId: window._sedeEvSel, kind: "sede" };
+ if (_presenzaVisibile("collaboratore-main") && window._collaboratoreEvSel) return { evId: window._collaboratoreEvSel, kind: "collaboratore" };
  return { evId: "", kind: "" };
 }
 function _presenzaBoxEl() {
@@ -6693,11 +6695,11 @@ function presenzaStaffAvvia() {
    return;
   }
   if (!ctx.evId) { _presenzaBoxEl().style.display = "none"; return; }
-  if (ctx.kind === "sede") {
+  if (ctx.kind === "collaboratore") {
    gildaRun()
     .withSuccessHandler(function(res) { _presenzaMostra(res, false); })
     .withFailureHandler(function() {})
-    .presenzaDettagliSede(_sedeCredential(), ctx.evId);
+    .presenzaDettagliCollaboratore(_collaboratoreCredential(), ctx.evId);
   } else {
    gildaRun()
     .withSuccessHandler(function(res) { _presenzaMostra(res, true); })
@@ -7109,7 +7111,7 @@ function renderRegTavoli(evId, sessId, tavoli) {
  const livelloBadge = t.livello
  ? `<span class="tipo-badge" title="Livello avventura">📶 ${escapeHtml(String(t.livello))}</span>`
  : "";
- const masterLine = (t.mostraMaster && t.master)
+ const membroLine = (t.mostraMaster && t.master)
  ? `<div class="rtc-master" style="font-size:12px;color:var(--ash);margin-top:4px">🧙 Master: ${escapeHtml(String(t.master))}</div>`
  : "";
  const cardTitle = pieno ? " title=\"Tavolo pieno: clicca per entrare nella lista d'attesa di questo tavolo.\"" : "";
@@ -7130,7 +7132,7 @@ function renderRegTavoli(evId, sessId, tavoli) {
  ${sistemaBadge}
  ${livelloBadge}
  </div>
- ${masterLine}
+ ${membroLine}
  <div class="rtc-bar-wrap">
  <div class="rtc-bar-fill" style="width:${pct}%;background:${barCol}"></div>
  </div>
@@ -7274,8 +7276,8 @@ function regToggleTavolo(id, gioco, liberi, max) {
  const tMeta = (regTavoliCorrenti || []).find(x => String(x.id) === String(id));
  const sistemaGioco = tMeta ? String(tMeta.sistemaGioco || "").trim() : "";
  const minFascia = tMeta ? String(tMeta.fasciaEtaMinima || "").trim() : "";
- const masterTav = tMeta && tMeta.mostraMaster && tMeta.master ? String(tMeta.master).trim() : "";
-  regTavoliSelezionati[id] = { id, gioco, tipo: tipoTavolo, liberi, max, num: 1, fasciaEta: "", sistemaGioco, master: masterTav };
+ const membroTav = tMeta && tMeta.mostraMaster && tMeta.master ? String(tMeta.master).trim() : "";
+  regTavoliSelezionati[id] = { id, gioco, tipo: tipoTavolo, liberi, max, num: 1, fasciaEta: "", sistemaGioco, master: membroTav };
  card?.classList.add("selected");
  qWrap?.classList.remove("hidden");
  // Mostra fasce e inizializza i chip
@@ -8526,7 +8528,7 @@ function renderUtente(r) {
  setTesto("u-email", r.persona.email||"–");
  setTesto("u-cell", r.persona.cellulare||"–");
  setTesto("h-title", "👋 Ciao, " + nomeParts.split(" ")[0] + "!");
- // Come nello Stitch: logo a sinistra, saluto a destra (stesso layout delle aree master e co-organizzatore).
+ // Come nello Stitch: logo a sinistra, saluto a destra (stesso layout delle aree membri e collaboratore).
  document.getElementById("app-header")?.classList.add("header-org");
  const brandRow = document.getElementById("h-brand-row");
  if (brandRow) brandRow.style.justifyContent = "flex-start";
@@ -10998,9 +11000,9 @@ function _controllaInattivita() {
  if (ora - INATTIVITA_AGGIORNA.ultimoAggiornamento < INATTIVITA_AGGIORNA.sogliaMs) return;
  if (_liveSyncBlockedByUi()) return;
  const accVisibile = !document.getElementById("accoglienza-main")?.classList.contains("hidden");
- const sedeVisibile = !document.getElementById("sede-main")?.classList.contains("hidden");
+ const collaboratoreVisibile = !document.getElementById("collaboratore-main")?.classList.contains("hidden");
  if (accVisibile && ACC_HASH_CLIENT) accRicaricaSilenziosa();
- else if (sedeVisibile) refreshSedeLiveSilent();
+ else if (collaboratoreVisibile) refreshCollaboratoreLiveSilent();
  else return;
  INATTIVITA_AGGIORNA.ultimoAggiornamento = ora;
 }
@@ -11268,7 +11270,7 @@ function _accRenderTavoliSessione(evId) {
  const ps = gruppi[k];
  const persone = ps.reduce((s, p) => s + (parseInt(p.numPersone, 10) || 1), 0);
  const arr = ps.filter(p => p.checkin).length;
- return `<div class="sede-part-riga">
+ return `<div class="collaboratore-part-riga">
  <div><strong>${escapeHtml(k)}</strong></div>
  <div class="presenza-meta">👥 ${persone} · arrivati ${arr}/${ps.length} prenotazioni</div>
  </div>`;
@@ -11540,14 +11542,14 @@ function caricaOrg(scope) {
  ORG_LAZY.tavoli = false;
  ORG_LAZY.anagrafiche = false;
  if (!Array.isArray(datiOrg.utenti)) datiOrg.utenti = [];
- if (!Array.isArray(datiOrg.masters)) datiOrg.masters = [];
- if (!Array.isArray(datiOrg.sedi)) datiOrg.sedi = [];
+ if (!Array.isArray(datiOrg.membri)) datiOrg.membri = [];
+ if (!Array.isArray(datiOrg.collaboratori)) datiOrg.collaboratori = [];
  if (!Array.isArray(datiOrg.partecipantiNonPrenotanti)) datiOrg.partecipantiNonPrenotanti = [];
  if (!datiOrg.tavoliPerEvento || typeof datiOrg.tavoliPerEvento !== "object") datiOrg.tavoliPerEvento = {};
  } else {
  ORG_LAZY.tavoli = true;
  ORG_LAZY.anagrafiche = true;
- if (!Array.isArray(datiOrg.sedi)) datiOrg.sedi = [];
+ if (!Array.isArray(datiOrg.collaboratori)) datiOrg.collaboratori = [];
  }
  if (Array.isArray(res.fasceEta)) {
  applyFasceEtaConfig(res.fasceEta);
@@ -11681,14 +11683,14 @@ function ensureOrgAnagraficheData(opts) {
  const force = !!(opts && opts.force);
  const anaOk = ORG_LAZY.anagrafiche
   && Array.isArray(datiOrg.utenti)
-  && Array.isArray(datiOrg.masters)
-  && Array.isArray(datiOrg.sedi);
+  && Array.isArray(datiOrg.membri)
+  && Array.isArray(datiOrg.collaboratori);
  if (!force && anaOk) {
  if (!silent) {
  renderUtentiOrg();
  renderPartecipantiOrg();
- renderMastersOrg();
- renderSediOrg();
+ renderMembriOrg();
+ renderCollaboratoriOrg();
  } else {
  ripristinaVistaMappaSelezionata();
  }
@@ -11703,15 +11705,15 @@ function ensureOrgAnagraficheData(opts) {
  return;
  }
  datiOrg.utenti = res.utenti || [];
- datiOrg.masters = res.masters || [];
- datiOrg.sedi = res.sedi || [];
+ datiOrg.membri = res.membri || [];
+ datiOrg.collaboratori = res.collaboratori || [];
  datiOrg.partecipantiNonPrenotanti = res.partecipantiNonPrenotanti || [];
  ORG_LAZY.anagrafiche = true;
  if (res.revision != null) noteLiveRevision(res.revision);
  renderUtentiOrg();
  renderPartecipantiOrg();
- renderMastersOrg();
- renderSediOrg();
+ renderMembriOrg();
+ renderCollaboratoriOrg();
  ripristinaVistaMappaSelezionata();
  })
  .withFailureHandler(err => {
@@ -11740,7 +11742,7 @@ function stopLiveSync() {
 function startLiveSync(mode) {
  stopLiveSync();
  const m = String(mode || "");
- LIVE_SYNC.mode = m === "sede" ? "sede" : "org";
+ LIVE_SYNC.mode = m === "collaboratore" ? "collaboratore" : "org";
  document.addEventListener("visibilitychange", _onLiveSyncVisibility);
  LIVE_SYNC.timer = setInterval(pollLiveSync, LIVE_SYNC.intervalMsOrg);
  // Prima lettura subito (senza attendere il primo tick)
@@ -11758,8 +11760,8 @@ function _liveSyncBlockedByUi() {
  if (actionOv && !actionOv.classList.contains("hidden")) return true;
  const loader = document.getElementById("loader");
  if (loader && !loader.classList.contains("hidden")) return true;
- const sedeIsc = document.getElementById("sede-iscrivi-overlay");
- if (sedeIsc && !sedeIsc.classList.contains("hidden")) return true;
+ const collaboratoreIsc = document.getElementById("collaboratore-iscrivi-overlay");
+ if (collaboratoreIsc && !collaboratoreIsc.classList.contains("hidden")) return true;
  return false;
 }
 
@@ -11769,10 +11771,10 @@ function pollLiveSync() {
  if (LIVE_SYNC.mode === "org") {
  if (!ORG_HASH_CLIENT || !datiOrg) return;
  if (document.getElementById("org-main")?.classList.contains("hidden")) return;
- } else if (LIVE_SYNC.mode === "sede") {
- const cred = typeof _sedeCredential === "function" ? _sedeCredential() : null;
- if (!cred?.sedeId || !cred?.sessionToken || !window._sedeDati) return;
- if (document.getElementById("sede-main")?.classList.contains("hidden")) return;
+ } else if (LIVE_SYNC.mode === "collaboratore") {
+ const cred = typeof _collaboratoreCredential === "function" ? _collaboratoreCredential() : null;
+ if (!cred?.collaboratoreId || !cred?.sessionToken || !window._collaboratoreDati) return;
+ if (document.getElementById("collaboratore-main")?.classList.contains("hidden")) return;
  } else {
  return;
  }
@@ -11789,7 +11791,7 @@ function pollLiveSync() {
  if (rev === LIVE_SYNC.rev) return;
  LIVE_SYNC.rev = rev;
  if (LIVE_SYNC.mode === "org") refreshOrgLiveSilent();
- else if (LIVE_SYNC.mode === "sede") refreshSedeLiveSilent();
+ else if (LIVE_SYNC.mode === "collaboratore") refreshCollaboratoreLiveSilent();
  })
  .withFailureHandler(() => { LIVE_SYNC.busy = false; })
  .getDatiRevision();
@@ -11832,8 +11834,8 @@ function refreshOrgLiveSilent(forza) {
  if (needAna) {
  renderUtentiOrg();
  renderPartecipantiOrg();
- renderMastersOrg();
- renderSediOrg();
+ renderMembriOrg();
+ renderCollaboratoriOrg();
  }
  const logPanel = document.getElementById("t-log");
  if (logPanel && logPanel.classList.contains("active") && typeof renderLogAzioni === "function") {
@@ -11871,8 +11873,8 @@ function refreshOrgLiveSilent(forza) {
  .withSuccessHandler(r3 => {
  if (r3 && r3.ok && datiOrg) {
  datiOrg.utenti = r3.utenti || [];
- datiOrg.masters = r3.masters || [];
- datiOrg.sedi = r3.sedi || [];
+ datiOrg.membri = r3.membri || [];
+ datiOrg.collaboratori = r3.collaboratori || [];
  datiOrg.partecipantiNonPrenotanti = r3.partecipantiNonPrenotanti || [];
  if (r3.revision != null) noteLiveRevision(r3.revision);
  }
@@ -11886,11 +11888,11 @@ function refreshOrgLiveSilent(forza) {
  .getDatiOrganizzatore("stats");
 }
 
-/** Refresh silenzioso area co-organizzatore. */
-function refreshSedeLiveSilent() {
- const cred = typeof _sedeCredential === "function" ? _sedeCredential() : null;
- if (!cred?.sedeId || !cred?.sessionToken || !window._sedeDati) return;
- if (document.getElementById("sede-main")?.classList.contains("hidden")) return;
+/** Refresh silenzioso area collaboratore. */
+function refreshCollaboratoreLiveSilent() {
+ const cred = typeof _collaboratoreCredential === "function" ? _collaboratoreCredential() : null;
+ if (!cred?.collaboratoreId || !cred?.sessionToken || !window._collaboratoreDati) return;
+ if (document.getElementById("collaboratore-main")?.classList.contains("hidden")) return;
  if (_liveSyncBlockedByUi()) return;
  LIVE_SYNC.busy = true;
  gildaRun()
@@ -11899,12 +11901,12 @@ function refreshSedeLiveSilent() {
  if (!res || !res.ok) return;
  try {
  if (res.revision != null) noteLiveRevision(res.revision);
- _applicaDatiSedeArea(res, { keepSelection: true });
- _flashLiveUpdate("sede-fa");
+ _applicaDatiCollaboratoreArea(res, { keepSelection: true });
+ _flashLiveUpdate("collaboratore-fa");
  } catch (_e) {}
  })
  .withFailureHandler(() => { LIVE_SYNC.busy = false; })
- .getDatiSedeArea(cred);
+ .getDatiCollaboratoreArea(cred);
 }
 
 function renderOrgDash() {
@@ -11989,10 +11991,10 @@ function renderOrgDash() {
  renderUtentiOrg();
  if (ORG_LAZY.anagrafiche) {
  renderPartecipantiOrg();
- renderMastersOrg();
+ renderMembriOrg();
  } else {
- const mt = document.getElementById("org-masters-tbody");
- const mc = document.getElementById("masters-cnt");
+ const mt = document.getElementById("org-membri-tbody");
+ const mc = document.getElementById("membri-cnt");
  if (mt) {
  mt.innerHTML = `<tr><td colspan="8"><div class="empty-state"><span class="empty-icon">⏳</span>Apri la scheda <strong>Anagrafiche</strong> per caricare l’elenco master (una tantum per sessione).</div></td></tr>`;
  }
@@ -12355,14 +12357,14 @@ function renderPartecipantiOrg() {
  }).join("");
 }
 
-function renderMastersOrg() {
+function renderMembriOrg() {
  if (!datiOrg) return;
- const tbody = document.getElementById("org-masters-tbody");
- const cntEl = document.getElementById("masters-cnt");
+ const tbody = document.getElementById("org-membri-tbody");
+ const cntEl = document.getElementById("membri-cnt");
  if (!tbody) return;
- const qEl = document.getElementById("f-masters");
+ const qEl = document.getElementById("f-membri");
  const q = qEl ? String(qEl.value || "").toLowerCase().trim() : "";
- let list = Array.isArray(datiOrg.masters) ? datiOrg.masters.slice() : [];
+ let list = Array.isArray(datiOrg.membri) ? datiOrg.membri.slice() : [];
  if (q) {
  list = list.filter(m =>
  String(m.nome || "").toLowerCase().includes(q) ||
@@ -12392,12 +12394,12 @@ function renderMastersOrg() {
  <td class="td-num org-col-optional"><span class="td-num-pill">${parseInt(m.sessioniDiverse || 0, 10) || 0}</span></td>
  <td class="td-actions">
  <div class="td-actions-row">
- ${String(m.masterId || "").trim()
- ? `<button type="button" class="btn btn-o btn-xs" onclick='orgModificaMasterForm(${JSON.stringify(String(m.masterId).trim())})' title="Modifica nome, email e cellulare">✏️</button>
- <button type="button" class="btn btn-s btn-xs" onclick='loginAsMaster(${JSON.stringify(String(m.masterId).trim())})' title="Apri l'area master senza codice email">Login as</button>
- <button type="button" class="btn btn-s btn-xs" onclick='orgImpostaPasswordMasterPrompt(${JSON.stringify(String(m.masterId).trim())})' title="Imposta password del master">🔑</button>
- <button type="button" class="btn btn-o btn-xs" onclick='orgInviaInvitoMasterConferma(${JSON.stringify(String(m.masterId).trim())})' title="Invia email di accesso al master">✉️ Invita</button>
- <button type="button" class="btn btn-o btn-xs" onclick='orgMostraLinkMaster(${JSON.stringify(String(m.masterId).trim())})' title="Mostra link area master">🔗 Link</button>`
+ ${String(m.membroId || "").trim()
+ ? `<button type="button" class="btn btn-o btn-xs" onclick='orgModificaMembroForm(${JSON.stringify(String(m.membroId).trim())})' title="Modifica nome, email e cellulare">✏️</button>
+ <button type="button" class="btn btn-s btn-xs" onclick='loginAsMembro(${JSON.stringify(String(m.membroId).trim())})' title="Apri l'area Membri Gilda senza codice email">Login as</button>
+ <button type="button" class="btn btn-s btn-xs" onclick='orgImpostaPasswordMembroPrompt(${JSON.stringify(String(m.membroId).trim())})' title="Imposta password del membro">🔑</button>
+ <button type="button" class="btn btn-o btn-xs" onclick='orgInviaInvitoMembroConferma(${JSON.stringify(String(m.membroId).trim())})' title="Invia email di accesso al master">✉️ Invita</button>
+ <button type="button" class="btn btn-o btn-xs" onclick='orgMostraLinkMembro(${JSON.stringify(String(m.membroId).trim())})' title="Mostra link area Membri Gilda">🔗 Link</button>`
  : `<span class="td-muted">—</span>`}
  </div>
  </td>
@@ -12443,62 +12445,61 @@ function orgAggiungiUtenteForm() {
  .orgAggiungiUtente({ nome, email, cellulare });
 }
 
-function orgNuovoMasterForm() {
- const idEl = document.getElementById("org-master-id");
+function orgNuovoMembroForm() {
+ const idEl = document.getElementById("org-membro-id");
  if (idEl) idEl.value = "";
- ["org-master-nome", "org-master-nick", "org-master-email", "org-master-cell"].forEach(id => {
+ ["org-membro-nome", "org-membro-nick", "org-membro-email", "org-membro-cell"].forEach(id => {
  const el = document.getElementById(id);
  if (el) el.value = "";
  });
- const ruoloEl = document.getElementById("org-master-ruolo");
- if (ruoloEl) ruoloEl.value = "master";
- const title = document.getElementById("org-master-form-title");
+ _setRuoliMembro("master");
+ const title = document.getElementById("org-membro-form-title");
  if (title) title.textContent = "Nuovo membro";
- toggleOrgDisclose("org-master-form", true);
+ toggleOrgDisclose("org-membro-form", true);
 }
 
-function orgModificaMasterForm(masterId) {
- const id = String(masterId || "").trim().toLowerCase();
- const m = (datiOrg?.masters || []).find(x => String(x.masterId || "").trim().toLowerCase() === id);
+function orgModificaMembroForm(membroId) {
+ const id = String(membroId || "").trim().toLowerCase();
+ const m = (datiOrg?.membri || []).find(x => String(x.membroId || "").trim().toLowerCase() === id);
  if (!m) {
- flash("org-fa", "Master non trovato.", "err");
+ flash("org-fa", "Membro non trovato.", "err");
  return;
  }
  const set = (eid, v) => { const el = document.getElementById(eid); if (el) el.value = v == null ? "" : String(v); };
- set("org-master-id", m.masterId || "");
- set("org-master-nome", m.nome || "");
- set("org-master-nick", m.nick || m.nome || "");
- set("org-master-email", m.email || "");
- set("org-master-cell", m.cellulare || "");
- set("org-master-ruolo", m.ruolo || "master");
- const title = document.getElementById("org-master-form-title");
+ set("org-membro-id", m.membroId || "");
+ set("org-membro-nome", m.nome || "");
+ set("org-membro-nick", m.nick || m.nome || "");
+ set("org-membro-email", m.email || "");
+ set("org-membro-cell", m.cellulare || "");
+ _setRuoliMembro(m.ruolo);
+ const title = document.getElementById("org-membro-form-title");
  if (title) title.textContent = "Modifica membro";
- toggleOrgDisclose("org-master-form", true);
+ toggleOrgDisclose("org-membro-form", true);
 }
 
-function orgAggiungiMasterForm() {
- const nomeEl = document.getElementById("org-master-nome");
- const nickEl = document.getElementById("org-master-nick");
- const emailEl = document.getElementById("org-master-email");
- const cellEl = document.getElementById("org-master-cell");
+function orgAggiungiMembroForm() {
+ const nomeEl = document.getElementById("org-membro-nome");
+ const nickEl = document.getElementById("org-membro-nick");
+ const emailEl = document.getElementById("org-membro-email");
+ const cellEl = document.getElementById("org-membro-cell");
  const nome = String(nomeEl?.value || "").trim();
  const nick = String(nickEl?.value || "").trim();
  const email = String(emailEl?.value || "").trim();
  const cellulare = String(cellEl?.value || "").trim();
  if (!nome) {
- flash("org-fa", "Inserisci il nome master.", "err");
+ flash("org-fa", "Inserisci il nome del membro.", "err");
  return;
  }
  if (!nick) {
- flash("org-fa", "Inserisci il nick del master.", "err");
+ flash("org-fa", "Inserisci il nick del membro.", "err");
  return;
  }
  if (!email && !cellulare) {
- flash("org-fa", "Inserisci almeno email o cellulare per il master.", "err");
+ flash("org-fa", "Inserisci almeno email o cellulare per il membro.", "err");
  return;
  }
 
- beginActionOverlay("Salvataggio master…");
+ beginActionOverlay("Salvataggio membro…");
  gildaRun()
  .withSuccessHandler(res => {
  endActionOverlay();
@@ -12507,32 +12508,32 @@ function orgAggiungiMasterForm() {
  if (nickEl) nickEl.value = "";
  if (emailEl) emailEl.value = "";
  if (cellEl) cellEl.value = "";
- toggleOrgDisclose("org-master-form", false);
- flash("org-fa", "✅ " + (res.messaggio || "Master salvato."), "ok");
+ toggleOrgDisclose("org-membro-form", false);
+ flash("org-fa", "✅ " + (res.messaggio || "Membro salvato."), "ok");
  caricaOrg();
  } else {
- flash("org-fa", "⚠️ " + (res?.errore || "Impossibile salvare master."), "err");
+ flash("org-fa", "⚠️ " + (res?.errore || "Impossibile salvare il membro."), "err");
  }
  })
  .withFailureHandler(err => {
  endActionOverlay();
  flash("org-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .orgAggiungiMaster({
- masterId: String(document.getElementById("org-master-id")?.value || "").trim(),
+ .orgAggiungiMembro({
+ membroId: String(document.getElementById("org-membro-id")?.value || "").trim(),
  nome, nick, email, cellulare,
- ruolo: String(document.getElementById("org-master-ruolo")?.value || "master")
+ ruolo: ["master", "staff"].filter(r => document.getElementById("org-membro-ruolo-" + r)?.checked).join(",")
  });
 }
 
-function _buildUrlAreaSede(sedeId, extraParams) {
- const base = String(WEBAPP_URL_SEDE || "").trim() || String(WEBAPP_URL_UTENTE || "").replace(/utente\/?$/i, "partner/");
- const id = String(sedeId || "").trim();
+function _buildUrlAreaCollaboratore(collaboratoreId, extraParams) {
+ const base = String(WEBAPP_URL_COLLABORATORE || "").trim() || String(WEBAPP_URL_UTENTE || "").replace(/utente\/?$/i, "partner/");
+ const id = String(collaboratoreId || "").trim();
  if (!base || !id) return "";
  try {
  const u = new URL(base, window.location.origin);
- u.searchParams.set("pagina", "partner");
- u.searchParams.set("sedeId", id);
+ u.searchParams.set("pagina", "collaboratori");
+ u.searchParams.set("collaboratoreId", id);
  u.searchParams.set("uuid", id);
  const extra = extraParams && typeof extraParams === "object" ? extraParams : {};
  Object.keys(extra).forEach(k => {
@@ -12543,76 +12544,76 @@ function _buildUrlAreaSede(sedeId, extraParams) {
  return u.toString();
  } catch (_e) {
  const sep = base.indexOf("?") >= 0 ? "&" : "?";
- return base + sep + "pagina=partner&sedeId=" + encodeURIComponent(id) + "&uuid=" + encodeURIComponent(id);
+ return base + sep + "pagina=collaboratori&collaboratoreId=" + encodeURIComponent(id) + "&uuid=" + encodeURIComponent(id);
  }
 }
 
-function orgMostraLinkSede(sedeId) {
- const url = _buildUrlAreaSede(sedeId);
+function orgMostraLinkCollaboratore(collaboratoreId) {
+ const url = _buildUrlAreaCollaboratore(collaboratoreId);
  if (!url) {
- flash("org-fa", "Link co-organizzatore non disponibile.", "err");
+ flash("org-fa", "Link collaboratore non disponibile.", "err");
  return;
  }
- const msg = "Link area co-organizzatore:\n\n" + url;
+ const msg = "Link area collaboratore:\n\n" + url;
  if (navigator.clipboard && navigator.clipboard.writeText) {
  navigator.clipboard.writeText(url).then(() => {
- flash("org-fa", "✅ Link co-organizzatore copiato negli appunti.", "ok");
+ flash("org-fa", "✅ Link collaboratore copiato negli appunti.", "ok");
  }).catch(() => alert(msg));
  } else {
  alert(msg);
  }
 }
 
-function orgResetSedeForm() {
+function orgResetCollaboratoreForm() {
  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? "" : String(v); };
- set("org-sede-id", "");
- set("org-sede-nome", "");
- set("org-sede-indirizzo", "");
- set("org-sede-referente", "");
- set("org-sede-email", "");
- set("org-sede-cell", "");
- set("org-sede-note", "");
- const att = document.getElementById("org-sede-attivo");
+ set("org-collaboratore-id", "");
+ set("org-collaboratore-nome", "");
+ set("org-collaboratore-indirizzo", "");
+ set("org-collaboratore-referente", "");
+ set("org-collaboratore-email", "");
+ set("org-collaboratore-cell", "");
+ set("org-collaboratore-note", "");
+ const att = document.getElementById("org-collaboratore-attivo");
  if (att) att.checked = true;
- const cc = document.getElementById("org-sede-cc-email");
+ const cc = document.getElementById("org-collaboratore-cc-email");
  if (cc) cc.checked = false;
- set("org-sede-accesso", "gestione");
- const title = document.getElementById("org-sede-form-title");
- if (title) title.textContent = "Nuovo co-organizzatore";
+ set("org-collaboratore-accesso", "gestore");
+ const title = document.getElementById("org-collaboratore-form-title");
+ if (title) title.textContent = "Nuovo collaboratore";
 }
 
-function orgNuovaSedeForm() {
- orgResetSedeForm();
- toggleOrgDisclose("org-sede-form", true);
+function orgNuovaCollaboratoreForm() {
+ orgResetCollaboratoreForm();
+ toggleOrgDisclose("org-collaboratore-form", true);
 }
 
-function orgModificaSedeForm(sedeId) {
- const id = String(sedeId || "").trim().toLowerCase();
- const s = (datiOrg?.sedi || []).find(x => String(x.sedeId || "").toLowerCase() === id);
+function orgModificaCollaboratoreForm(collaboratoreId) {
+ const id = String(collaboratoreId || "").trim().toLowerCase();
+ const s = (datiOrg?.collaboratori || []).find(x => String(x.collaboratoreId || "").toLowerCase() === id);
  if (!s) {
- flash("org-fa", "Co-organizzatore non trovato.", "err");
+ flash("org-fa", "Collaboratore non trovato.", "err");
  return;
  }
  const set = (eid, v) => { const el = document.getElementById(eid); if (el) el.value = v == null ? "" : String(v); };
- set("org-sede-id", s.sedeId || "");
- set("org-sede-nome", s.nomeSede || "");
- set("org-sede-indirizzo", s.indirizzo || "");
- set("org-sede-referente", s.referente || "");
- set("org-sede-email", s.email || "");
- set("org-sede-cell", s.cellulare || "");
- set("org-sede-note", s.note || "");
- const att = document.getElementById("org-sede-attivo");
+ set("org-collaboratore-id", s.collaboratoreId || "");
+ set("org-collaboratore-nome", s.nomeCollaboratore || "");
+ set("org-collaboratore-indirizzo", s.indirizzo || "");
+ set("org-collaboratore-referente", s.referente || "");
+ set("org-collaboratore-email", s.email || "");
+ set("org-collaboratore-cell", s.cellulare || "");
+ set("org-collaboratore-note", s.note || "");
+ const att = document.getElementById("org-collaboratore-attivo");
  if (att) att.checked = s.attivo !== false;
- const cc = document.getElementById("org-sede-cc-email");
+ const cc = document.getElementById("org-collaboratore-cc-email");
  if (cc) cc.checked = !!s.ccEmailPrenotazioni;
- set("org-sede-accesso", s.accesso === "monitoraggio" ? "monitoraggio" : "gestione");
- const title = document.getElementById("org-sede-form-title");
- if (title) title.textContent = "Modifica co-organizzatore";
- toggleOrgDisclose("org-sede-form", true);
+ set("org-collaboratore-accesso", s.accesso === "monitoraggio" ? "monitoraggio" : "gestore");
+ const title = document.getElementById("org-collaboratore-form-title");
+ if (title) title.textContent = "Modifica collaboratore";
+ toggleOrgDisclose("org-collaboratore-form", true);
 }
 
-function orgToggleSedeAttiva(sedeId, attivo) {
- const id = String(sedeId || "").trim();
+function orgToggleCollaboratoreAttiva(collaboratoreId, attivo) {
+ const id = String(collaboratoreId || "").trim();
  if (!id) return;
  beginActionOverlay(attivo ? "Riattivazione…" : "Disattivazione…");
  gildaRun()
@@ -12629,41 +12630,41 @@ function orgToggleSedeAttiva(sedeId, attivo) {
  endActionOverlay();
  flash("org-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .orgImpostaAttivoSede(id, !!attivo);
+ .orgImpostaAttivoCollaboratore(id, !!attivo);
 }
 
-function renderSediOrg() {
+function renderCollaboratoriOrg() {
  if (!datiOrg) return;
- const tbody = document.getElementById("org-sedi-tbody");
- const cntEl = document.getElementById("sedi-cnt");
+ const tbody = document.getElementById("org-collaboratori-tbody");
+ const cntEl = document.getElementById("collaboratori-cnt");
  if (!tbody) return;
- const qEl = document.getElementById("f-sedi");
+ const qEl = document.getElementById("f-collaboratori");
  const q = qEl ? String(qEl.value || "").toLowerCase().trim() : "";
- let list = Array.isArray(datiOrg.sedi) ? datiOrg.sedi.slice() : [];
+ let list = Array.isArray(datiOrg.collaboratori) ? datiOrg.collaboratori.slice() : [];
  if (q) {
  list = list.filter(s =>
- String(s.nomeSede || "").toLowerCase().includes(q) ||
+ String(s.nomeCollaboratore || "").toLowerCase().includes(q) ||
  String(s.referente || "").toLowerCase().includes(q) ||
  String(s.email || "").toLowerCase().includes(q) ||
  String(s.indirizzo || "").toLowerCase().includes(q)
  );
  }
- list.sort((a, b) => String(a.nomeSede || "").localeCompare(String(b.nomeSede || ""), "it"));
+ list.sort((a, b) => String(a.nomeCollaboratore || "").localeCompare(String(b.nomeCollaboratore || ""), "it"));
  if (cntEl) {
  const attive = list.filter(s => s.attivo !== false).length;
  cntEl.textContent = `${list.length} · ${attive} attivi`;
  }
  if (!list.length) {
- tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><span class="empty-icon">🤝</span>Nessun co-organizzatore. Creane uno e usalo come Luogo o Co-organizzatore sugli eventi.</div></td></tr>`;
+ tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><span class="empty-icon">🤝</span>Nessun collaboratore. Creane uno e usalo come Luogo o Collaboratore sugli eventi.</div></td></tr>`;
  return;
  }
  tbody.innerHTML = list.map(s => {
- const sid = String(s.sedeId || s.id || s.uuid || "").trim();
+ const sid = String(s.collaboratoreId || s.id || s.uuid || "").trim();
  const sidJs = JSON.stringify(sid);
  const attiva = s.attivo !== false;
  return `
  <tr style="${attiva ? "" : "opacity:.72"}">
- <td><div class="td-n">${escapeHtml(s.nomeSede || "—")}</div>
+ <td><div class="td-n">${escapeHtml(s.nomeCollaboratore || "—")}</div>
  <div class="td-l" style="font-size:11px;color:var(--ash)">${escapeHtml(s.indirizzo || "")}</div></td>
  <td><div class="td-l">${escapeHtml(s.referente || "—")}</div></td>
  <td><div class="td-l">${s.email ? escapeHtml(s.email) : `<span class="td-muted">—</span>`}
@@ -12675,85 +12676,85 @@ function renderSediOrg() {
  <td class="td-actions">
  <div class="td-actions-row">
  ${sid
- ? `<button type="button" class="btn btn-s btn-xs btn-login-as" onclick='loginAsSede(${sidJs})' title="Apri l'area co-organizzatore senza password">Login as</button>
- <button type="button" class="btn btn-o btn-xs" onclick='orgModificaSedeForm(${sidJs})' title="Modifica co-organizzatore">✏️</button>
- <button type="button" class="btn btn-o btn-xs" onclick='orgMostraLinkSede(${sidJs})' title="Copia link area co-organizzatore">🔗</button>
- <button type="button" class="btn btn-s btn-xs" onclick='orgImpostaPasswordSedePrompt(${sidJs})' title="Imposta password">🔑</button>
- <button type="button" class="btn btn-o btn-xs" onclick='orgToggleSedeAttiva(${sidJs},${attiva ? "false" : "true"})' title="${attiva ? "Disattiva" : "Riattiva"}">${attiva ? "⏸" : "▶"}</button>`
- : `<span class="td-muted" title="Manca sedeId: modifica e salva di nuovo il co-organizzatore">—</span>`}
+ ? `<button type="button" class="btn btn-s btn-xs btn-login-as" onclick='loginAsCollaboratore(${sidJs})' title="Apri l'area collaboratore senza password">Login as</button>
+ <button type="button" class="btn btn-o btn-xs" onclick='orgModificaCollaboratoreForm(${sidJs})' title="Modifica collaboratore">✏️</button>
+ <button type="button" class="btn btn-o btn-xs" onclick='orgMostraLinkCollaboratore(${sidJs})' title="Copia link area collaboratore">🔗</button>
+ <button type="button" class="btn btn-s btn-xs" onclick='orgImpostaPasswordCollaboratorePrompt(${sidJs})' title="Imposta password">🔑</button>
+ <button type="button" class="btn btn-o btn-xs" onclick='orgToggleCollaboratoreAttiva(${sidJs},${attiva ? "false" : "true"})' title="${attiva ? "Disattiva" : "Riattiva"}">${attiva ? "⏸" : "▶"}</button>`
+ : `<span class="td-muted" title="Manca collaboratoreId: modifica e salva di nuovo il collaboratore">—</span>`}
  </div>
  </td>
  </tr>`;
  }).join("");
 }
 
-let SEDE_PWD_TARGET_ID = "";
-// "sede" o "master": stesso overlay, diverso endpoint al salvataggio.
-let SEDE_PWD_TIPO = "sede";
+let COLLABORATORE_PWD_TARGET_ID = "";
+// "collaboratore" o "master": stesso overlay, diverso endpoint al salvataggio.
+let COLLABORATORE_PWD_TIPO = "collaboratore";
 
 function _apriOverlayPassword(tipo, id, titolo, sottotitolo) {
- SEDE_PWD_TIPO = tipo;
- SEDE_PWD_TARGET_ID = id;
- document.getElementById("sede-pwd-title").textContent = titolo;
- document.getElementById("sede-pwd-sub").textContent = sottotitolo;
- ["sede-pwd-new", "sede-pwd-confirm"].forEach(fid => {
+ COLLABORATORE_PWD_TIPO = tipo;
+ COLLABORATORE_PWD_TARGET_ID = id;
+ document.getElementById("collaboratore-pwd-title").textContent = titolo;
+ document.getElementById("collaboratore-pwd-sub").textContent = sottotitolo;
+ ["collaboratore-pwd-new", "collaboratore-pwd-confirm"].forEach(fid => {
  const el = document.getElementById(fid);
  el.value = "";
  el.type = "password";
  });
- document.querySelectorAll("#sede-pwd-overlay .pwd-tog").forEach(b => b.setAttribute("aria-label", "Mostra password"));
- document.getElementById("sede-pwd-err").textContent = "";
- document.getElementById("sede-pwd-save").disabled = false;
- show("sede-pwd-overlay");
- setTimeout(() => document.getElementById("sede-pwd-new").focus(), 50);
+ document.querySelectorAll("#collaboratore-pwd-overlay .pwd-tog").forEach(b => b.setAttribute("aria-label", "Mostra password"));
+ document.getElementById("collaboratore-pwd-err").textContent = "";
+ document.getElementById("collaboratore-pwd-save").disabled = false;
+ show("collaboratore-pwd-overlay");
+ setTimeout(() => document.getElementById("collaboratore-pwd-new").focus(), 50);
 }
 
-function orgImpostaPasswordSedePrompt(sedeId) {
- const id = String(sedeId || "").trim();
+function orgImpostaPasswordCollaboratorePrompt(collaboratoreId) {
+ const id = String(collaboratoreId || "").trim();
  if (!id) return;
- const s = (datiOrg?.sedi || []).find(x => String(x.sedeId || "") === id);
- _apriOverlayPassword("sede", id, "🔑 Password co-organizzatore", s?.nomeSede ? "Co-organizzatore: " + s.nomeSede : "");
+ const s = (datiOrg?.collaboratori || []).find(x => String(x.collaboratoreId || "") === id);
+ _apriOverlayPassword("collaboratore", id, "🔑 Password collaboratore", s?.nomeCollaboratore ? "Collaboratore: " + s.nomeCollaboratore : "");
 }
 
-function orgImpostaPasswordMasterPrompt(masterId) {
- const id = String(masterId || "").trim();
+function orgImpostaPasswordMembroPrompt(membroId) {
+ const id = String(membroId || "").trim();
  if (!id) return;
- const m = (datiOrg?.masters || []).find(x => String(x.masterId || "") === id);
- _apriOverlayPassword("master", id, "🔑 Password master", m ? "Master: " + (m.nick || m.nome || "") : "");
+ const m = (datiOrg?.membri || []).find(x => String(x.membroId || "") === id);
+ _apriOverlayPassword("master", id, "🔑 Password membro", m ? "Master: " + (m.nick || m.nome || "") : "");
 }
 
-function orgInviaInvitoMasterConferma(masterId) {
- const id = String(masterId || "").trim();
+function orgInviaInvitoMembroConferma(membroId) {
+ const id = String(membroId || "").trim();
  if (!id) return;
- const m = (datiOrg?.masters || []).find(x => String(x.masterId || "") === id);
- if (!m || !m.email) { flash("org-fa", "Questo master non ha un'email: aggiungila dall'anagrafica.", "err"); return; }
- chiediConferma("Inviare l'email di accesso a " + (m.nick || m.nome || "questo master") + "? Riceverà il link personale e le istruzioni.", () => {
+ const m = (datiOrg?.membri || []).find(x => String(x.membroId || "") === id);
+ if (!m || !m.email) { flash("org-fa", "Questo membro non ha un'email: aggiungila dall'anagrafica.", "err"); return; }
+ chiediConferma("Inviare l'email di accesso a " + (m.nick || m.nome || "questo membro") + "? Riceverà il link personale e le istruzioni.", () => {
  gildaRun()
  .withSuccessHandler(res => {
  if (res && res.ok) flash("org-fa", "✅ " + (res.messaggio || "Invito inviato."), "ok");
  else flash("org-fa", "⚠️ " + (res?.errore || "Invio non riuscito."), "err");
  })
  .withFailureHandler(err => flash("org-fa", "⚠️ " + _messaggioErroreServer(err), "err"))
- .orgInviaInvitoMaster(id);
+ .orgInviaInvitoMembro(id);
  });
 }
 
-function chiudiSedePwdOverlay() {
- hide("sede-pwd-overlay");
- SEDE_PWD_TARGET_ID = "";
- SEDE_PWD_TIPO = "sede";
- document.getElementById("sede-pwd-title").textContent = "🔑 Password co-organizzatore";
+function chiudiCollaboratorePwdOverlay() {
+ hide("collaboratore-pwd-overlay");
+ COLLABORATORE_PWD_TARGET_ID = "";
+ COLLABORATORE_PWD_TIPO = "collaboratore";
+ document.getElementById("collaboratore-pwd-title").textContent = "🔑 Password collaboratore";
 }
 
-async function salvaSedePwdOverlay() {
- const errEl = document.getElementById("sede-pwd-err");
- const saveBtn = document.getElementById("sede-pwd-save");
- const pwd = document.getElementById("sede-pwd-new").value;
- const conferma = document.getElementById("sede-pwd-confirm").value;
+async function salvaCollaboratorePwdOverlay() {
+ const errEl = document.getElementById("collaboratore-pwd-err");
+ const saveBtn = document.getElementById("collaboratore-pwd-save");
+ const pwd = document.getElementById("collaboratore-pwd-new").value;
+ const conferma = document.getElementById("collaboratore-pwd-confirm").value;
  if (pwd.length < 6) { errEl.textContent = "La password deve avere almeno 6 caratteri."; return; }
  if (pwd !== conferma) { errEl.textContent = "Le due password non coincidono."; return; }
- const id = SEDE_PWD_TARGET_ID;
- if (!id) { chiudiSedePwdOverlay(); return; }
+ const id = COLLABORATORE_PWD_TARGET_ID;
+ if (!id) { chiudiCollaboratorePwdOverlay(); return; }
  errEl.textContent = "";
  saveBtn.disabled = true;
  try {
@@ -12763,7 +12764,7 @@ async function salvaSedePwdOverlay() {
  .withSuccessHandler(res => {
  saveBtn.disabled = false;
  if (res && res.ok) {
- chiudiSedePwdOverlay();
+ chiudiCollaboratorePwdOverlay();
  flash("org-fa", "✅ " + (res.messaggio || "Password aggiornata."), "ok");
  } else {
  errEl.textContent = res?.errore || "Impossibile salvare la password.";
@@ -12773,44 +12774,44 @@ async function salvaSedePwdOverlay() {
  saveBtn.disabled = false;
  errEl.textContent = _messaggioErroreServer(err);
  });
- if (SEDE_PWD_TIPO === "master") run.orgImpostaPasswordMaster({ masterId: id, passwordHash: hash });
- else run.orgImpostaPasswordSede({ sedeId: id, passwordHash: hash });
+ if (COLLABORATORE_PWD_TIPO === "master") run.orgImpostaPasswordMembro({ membroId: id, passwordHash: hash });
+ else run.orgImpostaPasswordCollaboratore({ collaboratoreId: id, passwordHash: hash });
  } catch (e) {
  saveBtn.disabled = false;
  errEl.textContent = e.message || String(e);
  }
 }
 
-function orgAggiungiSedeForm() {
- const nomeEl = document.getElementById("org-sede-nome");
- const indEl = document.getElementById("org-sede-indirizzo");
- const refEl = document.getElementById("org-sede-referente");
- const emailEl = document.getElementById("org-sede-email");
- const cellEl = document.getElementById("org-sede-cell");
- const noteEl = document.getElementById("org-sede-note");
- const idEl = document.getElementById("org-sede-id");
- const attEl = document.getElementById("org-sede-attivo");
- const ccEl = document.getElementById("org-sede-cc-email");
- const nomeSede = String(nomeEl?.value || "").trim();
- const emailSede = String(emailEl?.value || "").trim();
+function orgAggiungiCollaboratoreForm() {
+ const nomeEl = document.getElementById("org-collaboratore-nome");
+ const indEl = document.getElementById("org-collaboratore-indirizzo");
+ const refEl = document.getElementById("org-collaboratore-referente");
+ const emailEl = document.getElementById("org-collaboratore-email");
+ const cellEl = document.getElementById("org-collaboratore-cell");
+ const noteEl = document.getElementById("org-collaboratore-note");
+ const idEl = document.getElementById("org-collaboratore-id");
+ const attEl = document.getElementById("org-collaboratore-attivo");
+ const ccEl = document.getElementById("org-collaboratore-cc-email");
+ const nomeCollaboratore = String(nomeEl?.value || "").trim();
+ const emailCollaboratore = String(emailEl?.value || "").trim();
  const ccEmailPrenotazioni = !!(ccEl && ccEl.checked);
- if (!nomeSede) {
+ if (!nomeCollaboratore) {
  flash("org-fa", "Inserisci il nome.", "err");
  return;
  }
- if (ccEmailPrenotazioni && !emailSede) {
+ if (ccEmailPrenotazioni && !emailCollaboratore) {
  flash("org-fa", "Per il CC sulle email di prenotazione serve un'email.", "err");
  return;
  }
- beginActionOverlay("Salvataggio sede…");
+ beginActionOverlay("Salvataggio collaboratore…");
  gildaRun()
  .withSuccessHandler(res => {
  endActionOverlay();
  if (res && res.ok) {
- orgResetSedeForm();
- toggleOrgDisclose("org-sede-form", false);
- flash("org-fa", "✅ " + (res.messaggio || "Co-organizzatore salvato."), "ok");
- if (res.sedeId && !res.aggiornato) orgMostraLinkSede(res.sedeId);
+ orgResetCollaboratoreForm();
+ toggleOrgDisclose("org-collaboratore-form", false);
+ flash("org-fa", "✅ " + (res.messaggio || "Collaboratore salvato."), "ok");
+ if (res.collaboratoreId && !res.aggiornato) orgMostraLinkCollaboratore(res.collaboratoreId);
  ensureOrgAnagraficheData({ force: true });
  } else {
  flash("org-fa", "⚠️ " + (res?.errore || "Impossibile salvare."), "err");
@@ -12820,17 +12821,17 @@ function orgAggiungiSedeForm() {
  endActionOverlay();
  flash("org-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .orgAggiungiSede({
- sedeId: String(idEl?.value || "").trim(),
- nomeSede,
+ .orgAggiungiCollaboratore({
+ collaboratoreId: String(idEl?.value || "").trim(),
+ nomeCollaboratore,
  indirizzo: String(indEl?.value || "").trim(),
  referente: String(refEl?.value || "").trim(),
- email: emailSede,
+ email: emailCollaboratore,
  cellulare: String(cellEl?.value || "").trim(),
  note: String(noteEl?.value || "").trim(),
  attivo: !(attEl && !attEl.checked),
  ccEmailPrenotazioni,
- accesso: String(document.getElementById("org-sede-accesso")?.value || "gestione")
+ accesso: String(document.getElementById("org-collaboratore-accesso")?.value || "gestore")
  });
 }
 
@@ -12994,7 +12995,7 @@ function _orgLabelTavoloMoveOption(t, liberi) {
  return sis ? `${gioco} · ${sis} (${libTxt})` : `${gioco} (${libTxt})`;
 }
 
-function _orgBuildMotivoTemplateMasterAssente(metaDa, metaA) {
+function _orgBuildMotivoTemplateMembroAssente(metaDa, metaA) {
  const avvDa = metaDa.nome || "la tua avventura";
  const avvA = metaA.nome || "un'altra avventura";
  let testo =
@@ -13006,14 +13007,14 @@ function _orgBuildMotivoTemplateMasterAssente(metaDa, metaA) {
  return testo.slice(0, 500);
 }
 
-function orgMoveApplicaTemplateMaster() {
+function orgMoveApplicaTemplateMembro() {
  const ctx = window._orgMoveCtx;
  const noteEl = document.getElementById("org-move-motivo");
  const target = document.getElementById("org-move-target");
  if (!ctx || !noteEl || !target) return;
  const metaDa = _orgTavoloMetaById(ctx.tavoli, ctx.tavoloAttuale);
  const metaA = _orgTavoloMetaById(ctx.tavoli, target.value);
- noteEl.value = _orgBuildMotivoTemplateMasterAssente(metaDa, metaA);
+ noteEl.value = _orgBuildMotivoTemplateMembroAssente(metaDa, metaA);
  const notifyEl = document.getElementById("org-move-notify");
  if (notifyEl) notifyEl.checked = true;
 }
@@ -13447,46 +13448,46 @@ function loginAsUtente(uuid) {
  .apriSessioneUtenteDaOrg(id);
 }
 
-function loginAsMaster(masterId) {
- const id = String(masterId || "").trim();
+function loginAsMembro(membroId) {
+ const id = String(membroId || "").trim();
  if (!id) return;
- beginActionOverlay("Apertura area master…");
+ beginActionOverlay("Apertura area Membri Gilda…");
  gildaRun()
  .withSuccessHandler(res => {
  endActionOverlay();
  if (!res || !res.ok || !res.sessionToken) {
- flash("org-fa", "⚠️ " + (res?.errore || "Impossibile aprire l'area master."), "err");
+ flash("org-fa", "⚠️ " + (res?.errore || "Impossibile aprire l'area Membri Gilda."), "err");
  return;
  }
- _apriFinestraAccesso(_urlConSessione(_buildUrlAreaMaster(id), res.sessionToken));
+ _apriFinestraAccesso(_urlConSessione(_buildUrlAreaMembro(id), res.sessionToken));
  })
  .withFailureHandler(err => {
  endActionOverlay();
  flash("org-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .apriSessioneMasterDaOrg(id);
+ .apriSessioneMembroDaOrg(id);
 }
 
-function loginAsSede(sedeId) {
- const id = String(sedeId || "").trim();
+function loginAsCollaboratore(collaboratoreId) {
+ const id = String(collaboratoreId || "").trim();
  if (!id) return;
- beginActionOverlay("Apertura area co-organizzatore…");
+ beginActionOverlay("Apertura area collaboratore…");
  gildaRun()
  .withSuccessHandler(res => {
  endActionOverlay();
  if (!res || !res.ok || !res.sessionToken) {
- flash("org-fa", "⚠️ " + (res?.errore || "Impossibile aprire l'area co-organizzatore."), "err");
+ flash("org-fa", "⚠️ " + (res?.errore || "Impossibile aprire l'area collaboratore."), "err");
  return;
  }
  // st= = sessione già valida: bypass OTP/password sul partner.
- const url = _urlConSessione(_buildUrlAreaSede(id), res.sessionToken);
+ const url = _urlConSessione(_buildUrlAreaCollaboratore(id), res.sessionToken);
  _apriFinestraAccesso(url);
  })
  .withFailureHandler(err => {
  endActionOverlay();
  flash("org-fa", "❌ " + _messaggioErroreServer(err), "err");
  })
- .apriSessioneSedeDaOrg(id);
+ .apriSessioneCollaboratoreDaOrg(id);
 }
 
 // ═══════════════════════════════════════════
@@ -13927,9 +13928,9 @@ function _orgBadgePrimaVoltaHtml(uuid, email) {
 
 /** Contesto UI per profilo giocatore (azioni nel popup). */
 function _profiloGiocatoreCtx() {
- if (document.getElementById("sede-main") && !document.getElementById("sede-main").classList.contains("hidden")) return "sede";
+ if (document.getElementById("collaboratore-main") && !document.getElementById("collaboratore-main").classList.contains("hidden")) return "collaboratore";
  if (document.getElementById("accoglienza-main") && !document.getElementById("accoglienza-main").classList.contains("hidden")) return "acc";
- if (document.getElementById("master-main") && !document.getElementById("master-main").classList.contains("hidden")) return "master";
+ if (document.getElementById("membro-main") && !document.getElementById("membro-main").classList.contains("hidden")) return "membro";
  return "org";
 }
 
@@ -13959,7 +13960,7 @@ function _profiloAzioniHtml(uuid, email, res) {
  const em = String(email || res?.persona?.email || "").trim();
  const cell = String(res?.persona?.cellulare || "").trim();
  const actions = [];
- if (ctx === "org" || ctx === "master") {
+ if (ctx === "org" || ctx === "membro") {
  if (uid) {
  actions.push(`<button type="button" class="btn btn-s btn-sm" onclick="closeUtenteDetailOverlay();loginAsUtente(${escapeHtml(JSON.stringify(uid))})">Login as</button>`);
  actions.push(`<button type="button" class="btn btn-o btn-sm" onclick="closeUtenteDetailOverlay();renderUtenteOrgDettaglio(${escapeHtml(JSON.stringify(uid))})">Prenotazioni</button>`);
@@ -14019,7 +14020,7 @@ function apriProfiloGiocatore(uuid, email) {
  const em = String(email || "").trim();
  if (!uid && !em) return;
  const ctx = _profiloGiocatoreCtx();
- if (ctx === "sede") return apriProfiloGiocatoreSede({ eventId: window._sedeEvSel, email: em });
+ if (ctx === "collaboratore") return apriProfiloGiocatoreCollaboratore({ eventId: window._collaboratoreEvSel, email: em });
  return apriProfiloGiocatoreOrg(uid, em);
 }
 
@@ -14034,27 +14035,27 @@ function apriProfiloGiocatoreOrg(uuid, email) {
  }, uid, em);
 }
 
-/** Stesso popup dell'organizzatore, autenticato con sessione co-organizzatore. */
-function apriProfiloGiocatoreSedeDa(el) {
- apriProfiloGiocatoreSede({ eventId: el.dataset.evento, riga: el.dataset.riga, email: el.dataset.email });
+/** Stesso popup dell'organizzatore, autenticato con sessione collaboratore. */
+function apriProfiloGiocatoreCollaboratoreDa(el) {
+ apriProfiloGiocatoreCollaboratore({ eventId: el.dataset.evento, riga: el.dataset.riga, email: el.dataset.email });
 }
 
 /** rif = { eventId, riga, email }: il server ricava l'uuid dalla riga, il partner non lo riceve mai. */
-function apriProfiloGiocatoreSede(rif) {
+function apriProfiloGiocatoreCollaboratore(rif) {
  const r = rif || {};
  if (!r.riga && !String(r.email || "").trim()) {
- flash("sede-fa", "Dati prenotatore incompleti.", "err");
+ flash("collaboratore-fa", "Dati prenotatore incompleti.", "err");
  return;
  }
  _apriProfiloGiocatoreOverlay((onOk, onErr) => {
- const cred = typeof _sedeCredential === "function" ? _sedeCredential() : null;
- const token = String(cred?.sessionToken || window._sedeSessionToken || "").trim();
- const sedeId = String(cred?.sedeId || window._sedeIdOverride || "").trim();
+ const cred = typeof _collaboratoreCredential === "function" ? _collaboratoreCredential() : null;
+ const token = String(cred?.sessionToken || window._collaboratoreSessionToken || "").trim();
+ const collaboratoreId = String(cred?.collaboratoreId || window._collaboratoreIdOverride || "").trim();
  gildaRun()
  .withSuccessHandler(onOk)
  .withFailureHandler(onErr)
- .getProfiloGiocatoreSede(
- { sedeId, sessionToken: token, token },
+ .getProfiloGiocatoreCollaboratore(
+ { collaboratoreId, sessionToken: token, token },
  { eventId: String(r.eventId || ""), riga: Number(r.riga) || 0, email: String(r.email || "") }
  );
  }, "", String(r.email || ""));
@@ -14907,10 +14908,10 @@ function orgToggleTavoloVisibilitaPrenotazioni(evId, sessId, tavoloId, checked, 
 }
 
 let ORG_TAV_EDIT_AVV_CACHE = {};
-function _normOrgMasterKey(v) {
+function _normOrgMembroKey(v) {
  return String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
 }
-function _cleanOrgMasterLegacyLabel(v) {
+function _cleanOrgMembroLegacyLabel(v) {
  const raw = String(v || "").trim();
  if (!raw) return "";
  return raw
@@ -14918,7 +14919,7 @@ function _cleanOrgMasterLegacyLabel(v) {
  .replace(/\s+[—-]\s+.*/g, "")
  .trim();
 }
-function _orgMasterDisplayName(m) {
+function _orgMembroDisplayName(m) {
  const nick = String(m?.nick || "").trim();
  const nome = String(m?.nome || "").trim();
  return nick || nome;
@@ -14926,27 +14927,27 @@ function _orgMasterDisplayName(m) {
 function _isUuidLike(v) {
  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v || "").trim());
 }
-function _orgMasterOptionValue(m, fallbackLabel) {
- const id = String(m?.masterId || "").trim();
+function _orgMembroOptionValue(m, fallbackLabel) {
+ const id = String(m?.membroId || "").trim();
  return id ? `id:${id}` : "";
 }
-function populateOrgTavEditMasterSelect(masterCorrente) {
- const sel = document.getElementById("org-tav-edit-master-select");
+function populateOrgTavEditMembroSelect(membroCorrente) {
+ const sel = document.getElementById("org-tav-edit-membro-select");
  if (!sel) return null;
- const list = Array.isArray(datiOrg?.masters) ? datiOrg.masters.slice() : [];
+ const list = Array.isArray(datiOrg?.membri) ? datiOrg.membri.slice() : [];
  list.sort((a, b) => String(a?.nome || "").localeCompare(String(b?.nome || ""), "it"));
- const cur = String(masterCorrente || "").trim();
+ const cur = String(membroCorrente || "").trim();
  const curId = cur.startsWith("id:") ? cur.slice(3) : cur;
  let matched = null;
  let html = `<option value="">Seleziona master</option>`;
  list.forEach((m) => {
  const nome = String(m?.nome || "").trim();
  const nick = String(m?.nick || "").trim();
- const labelRaw = _orgMasterDisplayName(m);
- const id = String(m?.masterId || "").trim();
+ const labelRaw = _orgMembroDisplayName(m);
+ const id = String(m?.membroId || "").trim();
  const label = String(labelRaw || "").trim();
  const friendlyLabel = (() => {
- if (nick && nome && _normOrgMasterKey(nick) !== _normOrgMasterKey(nome)) return `${nick} — ${nome}`;
+ if (nick && nome && _normOrgMembroKey(nick) !== _normOrgMembroKey(nome)) return `${nick} — ${nome}`;
  if (label && !_isUuidLike(label)) return label;
  if (nick && !_isUuidLike(nick)) return nick;
  if (nome && !_isUuidLike(nome)) return nome;
@@ -14954,10 +14955,10 @@ function populateOrgTavEditMasterSelect(masterCorrente) {
  return label || id || "Master";
  })();
  if (!friendlyLabel) return;
- const optValue = _orgMasterOptionValue(m, friendlyLabel);
+ const optValue = _orgMembroOptionValue(m, friendlyLabel);
  if (!optValue) return;
  if (!matched && id && curId && id === curId) matched = optValue;
- html += `<option value="${escapeHtml(optValue)}" data-master-label="${escapeHtml(friendlyLabel)}">${escapeHtml(friendlyLabel)}</option>`;
+ html += `<option value="${escapeHtml(optValue)}" data-membro-label="${escapeHtml(friendlyLabel)}">${escapeHtml(friendlyLabel)}</option>`;
  });
  sel.innerHTML = html;
  sel.value = matched || "";
@@ -15003,12 +15004,12 @@ function orgApplyAvventuraToTavoloEdit(avv) {
  if (mostraMaster) mostraMaster.checked = !!avv.mostraMaster;
 }
 function onOrgTavEditAvventuraChange() {
- const masterSel = document.getElementById("org-tav-edit-master-select");
+ const membroSel = document.getElementById("org-tav-edit-membro-select");
  const avvSel = document.getElementById("org-tav-edit-avventura-select");
- if (!masterSel || !avvSel) return;
- const masterKey = String(masterSel.value || "").trim();
+ if (!membroSel || !avvSel) return;
+ const membroKey = String(membroSel.value || "").trim();
  const avvId = String(avvSel.value || "").trim().toLowerCase();
- const list = ORG_TAV_EDIT_AVV_CACHE[masterKey] || [];
+ const list = ORG_TAV_EDIT_AVV_CACHE[membroKey] || [];
  const avv = list.find(a => String(a?.avventuraId || "").trim().toLowerCase() === avvId);
  if (avv) orgApplyAvventuraToTavoloEdit(avv);
 }
@@ -15029,12 +15030,12 @@ function _resolvePreferredOrgTavEditAvventuraId(list, selectedAvventuraId, tavol
 }
 function _setOrgTavEditAvventureEmptyState(avvSel) {
  if (!avvSel) return;
- avvSel.innerHTML = `<option value="">Nessuna avventura disponibile per questo master</option>`;
+ avvSel.innerHTML = `<option value="">Nessuna avventura disponibile per questo membro</option>`;
 }
-function loadOrgTavEditAvventure(masterKey, selectedAvventuraId, tavoloSeed) {
+function loadOrgTavEditAvventure(membroKey, selectedAvventuraId, tavoloSeed) {
  const avvSel = document.getElementById("org-tav-edit-avventura-select");
  if (!avvSel) return;
- const key = String(masterKey || "").trim();
+ const key = String(membroKey || "").trim();
  if (!key || key === "__custom__") {
  avvSel.innerHTML = `<option value="">Seleziona avventura</option>`;
  return;
@@ -15073,18 +15074,18 @@ function loadOrgTavEditAvventure(masterKey, selectedAvventuraId, tavoloSeed) {
  ORG_TAV_EDIT_AVV_CACHE[key] = [];
  _setOrgTavEditAvventureEmptyState(avvSel);
  })
- .orgGetAvventurePerMaster(key);
+ .orgGetAvventurePerMembro(key);
 }
-function onOrgTavEditMasterChange() {
- const sel = document.getElementById("org-tav-edit-master-select");
+function onOrgTavEditMembroChange() {
+ const sel = document.getElementById("org-tav-edit-membro-select");
  if (!sel) return;
  loadOrgTavEditAvventure(sel.value || "", "", null);
 }
 function ensureOrgTavEditComboHandlers() {
- const masterSel = document.getElementById("org-tav-edit-master-select");
- if (masterSel && !masterSel.dataset.bound) {
- masterSel.addEventListener("change", onOrgTavEditMasterChange);
- masterSel.dataset.bound = "1";
+ const membroSel = document.getElementById("org-tav-edit-membro-select");
+ if (membroSel && !membroSel.dataset.bound) {
+ membroSel.addEventListener("change", onOrgTavEditMembroChange);
+ membroSel.dataset.bound = "1";
  }
  const avvSel = document.getElementById("org-tav-edit-avventura-select");
  if (avvSel && !avvSel.dataset.bound) {
@@ -15102,9 +15103,9 @@ function apriOrgModificaTavolo(evId, sessId, tavoloId) {
  return;
  }
  ensureOrgTavEditComboHandlers();
- const masterKey = populateOrgTavEditMasterSelect(String(t.masterId || t.master || ""));
- const initialMasterKey = String(masterKey || "");
- loadOrgTavEditAvventure(masterKey || "", String(t.avventuraId || ""), t);
+ const membroKey = populateOrgTavEditMembroSelect(String(t.membroId || t.master || ""));
+ const initialMembroKey = String(membroKey || "");
+ loadOrgTavEditAvventure(membroKey || "", String(t.avventuraId || ""), t);
  document.getElementById("org-tav-edit-title").textContent = "Modifica tavolo — " + (t.gioco || t.id || "tavolo");
  document.getElementById("org-tav-edit-ev").value = evId;
  document.getElementById("org-tav-edit-sess").value = sessId;
@@ -15180,14 +15181,14 @@ function apriOrgModificaTavolo(evId, sessId, tavoloId) {
  gildaRun()
  .withSuccessHandler((res) => {
  if (!res || !res.ok || !res.avventuraId) return;
- const masterSelEl = document.getElementById("org-tav-edit-master-select");
- const currentMasterKey = String(masterSelEl?.value || "").trim();
+ const membroSelEl = document.getElementById("org-tav-edit-membro-select");
+ const currentMembroKey = String(membroSelEl?.value || "").trim();
  // Non sovrascrivere una scelta già cambiata manualmente dall'utente.
- if (currentMasterKey && initialMasterKey && currentMasterKey !== initialMasterKey) return;
- const masterResolved = String(res.masterId || "").trim();
+ if (currentMembroKey && initialMembroKey && currentMembroKey !== initialMembroKey) return;
+ const membroResolved = String(res.membroId || "").trim();
  const avvResolved = String(res.avventuraId || "").trim();
- if (masterResolved) {
- const mk = populateOrgTavEditMasterSelect(masterResolved);
+ if (membroResolved) {
+ const mk = populateOrgTavEditMembroSelect(membroResolved);
  if (mk) {
  loadOrgTavEditAvventure(mk, avvResolved, {
  titoloAvventura: String(res.titoloAvventura || t.titoloAvventura || ""),
@@ -15205,11 +15206,11 @@ function apriOrgModificaTavolo(evId, sessId, tavoloId) {
  }
  })
  .withFailureHandler(() => {})
- .orgResolveTavoloAdventureMaster(evId, sessId, tavoloId);
+ .orgResolveTavoloAdventureMembro(evId, sessId, tavoloId);
  };
 
- const masters = Array.isArray(datiOrg?.masters) ? datiOrg.masters : [];
- if (masters.length) {
+ const membri = Array.isArray(datiOrg?.membri) ? datiOrg.membri : [];
+ if (membri.length) {
  doOpen();
  return;
  }
@@ -15221,8 +15222,8 @@ function apriOrgModificaTavolo(evId, sessId, tavoloId) {
  if (res && res.ok) {
  if (!datiOrg || typeof datiOrg !== "object") datiOrg = {};
  datiOrg.utenti = Array.isArray(res.utenti) ? res.utenti : [];
- datiOrg.masters = Array.isArray(res.masters) ? res.masters : [];
- datiOrg.sedi = Array.isArray(res.sedi) ? res.sedi : (datiOrg.sedi || []);
+ datiOrg.membri = Array.isArray(res.membri) ? res.membri : [];
+ datiOrg.collaboratori = Array.isArray(res.collaboratori) ? res.collaboratori : (datiOrg.collaboratori || []);
  datiOrg.partecipantiNonPrenotanti = Array.isArray(res.partecipantiNonPrenotanti) ? res.partecipantiNonPrenotanti : [];
  ORG_LAZY.anagrafiche = true;
  }
@@ -15264,25 +15265,25 @@ function orgConfermaModificaTavolo() {
  max: Math.max(1, parseInt(document.getElementById("org-tav-edit-max")?.value || 5, 10) || 5),
  fasciaEtaMinima: String(document.getElementById("org-tav-edit-fascia-min")?.value || "").trim(),
  master: (() => {
- const sel = document.getElementById("org-tav-edit-master-select");
+ const sel = document.getElementById("org-tav-edit-membro-select");
  if (!sel) return "";
  const val = String(sel.value || "").trim();
  if (!val) return "";
  const idVal = val.startsWith("id:") ? val.slice(3) : "";
  if (!idVal) return "";
- const m = (Array.isArray(datiOrg?.masters) ? datiOrg.masters : []).find(x => {
- const mid = String(x?.masterId || "").trim();
+ const m = (Array.isArray(datiOrg?.membri) ? datiOrg.membri : []).find(x => {
+ const mid = String(x?.membroId || "").trim();
  return mid === idVal;
  });
- const label = _orgMasterDisplayName(m);
+ const label = _orgMembroDisplayName(m);
  if (label && !_isUuidLike(label)) return label;
  const opt = sel.options[sel.selectedIndex];
- const optLabel = String(opt?.getAttribute("data-master-label") || opt?.textContent || "").trim();
+ const optLabel = String(opt?.getAttribute("data-membro-label") || opt?.textContent || "").trim();
  if (optLabel && !_isUuidLike(optLabel)) return optLabel;
  return "";
  })(),
- masterId: (() => {
- const sel = document.getElementById("org-tav-edit-master-select");
+ membroId: (() => {
+ const sel = document.getElementById("org-tav-edit-membro-select");
  if (!sel) return "";
  const val = String(sel.value || "").trim();
  return val.startsWith("id:") ? String(val.slice(3) || "").trim() : "";
@@ -15873,8 +15874,17 @@ function _dispDataIt(iso) {
  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso || "");
 }
 
+/** Caselle dei ruoli nel modulo membro; «entrambi» è il valore di prima. */
+function _setRuoliMembro(ruolo) {
+ const t = String(ruolo || "master");
+ ["master", "staff"].forEach(r => {
+  const cb = document.getElementById("org-membro-ruolo-" + r);
+  if (cb) cb.checked = t === "entrambi" || t.split(",").indexOf(r) >= 0;
+ });
+}
+
 function _dispRuoloLabel(r) {
- return { master: "Master", staff: "Staff", entrambi: "Entrambi" }[String(r || "")] || "Master";
+ return { master: "Master", staff: "Staff", "master,staff": "Master · Staff", entrambi: "Master · Staff" }[String(r || "")] || "Master";
 }
 
 function apriDisponibilitaPopup(eventId) {
@@ -15922,7 +15932,7 @@ function _renderDisponibilitaPopup(d) {
  const sessioni = d.sessioni || [];
  const membri = d.membri || [];
  const risposte = {};
- (d.risposte || []).forEach(r => { risposte[r.sessioneId + "\t" + r.masterId] = r; });
+ (d.risposte || []).forEach(r => { risposte[r.sessioneId + "\t" + r.membroId] = r; });
  if (!sessioni.length) {
  document.getElementById("disponibilita-body").innerHTML = `<div class="avviso-evento-muted">Nessuna sessione per questo evento.</div>`;
  return;
@@ -15942,14 +15952,14 @@ function _renderDisponibilitaPopup(d) {
  const c = conta[s.sessioneId];
  const tieni = DISP_UNICA ? (d.fase === "confermata" && s.attivo !== false) : s.attivo !== false;
  const righe = membri.map(m => {
- const r = risposte[s.sessioneId + "\t" + m.masterId];
+ const r = risposte[s.sessioneId + "\t" + m.membroId];
  if (!r || !r.risposta) return `<div class="disp-riga"><div><div class="td-n">${nome(m)}</div><div class="disp-sub">${escapeHtml(_dispRuoloLabel(m.ruolo))}</div></div><span class="disp-muted">Non ha risposto</span></div>`;
  const chip = `<span class="disp-chip disp-${escapeHtml(r.risposta)}">${{ si: "Sì", forse: "Forse", no: "No" }[r.risposta] || escapeHtml(r.risposta)}</span>`;
  const nota = r.nota ? `<div class="disp-nota-txt">📝 ${escapeHtml(r.nota)}</div>` : "";
  const intest = `<div><div class="td-n">${nome(m)}</div><div class="disp-sub">${escapeHtml(_dispRuoloLabel(m.ruolo))}</div>${nota}</div>`;
  if (r.risposta === "no") return `<div class="disp-riga">${intest}${chip}</div>`;
  const ruoloDef = r.ruoloConfermato || (m.ruolo === "staff" ? "staff" : "master");
- const attrs = `data-sess="${escapeHtml(s.sessioneId)}" data-master="${escapeHtml(m.masterId)}"`;
+ const attrs = `data-sess="${escapeHtml(s.sessioneId)}" data-membro="${escapeHtml(m.membroId)}"`;
  return `<div class="disp-riga">${intest}<div class="disp-azioni">${chip}
  <label class="disp-conf"><input type="checkbox" class="disp-conf-cb" ${attrs} data-risp="${escapeHtml(r.risposta)}" ${r.confermato ? "checked" : ""}> Confermato</label>
  ${DISP_TIPO === "gdt" ? `<span class="disp-sub">come Staff</span>` : `<select class="disp-ruolo" ${attrs}>
@@ -15997,8 +16007,8 @@ function confermaEventoDaDisponibilita() {
  const conferme = Array.from(body.querySelectorAll(".disp-conf-cb:checked")).map(c => {
  const sid = c.dataset.sess;
  const mid = c.dataset.master;
- const sel = body.querySelector(`.disp-ruolo[data-sess="${sid}"][data-master="${mid}"]`);
- return { sessioneId: sid, masterId: mid, ruolo: sel ? sel.value : (DISP_TIPO === "gdt" ? "staff" : "master") };
+ const sel = body.querySelector(`.disp-ruolo[data-sess="${sid}"][data-membro="${mid}"]`);
+ return { sessioneId: sid, membroId: mid, ruolo: sel ? sel.value : (DISP_TIPO === "gdt" ? "staff" : "master") };
  }).filter(c => sessioni.indexOf(c.sessioneId) >= 0);
  msg.textContent = "";
  const avviso = DISP_FASE === "confermata"
@@ -16385,8 +16395,8 @@ document.getElementById("ev-tipo-sessioni") && (document.getElementById("ev-tipo
  syncTavoliSectionFromSessioni();
  ensureOrgLuoghiLoaded(() => {
  populateEvLuogoSelect("", "");
- ensureOrgSediForEventForm(() => {
- populateEvSedeCoorgList([]);
+ ensureOrgCollaboratoriForEventForm(() => {
+ populateEvCollaboratoriList([]);
  _evWizardAttiva(true); show("ev-form-panel");
  });
  });
@@ -16433,44 +16443,44 @@ function onEvLuogoChange() {
  inpAddr.value = addr;
  _syncEvIndirizzoVisibile();
 }
-function populateEvSedeCoorgList(selectedIds) {
- const box = document.getElementById("ev-sede-coorg-list");
+function populateEvCollaboratoriList(selectedIds) {
+ const box = document.getElementById("ev-collaboratori-list");
  if (!box) return;
  const sel = new Set((selectedIds || []).map(v => String(v || "").trim().toLowerCase()));
- const sedi = Array.isArray(window._orgSediEventForm)
- ? window._orgSediEventForm
- : (Array.isArray(datiOrg?.sedi) ? datiOrg.sedi : []);
- const nomeDi = id => (sedi.find(s => String(s?.sedeId || "").toLowerCase() === id) || {}).nomeSede || id;
+ const collaboratori = Array.isArray(window._orgCollaboratoriEventForm)
+ ? window._orgCollaboratoriEventForm
+ : (Array.isArray(datiOrg?.collaboratori) ? datiOrg.collaboratori : []);
+ const nomeDi = id => (collaboratori.find(s => String(s?.collaboratoreId || "").toLowerCase() === id) || {}).nomeCollaboratore || id;
  const riga = (id, nome, checked) => `<label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox" value="${escapeHtml(id)}"${checked ? " checked" : ""} style="width:auto;accent-color:var(--ember)"> ${escapeHtml(nome)}</label>`;
- const attive = sedi
- .filter(s => s && s.attivo !== false && s.sedeId && String(s.nomeSede || "").trim())
- .sort((a, b) => String(a.nomeSede).localeCompare(String(b.nomeSede), "it"));
- const idAttivi = new Set(attive.map(s => String(s.sedeId).toLowerCase()));
+ const attive = collaboratori
+ .filter(s => s && s.attivo !== false && s.collaboratoreId && String(s.nomeCollaboratore || "").trim())
+ .sort((a, b) => String(a.nomeCollaboratore).localeCompare(String(b.nomeCollaboratore), "it"));
+ const idAttivi = new Set(attive.map(s => String(s.collaboratoreId).toLowerCase()));
  let html = attive.map(s => {
- const id = String(s.sedeId).toLowerCase();
- return riga(id, s.nomeSede, sel.has(id));
+ const id = String(s.collaboratoreId).toLowerCase();
+ return riga(id, s.nomeCollaboratore, sel.has(id));
  }).join("");
  [...sel].filter(id => !idAttivi.has(id)).forEach(id => {
  html += riga(id, nomeDi(id) + " (non attivo)", true);
  });
- box.innerHTML = html || `<span class="hint">Nessun co-organizzatore attivo.</span>`;
+ box.innerHTML = html || `<span class="hint">Nessun collaboratore attivo.</span>`;
 }
-function ensureOrgSediForEventForm(callback) {
+function ensureOrgCollaboratoriForEventForm(callback) {
  const done = (cb) => { try { if (typeof cb === "function") cb(); } catch (_e) {} };
- if (Array.isArray(datiOrg?.sedi) && datiOrg.sedi.length) {
- window._orgSediEventForm = datiOrg.sedi;
+ if (Array.isArray(datiOrg?.collaboratori) && datiOrg.collaboratori.length) {
+ window._orgCollaboratoriEventForm = datiOrg.collaboratori;
  return done(callback);
  }
  gildaRun()
  .withSuccessHandler((res) => {
- window._orgSediEventForm = Array.isArray(res?.sedi) ? res.sedi : [];
+ window._orgCollaboratoriEventForm = Array.isArray(res?.collaboratori) ? res.collaboratori : [];
  done(callback);
  })
  .withFailureHandler(() => {
- window._orgSediEventForm = [];
+ window._orgCollaboratoriEventForm = [];
  done(callback);
  })
- .getSediAttivePubbliche();
+ .getCollaboratoriAttivi();
 }
 function ensureOrgLuoghiLoaded(callback) {
  const done = (cb) => { try { if (typeof cb === "function") cb(); } catch (_e) {} };
@@ -16688,7 +16698,7 @@ if (document.getElementById("ev-tipo-sessioni")) document.getElementById("ev-tip
  const evLuogoInd = document.getElementById("ev-luogo-indirizzo");
  if (evLuogoInd) evLuogoInd.value = luogoInd;
  _syncEvIndirizzoVisibile();
- const coorgIds = Array.isArray(ev.sedeCoorgIds) ? ev.sedeCoorgIds : [];
+ const coorgIds = Array.isArray(ev.collaboratoriIds) ? ev.collaboratoriIds : [];
  document.getElementById("ev-desc").value = ev.descrizione||"";
  const evLink = document.getElementById("ev-link-esterno");
  if (evLink) evLink.value = ev.linkPrenotazioneEsterna || "";
@@ -16730,8 +16740,8 @@ if (document.getElementById("ev-tipo-sessioni")) document.getElementById("ev-tip
  syncTavoliSectionFromSessioni();
  ensureOrgLuoghiLoaded(() => {
  populateEvLuogoSelect(luogoNome, luogoInd);
- ensureOrgSediForEventForm(() => {
- populateEvSedeCoorgList(coorgIds);
+ ensureOrgCollaboratoriForEventForm(() => {
+ populateEvCollaboratoriList(coorgIds);
  _evWizardAttiva(false); show("ev-form-panel");
  });
  });
@@ -17352,7 +17362,7 @@ function salvaEventoForm() {
  luogo: document.getElementById("ev-luogo").value.trim(),
  luogoIndirizzo: String(document.getElementById("ev-luogo-indirizzo")?.value || "").trim(),
  tipoSessioni: String(document.getElementById("ev-tipo-sessioni")?.value || "").trim(),
- sedeCoorgIds: Array.from(document.querySelectorAll("#ev-sede-coorg-list input[type=checkbox]:checked")).map(i => i.value),
+ collaboratoriIds: Array.from(document.querySelectorAll("#ev-collaboratori-list input[type=checkbox]:checked")).map(i => i.value),
  descrizione: document.getElementById("ev-desc").value.trim(),
  linkPrenotazioneEsterna: linkEsterno,
  locandinaDriveId: String(document.getElementById("ev-locandina")?.value || "").trim(),
@@ -17789,20 +17799,20 @@ function apriInvioNotificaDaPopupAvviso() {
 // ═══════════════════════════════════════════
 // SETUP INIZIALE
 // ═══════════════════════════════════════════
-const SETUP_CHECKS = ["chk-config","chk-eventi","chk-sessioni","chk-tavoli","chk-avventure","chk-avventure-tavoli","chk-fasce-eta","chk-sistemi-gioco","chk-luoghi","chk-utenti","chk-avvisi-eventi","chk-masters","chk-partecipanti","chk-amicizie","chk-migrazioni","chk-risposte"];
+const SETUP_CHECKS = ["chk-config","chk-eventi","chk-sessioni","chk-tavoli","chk-avventure","chk-avventure-tavoli","chk-fasce-eta","chk-sistemi-gioco","chk-luoghi","chk-utenti","chk-avvisi-eventi","chk-membri","chk-partecipanti","chk-amicizie","chk-migrazioni","chk-risposte"];
 const SETUP_LABELS = {
  "chk-config": ["Config", "Foglio <strong>Config</strong> (chiave / valore / descrizione)"],
  "chk-eventi": ["Eventi", "Foglio <strong>Eventi</strong> (eventId / nome / data / luogo / indirizzoLuogo / descrizione / attivo)"],
  "chk-sessioni": ["Sessioni", "Foglio <strong>Sessioni</strong> (eventId / sessioneId / nome / orario / attivo / maxPosti / tipoSessione / fasciaEtaMinima)"],
  "chk-tavoli": ["Tavoli", "Foglio <strong>Tavoli</strong> (eventId / sessioneId / id / gioco / tipo / max / occupati / fasce / partecipanti / attivo / sistemaGioco / titoloAvventura / descrizione / fasciaEtaMinima / master / mostraMaster / descrizioneTavolo)"],
- "chk-avventure": ["Avventure", "Foglio <strong>Avventure</strong> (avventuraId / masterId / masterNick / titoloAvventura / sistemaGioco / livello / tipo / max / occupati / descrizione / tema / ambientazione / fasciaEtaMinima / mostraMaster / attivo / createdAt / updatedAt / tono / tematicheSensibili)"],
+ "chk-avventure": ["Avventure", "Foglio <strong>Avventure</strong> (avventuraId / membroId / membroNick / titoloAvventura / sistemaGioco / livello / tipo / max / occupati / descrizione / tema / ambientazione / fasciaEtaMinima / mostraMaster / attivo / createdAt / updatedAt / tono / tematicheSensibili)"],
  "chk-avventure-tavoli": ["AvventureTavoli", "Foglio <strong>AvventureTavoli</strong> (linkId / avventuraId / tavoloId / createdAt – FK verso tavolo; evento/sessione sul foglio Tavoli)"],
  "chk-fasce-eta": ["FasceEta", "Foglio <strong>FasceEta</strong> (fasciaId / fascia / ordine / attivo / note)"],
  "chk-sistemi-gioco": ["SistemiGioco", "Foglio <strong>SistemiGioco</strong> (sistema / attivo / ordine / note)"],
  "chk-luoghi": ["Luoghi", "Foglio <strong>Luoghi</strong> (nomeLuogo / indirizzo / attivo / createdAt / updatedAt / note)"],
  "chk-utenti": ["Utenti", "Foglio <strong>Utenti</strong> (uuid / email / nome / cellulare / primaPrenotazione / ultimaPrenotazione / totPrenotazioni / eventiDiversi / note)"],
  "chk-avvisi-eventi": ["AvvisiEventi", "Foglio <strong>AvvisiEventi</strong> (storico invii evento/utente – avvisoId / eventId / uuid / email / nome / destinatarioTipo / stato / sentAt / errore / note)"],
- "chk-masters": ["Masters", "Foglio <strong>Masters</strong> (masterId / nome / nick / email / cellulare / primaAssegnazione / ultimaAssegnazione / totTavoli / eventiDiversi / sessioniDiverse / note)"],
+ "chk-membri": ["Membri", "Foglio <strong>Membri</strong> (membroId / nome / nick / email / cellulare / primaAssegnazione / ultimaAssegnazione / totTavoli / eventiDiversi / sessioniDiverse / note)"],
  "chk-partecipanti": ["Partecipanti", "Foglio <strong>Partecipanti</strong> (co-prenotanti / inviti – participantId / bookingId / eventId / sessioneId / ownerUuid / participantUuid / nome / email / statoInvito / ruolo / inviteToken / tokenScadenzaIso / createdAt / updatedAt / nomeCompleto)"],
  "chk-amicizie": ["Amicizie", "Foglio <strong>Amicizie</strong> (rubrica utente – friendId / ownerUuid / nome / email / cellulare / note / createdAt / updatedAt / stato)"],
  "chk-migrazioni": ["Migrazioni", "Foglio <strong>Migrazioni</strong> (id / descrizione / data_esecuzione – log migrazioni schema)"],
@@ -18542,8 +18552,8 @@ function runRicostruisciUtenti() {
  .ricostruisciFoglioUtentiJob();
 }
 
-function runRicostruisciMasters() {
- const btn = event?.currentTarget || document.querySelector('button[onclick*="runRicostruisciMasters"]');
+function runRicostruisciMembri() {
+ const btn = event?.currentTarget || document.querySelector('button[onclick*="runRicostruisciMembri"]');
  if (btn) {
  btn.disabled = true;
  btn.textContent = "⏳ Ricostruzione master in corso…";
@@ -18563,10 +18573,10 @@ function runRicostruisciMasters() {
  btn.textContent = "🧙 Ricostruisci elenco master da Tavoli";
  }
  if (res && res.ok) {
- const n = parseInt(res.totaleMasters || 0, 10) || 0;
- setSetupStatus(`✅ Foglio Masters ricostruito. Totale master: ${n}.`, "ok");
+ const n = parseInt(res.totaleMembri || 0, 10) || 0;
+ setSetupStatus(`✅ Foglio Membri ricostruito. Totale master: ${n}.`, "ok");
  } else {
- setSetupStatus("⚠️ " + (res?.errore || "Errore durante la ricostruzione del foglio Masters."), "err");
+ setSetupStatus("⚠️ " + (res?.errore || "Errore durante la ricostruzione del foglio Membri."), "err");
  }
  })
  .withFailureHandler(err => {
@@ -18576,7 +18586,7 @@ function runRicostruisciMasters() {
  }
  setSetupStatus("❌ Errore: " + _messaggioErroreServer(err), "err");
  })
- .ricostruisciFoglioMastersJob();
+ .ricostruisciFoglioMembriJob();
 }
 
 function runRipristinoStoricoSicuro() {

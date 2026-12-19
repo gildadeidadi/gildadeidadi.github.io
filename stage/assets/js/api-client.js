@@ -150,7 +150,7 @@
   // Instradate solo se cfg.supabaseUrl è impostato: con la configurazione vuota tutto resta su GAS.
   var SUPABASE_FUNZIONI = {
     getFasceEtaConfig: "fasce-eta",
-    getSediAttivePubbliche: "sedi-pubbliche",
+    getCollaboratoriAttivi: "collaboratori-pubblici",
     getEventiConSessioni: "eventi-sessioni",
     getTavoliPerSessione: "tavoli-sessione"
   };
@@ -213,12 +213,12 @@
   // ── Statistiche interne: solo conteggi, senza dati personali, mai bloccanti ──
   var LOGIN_RUOLO = {
     verificaPasswordOrg: "organizzatore",
-    verificaPasswordMaster: "master",
-    verificaOtpMaster: "master",
+    verificaPasswordMembro: "master",
+    verificaOtpMembro: "master",
     verificaOtpUtente: "utente",
     verificaOtpDaLink: "utente",
     riscattaLinkUtente: "utente",
-    verificaAccessoSede: "sede"
+    verificaAccessoCollaboratore: "collaboratore"
   };
   var PAGINE_STAT = { prenotazione: "index", utente: "utente", organizzatore: "organizzatore", master: "master", accoglienza: "accoglienza", feedback: "feedback" };
 
