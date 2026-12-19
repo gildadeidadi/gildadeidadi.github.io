@@ -18269,7 +18269,7 @@ function _renderMailOrgStatus(res) {
  const id = escapeHtml(it.queueId || "");
  const azioni = inAttesa && it.queueId
  ? `<button type="button" class="btn btn-p btn-xs" onclick="azioneCodaEmailDaUI('${id}','invia')">Invia ora</button><button type="button" class="btn btn-o btn-xs" onclick="azioneCodaEmailDaUI('${id}','annulla')">Annulla</button>`
- : "";
+ : (it.queueId ? `<button type="button" class="btn btn-o btn-xs" onclick="azioneCodaEmailDaUI('${id}','nascondi')">Nascondi</button>` : "");
  const quando = inAttesa ? _fmtDateTimeMail(it.nextAttemptAt) : `<span class="mail-log-err">${_escapeHtmlMail(it.errore || it.status || "non inviata")}</span>`;
  return `<tr>
  <td><span class="mail-tipo">${_escapeHtmlMail(_etichettaContextMail(it.context))}</span></td>
@@ -18283,13 +18283,14 @@ function _renderMailOrgStatus(res) {
  <thead><tr><th>Tipo</th><th>Destinatario</th><th>Oggetto</th><th>${colQuando}</th><th></th></tr></thead>
  <tbody>${righe}</tbody></table></div>`;
  const mostrate = inCoda.length < (q.queued || 0) ? ` · mostrate le prime ${inCoda.length}` : "";
+ const nonInviateAperte = !!preview.querySelector(".mail-non-inviate:not(.hidden)");
  preview.innerHTML = `
  <div class="mail-mini-list-title">In attesa di invio (${q.queued || 0})${mostrate}</div>
  ${inCoda.length
  ? tabella(inCoda.map(it => rigaMail(it, true)).join(""), "Invio previsto")
  : `<div style="font-style:italic;color:var(--ash)">Nessuna email in attesa.</div>`}
  ${nonInviate.length
- ? `<div style="margin-top:12px"><button type="button" class="btn btn-o btn-sm" onclick="this.nextElementSibling.classList.toggle('hidden');this.textContent=this.nextElementSibling.classList.contains('hidden')?'Mostra non inviate (${q.dead || 0})':'Nascondi non inviate'">Mostra non inviate (${q.dead || 0})</button><div class="hidden" style="margin-top:8px">${tabella(nonInviate.map(it => rigaMail(it, false)).join(""), "Motivo")}</div></div>`
+ ? `<div style="margin-top:12px"><button type="button" class="btn btn-o btn-sm" onclick="this.nextElementSibling.classList.toggle('hidden');this.textContent=this.nextElementSibling.classList.contains('hidden')?'Mostra non inviate (${q.dead || 0})':'Nascondi non inviate'">${nonInviateAperte ? "Nascondi non inviate" : `Mostra non inviate (${q.dead || 0})`}</button><div class="mail-non-inviate${nonInviateAperte ? "" : " hidden"}" style="margin-top:8px">${tabella(nonInviate.map(it => rigaMail(it, false)).join(""), "Motivo")}</div></div>`
  : ""}
  `;
 
@@ -18335,7 +18336,9 @@ function azioneCodaEmailDaUI(queueId, azione) {
    .withFailureHandler(err => flash("org-fa", "❌ " + _messaggioErroreServer(err), "err"))
    .azioneCodaEmail(String(queueId || ""), azione);
  };
- const testo = azione === "invia" ? "Inviare subito questa email?" : "Annullare questa email? Non partirà.";
+ const testo = azione === "invia" ? "Inviare subito questa email?"
+  : azione === "nascondi" ? "Nascondere questa email dall'elenco delle non inviate?"
+  : "Annullare questa email? Non partirà.";
  chiediConferma(testo, esegui);
 }
 
