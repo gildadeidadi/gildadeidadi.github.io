@@ -10240,6 +10240,10 @@ function apriFormModifica(p) {
  ? p.prenotantePartecipa
  : (partecipantiAttiviMod < numPersoneMod);
 
+ // Il passaggio tavolo ↔ ingresso libero non si fa dalla modifica (lo rifiuta anche il server): si offrono solo i tavoli dello stesso tipo.
+ const ingressoLiberoMod = String(p.idTavoloAttuale || "") === "SESSIONE_LIBERA";
+ const tavoliModificabili = (p.tavoliDisponibili || []).filter(t => (String(t.id) === "SESSIONE_LIBERA") === ingressoLiberoMod);
+
  const titoloModale = "✏️ Modifica – " + (p.eventNome || "") + (p.sessioneNome ? " / " + p.sessioneNome : "");
  const introTxt = p.isListaAttesa
  ? "Stai modificando la tua <strong>iscrizione in lista d'attesa</strong>. Puoi cambiare <strong>numero persone</strong> e <strong>fasce età</strong> (e, se vuoi, le preferenze)."
@@ -10258,7 +10262,8 @@ function apriFormModifica(p) {
  ${p.isListaAttesa ? "" : `
  <div class="field first">
  <label class="lbl">🎲 Tavolo</label>
- ${tavoliHtml(sKey, p.tavoliDisponibili, idAttUi, { hideWaitlistOptions: true })}
+ ${tavoliHtml(sKey, tavoliModificabili, idAttUi, { hideWaitlistOptions: true })}
+ <p class="hint">Qui puoi cambiare tavolo solo ${ingressoLiberoMod ? "dentro l'ingresso libero" : "tra i tavoli con posti assegnati"}. Per passare all'altro tipo cancella e prenota di nuovo.</p>
  </div>
  `}
  ${p.isListaAttesa ? `
@@ -10282,7 +10287,7 @@ function apriFormModifica(p) {
  </div>
  </div>
  ` : ""}
- <div class="row2">
+ <div class="row2" style="grid-template-columns:1fr">
  <div class="field first">
  <label class="lbl">Numero persone</label>
  <input type="number" id="num-${sKey}" min="1" max="10" value="${p.numPersone||1}" aria-describedby="num-hint-${sKey}">
@@ -10327,6 +10332,11 @@ function apriFormModifica(p) {
  const numInpMod = document.getElementById("num-" + sKey);
  if (ownerCbMod) ownerCbMod.addEventListener("change", () => renderModPartecipantiForm(p, sKey));
  if (numInpMod) numInpMod.addEventListener("input", () => renderModPartecipantiForm(p, sKey));
+ // Non più fasce d'età che persone, come nella prenotazione.
+ const fasceMod = document.getElementById("fe-" + sKey);
+ const maxFasceMod = () => parseInt(numInpMod?.value, 10) || 1;
+ if (fasceMod) fasceMod.addEventListener("click", e => regLimitaFasce(fasceMod, maxFasceMod(), e.target.closest(".fchip")?.querySelector("input")));
+ if (numInpMod) numInpMod.addEventListener("input", () => regLimitaFasce(fasceMod, maxFasceMod()));
 
  if (p.isListaAttesa) {
  // Imposta la selezione attuale sul chip "Lista d'attesa"
