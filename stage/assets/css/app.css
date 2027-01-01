@@ -8294,6 +8294,8 @@ body.reg-sending #app.wrap{ min-height:calc(100dvh / .81); }
 
 /* Organizzatore · Eventi (stile Stitch): le 4 statistiche su una riga, bordi leggeri, niente ombre */
 body.mode-org .mev-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+/* Schede evento dell'organizzatore: due per riga, in quattro le etichette ("Prenotazioni") escono dal riquadro */
+body.mode-org [id^="mappa-eventi-grid"] .mev-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 body.mode-org .mev-stat{min-width:0;padding:10px 6px;border-color:#E6D3C3}
 body.mode-org .mappa-ev-card{box-shadow:none;border:1px solid #E6D3C3}
 

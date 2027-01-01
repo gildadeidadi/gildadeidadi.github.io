@@ -13785,7 +13785,7 @@ function mappaEvCardHtml(ev, i, prenotazioni, tavoliPerEvento) {
  <div class="mev-nome">${escapeHtml(ev.nome || ev.eventId)}</div>
  <div class="mev-data">${[labelDataEvento(ev), ev.luogo].filter(Boolean).map(escapeHtml).join(' · ')}</div>
  <div class="mev-stats">
- <div class="mev-stat"><div class="mev-stat-n">${totP}</div><div class="mev-stat-l">Prenotaz.</div></div>
+ <div class="mev-stat"><div class="mev-stat-n">${totP}</div><div class="mev-stat-l">Prenotazion${totP===1?'e':'i'}</div></div>
  <div class="mev-stat"><div class="mev-stat-n">${totPer}</div><div class="mev-stat-l">Persone</div></div>
  <div class="mev-stat"><div class="mev-stat-n">${sessioni.length}</div><div class="mev-stat-l">Session${sessioni.length===1?'e':'i'}</div></div>
  <div class="mev-stat" style="${attesa > 0 ? 'border-color:rgba(201,146,42,.3);background:#fffbf0' : ''}">
