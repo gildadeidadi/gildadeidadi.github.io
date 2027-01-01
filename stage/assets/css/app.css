@@ -596,6 +596,7 @@ body.mode-membro.collaboratore-dashboard #app.wrap{
  padding-right:0 !important;
  box-sizing:border-box;
 }
+#membro-main,
 #collaboratore-main{
  box-sizing:border-box;
  width:100%;
@@ -3629,7 +3630,7 @@ textarea{resize:vertical;min-height:80px;line-height:1.5}
 
  /* Org phone: mantiene scala compatta (override touch 44px) */
  body.mode-org.org-dashboard .wrap, body.mode-membro.membro-dashboard .wrap{
- padding:8px 10px max(56px, calc(40px + env(safe-area-inset-bottom, 0px)));
+ padding:8px var(--page-inline) max(56px, calc(40px + env(safe-area-inset-bottom, 0px)));
  }
  body.mode-org.org-dashboard .btn, body.mode-membro.membro-dashboard .btn{
  min-height:34px;
